@@ -1,0 +1,70 @@
+// Filtros dinâmicos pós-pesquisa: funções puras sobre as linhas já recebidas (nenhuma requisição externa,
+// nenhum reprocessamento). União entre opções do mesmo filtro, interseção entre filtros diferentes.
+// Seleção de cada filtro: null = sem restrição; "ALL" = todos marcados (inclui opções que chegarem depois);
+// Set = opções marcadas.
+
+export const SPECIAL = { INTL: "Internacional", ND: "Não identificado" };
+export const DIMS = ["country", "source", "category"];
+
+export function countryKeys(row, mode) {
+  if (mode === "source") return [row.source_country];
+  if (row.event_label === "intl") return ["INTL"];
+  if (row.event_label === "nd" || !row.event_countries?.length) return ["ND"];
+  return row.event_countries;
+}
+
+function keysOf(row, dim, mode) {
+  if (dim === "country") return countryKeys(row, mode);
+  if (dim === "source") return [row.source_id];
+  return [row.cat];
+}
+
+function pass(sel, keys) {
+  if (sel === null || sel === "ALL") return true;
+  return keys.some((k) => sel.has(k));
+}
+
+export function matches(row, f, skip) {
+  for (const dim of DIMS) {
+    if (dim !== skip && !pass(f[dim], keysOf(row, dim, f.mode))) return false;
+  }
+  return true;
+}
+
+// Contagem por opção de uma dimensão, considerando os DEMAIS filtros (facetas dinâmicas)
+export function facet(rows, f, dim) {
+  const counts = new Map();
+  for (const r of rows) {
+    if (!matches(r, f, dim)) continue;
+    for (const k of keysOf(r, dim, f.mode)) counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  return counts;
+}
+
+export function applyFilters(rows, f) {
+  return rows.filter((r) => matches(r, f, null));
+}
+
+export function toggle(sel, key, options) {
+  let next;
+  if (sel === null) next = new Set([key]);
+  else if (sel === "ALL") next = new Set(options.filter((o) => o !== key));
+  else {
+    next = new Set(sel);
+    next.has(key) ? next.delete(key) : next.add(key);
+  }
+  return next.size ? next : null; // nada marcado = sem restrição
+}
+
+export function isActive(sel, key) {
+  return sel === "ALL" || (sel instanceof Set && sel.has(key));
+}
+
+export function sortRows(rows, sort) {
+  const out = rows.slice();
+  if (sort === "date") out.sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  else out.sort((a, b) => (b.rank ?? b.relevance) - (a.rank ?? a.relevance));
+  return out;
+}
+
+export const EMPTY_FILTERS = { mode: "event", country: null, source: null, category: null };

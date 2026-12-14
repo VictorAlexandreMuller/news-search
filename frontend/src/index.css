@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
+@import "@fontsource-variable/montserrat";
+
+@theme {
+  --font-sans: "Montserrat Variable", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display Variable", "Playfair Display", Georgia, "Times New Roman", serif;
+  --color-paper: #f8f5ee;
+  --color-ink: #141414;
+  --color-gold: #a8823c;
+  --color-up: #2f6b3e;
+  --color-down: #9b2c22;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  background: var(--color-paper);
+}
+
+/* geometria editorial: nada de cantos arredondados */
+*,
+*::before,
+*::after,
+input,
+select,
+button,
+::-webkit-calendar-picker-indicator {
+  border-radius: 0 !important;
+}
+
+.field {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-ink);
+  background: transparent;
+  padding: 0.25rem 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  outline: none;
+}
+.field:focus {
+  border-bottom-width: 2px;
+}
+
+/* barras de rolagem discretas (faixa de câmbio e listas de filtros) */
+.fx-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(20 20 20 / 0.25) transparent;
+}
+
+::selection {
+  background: rgb(168 130 60 / 0.25);
+}
+
+.side-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(20 20 20 / 0.3) transparent;
+}

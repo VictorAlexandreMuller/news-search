@@ -1,0 +1,67 @@
+# Configuração geral do motor. Valores ajustáveis sem alterar código.
+timezone: America/Sao_Paulo
+user_agent: "Mozilla/5.0 (compatible; NewsIntelPilot/0.1; local research prototype)"
+
+http:
+  timeout_seconds: 15
+  retries: 2                # tentativas extras para erros transitórios (timeout, 429, 5xx)
+  global_concurrency: 24
+  per_host_concurrency: 4
+  max_bytes: 12000000       # limite de corpo de resposta
+  source_timeout_seconds: 90  # tempo máximo de um coletor de uma fonte
+
+cache:
+  path: data/cache.sqlite3
+  ttl_recent_seconds: 900       # feeds e páginas de dias recentes
+  ttl_past_seconds: 604800      # sitemaps/arquivos de dias passados (7 dias)
+  ttl_search_seconds: 1800      # resultado completo de uma pesquisa idêntica
+
+collectors:
+  google_news:
+    # DESATIVADO: news.google.com/robots.txt proíbe /rss/ para agentes automatizados ("User-agent: *
+    # Disallow: /"). O adaptador está implementado e SEMPRE verifica robots.txt; só terá efeito
+    # se a política do Google mudar ou houver autorização formal.
+    enabled: false
+    concurrency: 2
+    max_queries_per_source: 6
+  gdelt:
+    enabled: true
+    min_interval_seconds: 5.5   # exigência da GDELT: no máximo 1 requisição a cada 5 s por IP
+    max_queries_per_search: 10  # orçamento de consultas por pesquisa (consulta saturada => período dividido)
+    attempts: 1                 # sem nova tentativa imediata: 429/conexão derrubada => pausa
+    timeout_seconds: 45         # fase complementar (não bloqueia os resultados das demais fontes)
+    pause_after_limit_seconds: 600  # após 429/conexão derrubada persistente, não consulta a GDELT por 10 min
+  metadata:
+    max_pages_per_source: 40    # páginas de artigo lidas (JSON-LD/OpenGraph) por fonte e pesquisa (cache de 30 dias)
+  wp_api:
+    max_pages: 6                # x100 posts
+  sitemap:
+    max_parts_per_day: 6
+    max_urls_per_source: 6000
+
+engine:
+  # Teto de segurança de CPU (não é limite de resultados): títulos no período classificados por fonte.
+  max_candidates_embed_per_source: 5000
+  min_category_score: 0.42
+  # Sem limite de notícias por categoria/fonte: a interface pagina. A ordenação por relevância aplica uma leve
+  # penalidade à n-ésima notícia de uma mesma fonte (diversidade), sem descartar nada.
+  source_diversity_penalty: 0.012
+  validate_links: true
+  # "external": valida só links vindos de índices externos (GDELT/Google News); links obtidos do próprio veículo
+  # (feed, sitemap, WP API, página lida) já são verificados na origem. "all": valida todos (usado nos testes).
+  validate_links_scope: external
+  validate_links_max: 600
+  publish_interval_seconds: 1.2   # resultados parciais publicados enquanto as fontes são consultadas
+
+archive:
+  # Arquivo local (SQLite, tabela article): toda notícia com título e data de publicação vista numa pesquisa ou
+  # coleta incremental (python -m tools.collect) é guardada e passa a ser consultada como fonte de histórico.
+  enabled: true
+
+models:
+  embedding: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  embedding_cache_dir: models/fastembed
+  translation_dir: models/argos
+  translation_pairs:
+    en: en_pb-1_9
+    es: es_pt-1_0

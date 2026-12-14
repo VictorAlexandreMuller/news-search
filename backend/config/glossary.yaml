@@ -1,0 +1,87 @@
+# Glossário da tradução de títulos (origem -> pt-BR). Termos são protegidos antes da tradução e reinseridos
+# exatamente como aqui. Use para siglas com equivalente em português, instituições e marcas que coincidem com
+# palavras comuns (que o modelo traduziria). Nomes raros, siglas e marcas com dígitos já são preservados
+# automaticamente.
+en:
+  AI: IA
+  A.I.: IA
+  HR: RH
+  CEO: CEO
+  CEOs: CEOs
+  CFO: CFO
+  CHRO: CHRO
+  IPO: IPO
+  IPOs: IPOs
+  GDP: PIB
+  U.S.: EUA
+  US: EUA
+  U.K.: Reino Unido
+  UK: Reino Unido
+  EU: UE
+  UN: ONU
+  ECB: BCE
+  BOE: BoE
+  IMF: FMI
+  Fed: Fed
+  Wall Street: Wall Street
+  S&P 500: S&P 500
+  Dow: Dow Jones
+  Nasdaq: Nasdaq
+  Apple: Apple
+  Amazon: Amazon
+  Meta: Meta
+  Target: Target
+  Shell: Shell
+  Visa: Visa
+  Oracle: Oracle
+  Alphabet: Alphabet
+  Google: Google
+  Microsoft: Microsoft
+  Ford: Ford
+  Nike: Nike
+  Disney: Disney
+  Walmart: Walmart
+  Costco: Costco
+  OpenAI: OpenAI
+  Anthropic: Anthropic
+  Nvidia: Nvidia
+  Tesla: Tesla
+  Boeing: Boeing
+  Starbucks: Starbucks
+  Goldman Sachs: Goldman Sachs
+  JPMorgan: JPMorgan
+  Morgan Stanley: Morgan Stanley
+  BlackRock: BlackRock
+  Silicon Valley: Vale do Silício
+  Opinion: Opinião
+es:
+  EEUU: EUA
+  EE.UU.: EUA
+  EE. UU.: EUA
+  IA: IA
+  UE: UE
+  BCE: BCE
+  FMI: FMI
+  OCDE: OCDE
+  ONU: ONU
+  OTAN: OTAN
+  PIB: PIB
+  IPC: IPC
+  IRPF: IRPF
+  IVA: IVA
+  ERE: ERE
+  SMI: salário mínimo (SMI)
+  CEOE: CEOE
+  PSOE: PSOE
+  PP: PP
+  Vox: Vox
+  Sumar: Sumar
+  Podemos: Podemos
+  Junts: Junts
+  Moncloa: Moncloa
+  Ibex 35: Ibex 35
+  Ibex: Ibex
+  Banco de España: Banco de España
+  Seguridad Social: Seguridade Social
+  Fed: Fed
+  Wall Street: Wall Street

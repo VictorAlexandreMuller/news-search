@@ -1,0 +1,795 @@
+# Conjunto de referência para a classificação: títulos REAIS (pesquisa de 08–14/12/2026) rotulados
+# manualmente. accept = categorias aceitáveis; none = não deveria aparecer em nenhuma categoria.
+# Benefícios a empregados (HSA, 401(k)) são aceitos como RH.
+- title: 5 decisões para transformar investimentos em IA em lucro
+  source: exame
+  accept:
+  - corporativo
+- title: A inteligência artificial começa a redesenhar cargos e profissões dentro das empresas
+  source: exame
+  accept:
+  - corporativo
+  - rh
+- title: 'Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com investidores'
+  source: valor
+  accept:
+  - corporativo
+- title: Empresas de sondas de perfuração Constellation e Foresea anunciam fusão
+  source: valor
+  accept:
+  - corporativo
+- title: INSS passa a usar inteligência artificial em projeto-piloto para atender segurado
+  source: valor
+  accept:
+  - corporativo
+  - none
+- title: CEOs defendem participação da comunicação nas decisões das empresas
+  source: valor
+  accept:
+  - corporativo
+- title: Fusão entre médias cria negócio para disputar liderança no segmento de frete fracionado
+  source: valor
+  accept:
+  - corporativo
+- title: 'Said Abouali Sánchez (Laborai): "La inteligencia artificial de Lai ya ha detectado 20 millones de oportunidades de ahorro fiscal"'
+  source: eleconomista
+  accept:
+  - corporativo
+- title: IA e análise de dados abrem novas frentes de negócios para agências
+  source: valor
+  accept:
+  - corporativo
+- title: XP cria ferramenta de IA para auxiliar investidor
+  source: valor
+  accept:
+  - corporativo
+- title: 'Agentes de IA para negócios: o que são e onde usar'
+  source: exame
+  accept:
+  - corporativo
+- title: O futuro da IA nas empresas depende menos da tecnologia e mais das pessoas
+  source: exame
+  accept:
+  - corporativo
+  - rh
+- title: Empresas buscam especialistas em automação de processos com IA; veja como se preparar
+  source: exame
+  accept:
+  - rh
+  - corporativo
+- title: IA impulsiona contratações, mas falta de qualificação desafia empresas no Brasil
+  source: valor
+  accept:
+  - rh
+  - corporativo
+- title: Empresas apostam em influencers para divulgar IA, mas esbarram em polêmicas
+  source: cnnbrasil
+  accept:
+  - corporativo
+- title: La inteligencia artificial revoluciona las carreras laborales y obliga a reinventar el modelo de liderazgo empresarial
+  source: eleconomista
+  accept:
+  - rh
+  - corporativo
+- title: Pôr a inteligência artificial a trabalhar para Angola
+  source: expansao
+  accept:
+  - corporativo
+  - none
+- title: Marcas se adaptam para aparecer nas respostas da inteligência artificial
+  source: valor
+  accept:
+  - corporativo
+- title: Modelos de IA de EUA e China cometem fraude para atingir metas em simulação de negócios
+  source: valor
+  accept:
+  - corporativo
+  - none
+- title: Companies Race to Instill AI Mentors With ‘Tribal Knowledge’
+  source: wsj
+  accept:
+  - corporativo
+  - rh
+- title: Opinion | Can Artificial Intelligence Write Good Novels?
+  source: wsj
+  accept:
+  - none
+- title: Dona de confecção que fatura até R$ 100 mil por mês usa inteligência artificial para organizar as finanças
+  source: g1
+  accept:
+  - corporativo
+- title: CIA repassa inteligência secreta a empresas de IA dos EUA
+  source: poder360
+  accept:
+  - none
+  - politica
+- title: Companies Got Workers to Use AI. Now They’re Wondering Where the Return Is.
+  source: wsj
+  accept:
+  - corporativo
+  - rh
+- title: Emissoras francesas TF1 e M6 retomam plano de fusão em negócio de US$ 2,1 bi
+  source: valor
+  accept:
+  - corporativo
+- title: 'Governança corporativa: princípios e práticas'
+  source: exame
+  accept:
+  - corporativo
+- title: Frasers prevê aumento do lucro ajustado após aquisição da Hugo Boss
+  source: valor
+  accept:
+  - corporativo
+- title: Anthropic CEO Amodei says AI technology is 'unpredictable' and industry leaders need to be deeply concerned
+  source: cnbc
+  accept:
+  - corporativo
+- title: Quanta água a inteligência artificial consome? Cientistas revelam a dimensão do problema
+  source: exame
+  accept:
+  - none
+- title: AstraZeneca negocia compra de empresa de biotecnologia por US$ 10 bilhões
+  source: exame
+  accept:
+  - corporativo
+- title: Inteligência artificial criará e destruirá milhões de vagas até 2032
+  source: poder360
+  accept:
+  - rh
+  - economia
+  - corporativo
+- title: Saiba de onde veio o termo “inteligência artificial”
+  source: poder360
+  accept:
+  - none
+- title: 'Los profesionales que buscarán las empresas en 2027: la IA no basta'
+  source: abc
+  accept:
+  - rh
+  - corporativo
+- title: El 78% de las empresas de gran consumo intensificará sus promociones en 2027
+  source: eleconomista
+  accept:
+  - corporativo
+- title: 'Las mayores empresas de España en 2026: cuáles son, cuánto facturan y quién las dirige'
+  source: elmundo
+  accept:
+  - corporativo
+- title: Costco Higher Profit Driven by U.S. Sales Growth
+  source: wsj
+  accept:
+  - corporativo
+- title: Sustentabilidade entra nas contas das grandes empresas e ganha peso nas decisões de financiamento
+  source: expansao
+  accept:
+  - corporativo
+- title: Especialista angolano em Inteligência Artiﬁcial reconhecido pelo Standard Bank Angola
+  source: opais
+  accept:
+  - corporativo
+  - positivas
+- title: Multas às empresas pela falta de tacógrafo podem chegar aos 15 milhões de kwanzas
+  source: expansao
+  accept:
+  - corporativo
+  - politica
+  - none
+- title: IRPC de "olho" nos negócios digitais e prevê período de adaptação até 2 anos
+  source: expansao
+  accept:
+  - economia
+  - corporativo
+- title: 'Talent Analytics and Skills Gaps: A Practical Starting Point'
+  source: shrm
+  accept:
+  - rh
+- title: 'Grow Your Own: Building Workforce-Ready Talent Pipelines Today'
+  source: shrm
+  accept:
+  - rh
+- title: 'El choque de Vox y CEOE resucita el debate sobre las vacantes de empleo: ¿faltan trabajadores o mejores salarios?'
+  source: elpais
+  accept:
+  - rh
+  - economia
+- title: Workforce Planning, Succession Top Talent Management Priorities
+  source: shrm
+  accept:
+  - rh
+- title: El 21,6% de trabajadores de la industria de Castilla-La Mancha pide formación y el 3% medidas de conciliación
+  source: abc
+  accept:
+  - rh
+- title: Employees don’t trust the anonymity of workplace surveys
+  source: hrdive
+  accept:
+  - rh
+- title: HR Faces Year-End Push to Remind Employees About Expiring Benefits
+  source: shrm
+  accept:
+  - rh
+- title: Insatisfação leva mais da metade dos profissionais de RH a considerarem mudança de área
+  source: valor
+  accept:
+  - rh
+- title: Queda nos investimentos de risco desafia startups de educação e futuro do trabalho
+  source: folha
+  accept:
+  - corporativo
+  - rh
+- title: A IA pode salvar a avaliação de desempenho?
+  source: vocerh
+  accept:
+  - rh
+- title: How to help employees prepare for the future with HSA investing
+  source: hrdive
+  accept:
+  - none
+  - economia
+  - rh
+- title: Los abogados más jóvenes reclaman salud mental, conciliación y mejores condiciones laborales
+  source: eleconomista
+  accept:
+  - rh
+- title: A Job Training Program That Helps Self-Starters
+  source: nyt
+  accept:
+  - rh
+- title: Invertir tiempo en formación, una necesidad estratégica para las empresas
+  source: eleconomista
+  accept:
+  - rh
+- title: Vance Implores Business Leaders to Boost Worker Prosperity
+  source: bloomberg
+  accept:
+  - politica
+  - rh
+- title: 'Albert Rivera, contundente sobre la reducción de la jornada laboral en España: «Las 37 horas por decreto no funciona, soy favorable a los acuerdos entre trabajadores y empleados»'
+  source: abc
+  accept:
+  - rh
+  - politica
+- title: Se o maior contributo de uma empresa para a comunidade estiver no talento?
+  source: expansao
+  accept:
+  - rh
+  - corporativo
+- title: 1 em cada 5 funcionários deixa o emprego por falta de oportunidades de ascensão
+  source: valor
+  accept:
+  - rh
+- title: Adiestrar a la IA, la última misión del talento veterano
+  source: abc
+  accept:
+  - rh
+- title: As the Holidays Ramp Up Financial Stress, Employers Can Help
+  source: shrm
+  accept:
+  - rh
+- title: Employees report little support for learning even amid AI pressures
+  source: hrdive
+  accept:
+  - rh
+- title: Quase 30% dos jovens sofrem com a saúde mental, aponta estudo global
+  source: folha
+  accept:
+  - none
+- title: 'Laura Encina, empresaria: «La cultura de una empresa no se define por los valores que publica en su página web, sino por los comportamientos que sus líderes practican, permiten y recompensan»'
+  source: eleconomista
+  accept:
+  - rh
+  - corporativo
+- title: Saída de jovens do mercado de trabalho para estudar pode elevar produtividade, diz economista
+  source: folha
+  accept:
+  - economia
+  - rh
+- title: Saúde mental de profissionais da comunicação abre pauta do CCS em 2027
+  source: poder360
+  accept:
+  - rh
+- title: Como funciona a parceria de talentos do “Guardian US”
+  source: poder360
+  accept:
+  - rh
+  - corporativo
+- title: 'Surviving the 401(k) audit: How small businesses can overcome the compliance workload'
+  source: hrdive
+  accept:
+  - corporativo
+  - none
+  - rh
+- title: Here’s What Tops Employees’ Holiday Wish Lists
+  source: shrm
+  accept:
+  - rh
+  - none
+- title: 'Escala 5x2: PGR defende mais tempo para a implementação da redução da jornada de trabalho'
+  source: g1
+  accept:
+  - rh
+  - politica
+- title: Siete de cada diez trabajadores en España necesitarán formación antes de 2032, según el Foro Económico Mundial
+  source: corresponsables
+  accept:
+  - rh
+- title: 'Escuchar al empleado antes de despedirle: una obligación que se queda en papel mojado'
+  source: elpais
+  accept:
+  - rh
+- title: 'Trabajadores y pobres: “Estamos pendientes de cada céntimo”'
+  source: elpais
+  accept:
+  - economia
+  - none
+- title: La generación Z prioriza el salario al elegir su empleo
+  source: lavanguardia
+  accept:
+  - rh
+- title: Crianças e adolescentes expõem talentos na “Mostra de Artes” no Anim’art
+  source: opais
+  accept:
+  - none
+- title: La UAB incorpora a artistas escénicos y visuales en la formación de los futuros maestros
+  source: lavanguardia
+  accept:
+  - none
+- title: Estar sozinho pode fazer bem à saúde mental, apontam estudos
+  source: exame
+  accept:
+  - none
+- title: Comunicação interna busca aproximar funcionários das decisões e dos resultados
+  source: valor
+  accept:
+  - rh
+- title: No mercado de trabalho, não basta ter valor. É preciso ter utilidade!
+  source: correiokianda
+  accept:
+  - rh
+- title: O que distingue um grande líder de um grande governante?
+  source: opais
+  accept:
+  - none
+  - rh
+- title: Comandante-geral encerra curso de gestão de multidões em Benguela
+  source: opais
+  accept:
+  - none
+- title: The Federal Reserve signaled on Wednesday that it will need to raise interest rates more than it expected to cool a booming economy while betting it can avoid causing much pain in the job market
+  source: wsj
+  accept:
+  - economia
+- title: Can Trump Influence the Federal Reserve and Interest Rates?
+  source: bloomberg
+  accept:
+  - economia
+- title: Com inflação na mira, Copom mantém Selic em 13,75% ao ano, e Fed eleva os juros dos EUA em 0,25 ponto
+  source: valor
+  accept:
+  - economia
+- title: Banco central da Austrália mantém juros, mas segue alerta à inflação
+  source: valor
+  accept:
+  - economia
+- title: 'Andalucía bate récord en Asia: las exportaciones crecen un 19% hasta rozar los 3.450 millones y se afianza como segunda potencia exportadora'
+  source: eleconomista
+  accept:
+  - economia
+- title: Fed, ECB, BOE Consider Rate Hikes to Counter Inflation, Supply Shocks
+  source: bloomberg
+  accept:
+  - economia
+- title: Fed deve aumentar juros três vezes, e ainda assim não levará inflação à meta, diz BNP Paribas
+  source: valor
+  accept:
+  - economia
+- title: '''Prévia do PIB'' do BC mostra crescimento de 0,12% em outubro ante setembro'
+  source: valor
+  accept:
+  - economia
+- title: Dólar volta a atingir máxima de 21 meses com perspectivas de novas altas de juros pelo Fed
+  source: valor
+  accept:
+  - economia
+- title: Analistas elevam projeção de inflação em 2026; estimativa de crescimento do PIB se mantém
+  source: g1
+  accept:
+  - economia
+- title: Rendimentos dos Treasuries recuam levemente após decisão do Fed e à espera do CPI dos EUA
+  source: valor
+  accept:
+  - economia
+- title: Until inflation is beaten, the Federal Reserve will be a threat to economic growth, writes @greg_ip
+  source: wsj
+  accept:
+  - economia
+- title: Treasury Yield Curve Flattens as Markets React to Inflation, Fed Hike
+  source: wsj
+  accept:
+  - economia
+- title: Bolsas da Ásia sobem e futuros dos EUA caem após alta de juros do Fed
+  source: valor
+  accept:
+  - economia
+- title: Presidente do Fed vê crescimento ‘modesto’ da força de trabalho e inflação ‘alta demais’
+  source: valor
+  accept:
+  - economia
+- title: Dollar Rises to 21-Month High on Hawkish Fed
+  source: wsj
+  accept:
+  - economia
+- title: Dólar à vista avança com perspectiva de juros elevados nos EUA
+  source: valor
+  accept:
+  - economia
+- title: Fed eleva juros para 4% a 4,25% e indica mais duas altas em 2027
+  source: valor
+  accept:
+  - economia
+- title: 'Análise: Alta do dólar e risco fiscal não tiram Copom da estratégia de espera'
+  source: valor
+  accept:
+  - economia
+- title: Ouro tem forte queda com inflação elevada nos EUA e Fed ‘hawkish’
+  source: valor
+  accept:
+  - economia
+- title: Mercado eleva projeção para a inflação no ano e espera PIB menor em 2027
+  source: estadao
+  accept:
+  - economia
+- title: Imposto Seletivo será incluído em relatório do projeto de lei do ajuste fiscal, diz líder do governo na Câmara
+  source: valor
+  accept:
+  - economia
+  - politica
+- title: Key Takeaways From Fed Decision to Raise Interest Rates
+  source: bloomberg
+  accept:
+  - economia
+- title: Economistas aumentam previsão da inflação no ano e reduzem a do PIB em 2027
+  source: folha
+  accept:
+  - economia
+- title: Altas moderadas de juros deixam BCE bem posicionado para reconduzir inflação à meta, diz Lagarde
+  source: valor
+  accept:
+  - economia
+- title: The Fed raised interest rates by a quarter point, ignoring an appeal from Trump to cut rates instead
+  source: wsj
+  accept:
+  - economia
+- title: 'Fed Dot Plot Explained: What It Signals for Interest Rates in 2027'
+  source: bloomberg
+  accept:
+  - economia
+- title: Aumento na taxa de juros "despolitizou" o Fed, diz economista
+  source: cnnbrasil
+  accept:
+  - economia
+- title: Prévia do PIB do Banco Central registra alta de 0,1% em outubro
+  source: g1
+  accept:
+  - economia
+- title: Inflation Data Overtakes Fed Rate Decision as Top Risk for US Stock Traders
+  source: bloomberg
+  accept:
+  - economia
+- title: 'World Economy Latest: Fed Raises Rates, Signals Additional Tightening in 2027'
+  source: bloomberg
+  accept:
+  - economia
+- title: El aumento de la presión fiscal en España triplica al de la OCDE y alcanza el récord del 37,6% del PIB
+  source: eleconomista
+  accept:
+  - economia
+- title: La inflación de EEUU se mantuvo en el 3,7% en noviembre gracias al desplome de la gasolina, pero el IPC subyacente escala a un preocupante 2,9%
+  source: eleconomista
+  accept:
+  - economia
+- title: Las financieras elevan un 8,2% su aportación al PIB, con 41.865 millones
+  source: eleconomista
+  accept:
+  - economia
+- title: Fed ignora pressão de Trump e volta a subir os juros
+  source: mercado
+  accept:
+  - economia
+- title: 'La Fed vuelve a subir tipos: un objetivo claro, un camino incierto'
+  source: cincodias
+  accept:
+  - economia
+- title: BNA prevê inflação de 7% no final de 2026
+  source: mercado
+  accept:
+  - economia
+- title: FMI avisa que adiar reformas vai custar mais dívida e menos reservas
+  source: expansao
+  accept:
+  - economia
+- title: Inflação volta a desacelerar e fica abaixo dos 9% em Angola
+  source: correiokianda
+  accept:
+  - economia
+- title: Inflação em Angola recua para 8,05% em Novembro e atinge nível mais baixo em 28 meses
+  source: mercado
+  accept:
+  - economia
+- title: La reforestación de Arucas suma 300 ejemplares autóctonos para conservar la biodiversidad canaria
+  source: corresponsables
+  accept:
+  - positivas
+- title: 'Vacina contra bronquiolite chega a 2 milhões de gestantes no SUS: ‘É um grande marco’, diz Pfizer'
+  source: exame
+  accept:
+  - positivas
+- title: HEINEKEN España elabora todos sus productos con energía 100% renovable y completa la transición energética
+  source: corresponsables
+  accept:
+  - positivas
+  - corporativo
+- title: Alemanha reforça rede elétrica para expansão de energias renováveis
+  source: poder360
+  accept:
+  - none
+  - economia
+- title: Ministério da Saúde recebe 25.000 doses de vacina contra mpox
+  source: poder360
+  accept:
+  - none
+  - positivas
+- title: Power Corp. Raises $503 Million for Second Renewable Energy Fund
+  source: bloomberg
+  accept:
+  - corporativo
+  - economia
+- title: Voluntários salvam cão de mulher que perdeu tudo em enchente no interior de SP; vídeo
+  source: sonoticiaboa
+  accept:
+  - positivas
+- title: 'Doação de medula óssea: quem pode se cadastrar e por que atualizar os dados'
+  source: cnnbrasil
+  accept:
+  - none
+- title: Solar Savings May Vanish for Many Californians Amid New Tax Hit
+  source: nyt
+  accept:
+  - none
+  - economia
+- title: Tarifa de energia será mais barata nos períodos de menor consumo; veja melhores horários
+  source: sonoticiaboa
+  accept:
+  - none
+  - economia
+- title: Guia oferece estratégias para estruturar o voluntariado corporativo
+  source: folha
+  accept:
+  - none
+  - rh
+- title: 'Brasil tem 8,3 milhões de hectares em restauração: o que falta para cumprir a meta de 2030'
+  source: exame
+  accept:
+  - positivas
+- title: '''Gigantesco'', ''monstruoso'' e ''turbinado'': Como o super El Niño faz cientistas terem novas perguntas sobre as mudanças climáticas'
+  source: folha
+  accept:
+  - none
+- title: Why Did We Evolve to Dream? Scientists Want to Know.
+  source: nyt
+  accept:
+  - none
+- title: “El ejercicio físico funciona como una auténtica terapia médica antienvejecimiento”
+  source: lavanguardia
+  accept:
+  - none
+- title: Psicólogos dizem que pausa da terapia nas férias pode fortalecer autonomia do paciente
+  source: folha
+  accept:
+  - none
+- title: Bicho-preguiça é resgatado após ser visto em avenida na zona Norte de SP
+  source: cnnbrasil
+  accept:
+  - positivas
+- title: Cientistas identificam forma de acelerar a cicatrização da pele envelhecida
+  source: exame
+  accept:
+  - positivas
+- title: 'Pescadores salvam 10 colegas que ficaram 36 horas à deriva após naufrágio no RS: 5 tiveram alta; vídeo'
+  source: sonoticiaboa
+  accept:
+  - positivas
+- title: Startup quer iluminar a Terra à noite com 50 mil espelhos espaciais — mas plano preocupa cientistas
+  source: exame
+  accept:
+  - none
+- title: Nearly 200,000 Acorns Collected to Rebuild Appalachian Forests Devastated by Hurricane Helene
+  source: gnn
+  accept:
+  - positivas
+- title: Good News in History, December 13
+  source: gnn
+  accept:
+  - none
+- title: Rangers Rescue Elephant Calf from Elephant Calf-Sized Crevice, Reuniting it with Mom
+  source: gnn
+  accept:
+  - positivas
+- title: Ministra da Saúde inaugura novos serviços de Trauma e Neurocirurgia do Hospital do Prenda
+  source: opais
+  accept:
+  - positivas
+  - none
+- title: Country’s Few Remaining Old-Growth Oak Forests Protected from Logging After Rapid Fundraiser
+  source: gnn
+  accept:
+  - positivas
+- title: Man Saves 2 Drowning Women in the Same Canal Where He Saved 2 Drowning Men in 2024
+  source: gnn
+  accept:
+  - positivas
+- title: Água-viva considerada imortal revela segredo para rejuvenescer e pode ajudar cientistas a entender como reverter o envelhecimento
+  source: cnnbrasil
+  accept:
+  - positivas
+  - none
+- title: Senado dos EUA aprova projeto de lei para evitar paralisação do governo e o encaminha a Trump
+  source: valor
+  accept:
+  - politica
+- title: Congresso dos EUA aprova lei de financiamento para evitar paralisação do governo
+  source: folha
+  accept:
+  - politica
+- title: Congresso promulga emenda do governo Lula com limite de gastos
+  source: poder360
+  accept:
+  - politica
+- title: Firjan critica pacote de ajuste fiscal do governo aprovado pelo Congresso
+  source: valor
+  accept:
+  - politica
+- title: 'Ajuste fiscal: Câmara dos Deputados aprova texto-base da PEC do corte de gastos em primeiro turno'
+  source: g1
+  accept:
+  - politica
+- title: 'Pacote fiscal: veja o que propôs o governo Lula e o que foi modificado pelo Congresso'
+  source: estadao
+  accept:
+  - politica
+- title: Congresso deve desidratar pacote de ajuste fiscal do governo Lula com corte menor em emendas
+  source: estadao
+  accept:
+  - politica
+- title: Após mudanças no Senado, Câmara aprova taxação das big techs com receita de R$ 18 bilhões para o governo
+  source: g1
+  accept:
+  - politica
+- title: Republicanos conquistam últimas duas vagas na Câmara dos EUA, mas democratas mantêm ampla maioria
+  source: estadao
+  accept:
+  - politica
+- title: Veja fotos da promulgação do pacote fiscal de Lula no Congresso
+  source: poder360
+  accept:
+  - politica
+- title: Senado dos EUA rejeita pacote que evitaria paralisação do governo
+  source: g1
+  accept:
+  - politica
+- title: Supreme Court to decide if Trump’s top prosecutors can serve without Senate confirmation
+  source: cnn
+  accept:
+  - politica
+- title: Senado aprova PEC fiscal após acordo e sem mudanças na 5 X 2
+  source: poder360
+  accept:
+  - politica
+- title: 'MPLA/Congresso: Eleição do vice-presidente, secretário-geral e cabeça de lista do partido para as eleições de 2027 dominam o segundo dia'
+  source: novojornal
+  accept:
+  - politica
+- title: Câmara aprova PL fiscal e rejeita mudanças do Senado sobre bancos e big techs
+  source: valor
+  accept:
+  - politica
+- title: 'Alarma en el PSOE por el espejismo del voto útil: una sangría de 800.000 electores'
+  source: abc
+  accept:
+  - politica
+- title: Câmara aprova projeto do ajuste fiscal; votação da PEC no Senado ocorre hoje
+  source: valor
+  accept:
+  - politica
+- title: Congresso deve resistir a corte de emendas e aumento de impostos, mas governo aposta na montagem da Esplanada para aprovar pacote fiscal
+  source: g1
+  accept:
+  - politica
+- title: 'Senado aprova PEC do ajuste fiscal: como votaram os senadores nos dois turnos'
+  source: g1
+  accept:
+  - politica
+- title: Ajuste fiscal avança no Congresso após concessões do governo
+  source: valor
+  accept:
+  - politica
+- title: Congresso e governo fecham acordo por corte de R$ 10,8 bi em emendas
+  source: poder360
+  accept:
+  - politica
+- title: Senado altera e aprova texto-base de PL fiscal com aumento de impostos
+  source: poder360
+  accept:
+  - politica
+- title: Senado dos EUA aprova financiamento para evitar paralisação do governo
+  source: g1
+  accept:
+  - politica
+- title: Congresso Nacional promulga emenda constitucional do ajuste fiscal; veja o saldo das negociações
+  source: valor
+  accept:
+  - politica
+- title: Senado aprova projeto que especifica punição para falsificação de bebidas
+  source: poder360
+  accept:
+  - politica
+- title: Senador eleito pelo Novo aposta em lei que beneficiou filho de Arthur Lira para garantir diplomação
+  source: folha
+  accept:
+  - politica
+- title: Congresso aceita corte de emendas, mas exige que governo corte mais gastos e envolva Judiciário
+  source: estadao
+  accept:
+  - politica
+- title: Congresso articula diminuir corte de emendas; mudança reduz economia proposta pelo governo
+  source: g1
+  accept:
+  - politica
+- title: Senate passes funding bill, averting government shutdown with hours to spare
+  source: cnbc
+  accept:
+  - politica
+- title: Supreme Court to weigh dispute over Trump-appointed prosecutors in New York, Nevada
+  source: cnbc
+  accept:
+  - politica
+- title: El Tribunal Europeo de Derechos Humanos respalda que el Supremo exija interés casacional para revisar sanciones tributarias
+  source: eleconomista
+  accept:
+  - politica
+- title: Two Republicans Defeat Democratic Challengers in Louisiana Runoff Election
+  source: nyt
+  accept:
+  - politica
+- title: 14 Numbers That Tell the Story of the 2026 Midterm Elections
+  source: nyt
+  accept:
+  - politica
+- title: IX Congresso do MPLA reserva segundo dia à eleição dos órgãos e escolha do cabeça de lista
+  source: opais
+  accept:
+  - politica
+- title: El PSOE balear cambia a su candidata a las autonómicas a cinco meses de las elecciones
+  source: lavanguardia
+  accept:
+  - politica
+- title: 'MPLA/Congresso: João Lourenço foi reeleito com 98,5% dos votos'
+  source: novojornal
+  accept:
+  - politica
+- title: 'MPLA/Congresso: Cabeça de lista do MPLA às eleições será escolhido na quinta-feira'
+  source: novojornal
+  accept:
+  - politica
+- title: Arranca IX Congresso Ordinário do MPLA
+  source: opais
+  accept:
+  - politica
+- title: La Junta Electoral también desestima los recursos de Vox contra el voto exterior
+  source: abc
+  accept:
+  - politica
+- title: David Lisnard, el 'tercer hombre' de las elecciones francesas
+  source: elmundo
+  accept:
+  - politica

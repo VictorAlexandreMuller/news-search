@@ -1,0 +1,23 @@
+# ambiente e dependências locais (frontend/dist É versionado: o outro computador não precisa de Node.js)
+backend/.venv/
+frontend/node_modules/
+__pycache__/
+*.pyc
+
+# modelos locais (~400 MB) e cache/arquivo local de notícias (SQLite)
+backend/models/
+backend/data/
+*.sqlite3
+*.sqlite3-*
+
+# segredos e configurações locais
+.env
+.env.*
+.claude/settings.local.json
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# atualizador: manifesto da versão instalada
+release-manifest.json

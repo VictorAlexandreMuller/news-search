@@ -1,0 +1,108 @@
+# Publicação de versão estável: só por liberação explícita (Actions → Release → Run workflow), nunca em push.
+# Fluxo: validação → auditoria → testes → build → pacote → checksums/assinatura → changelog → GitHub Release.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão estável MAJOR.MINOR.PATCH (igual ao arquivo VERSION)"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Só a branch main e só o dono do repositório podem publicar.
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validação (semver estável, VERSION, tag inédita)
+        working-directory: backend
+        run: python3 -m tools.release validate --version "$VERSION"
+
+      - name: Auditoria de credenciais e dados sensíveis (arquivos e histórico)
+        working-directory: backend
+        run: python3 -m tools.release audit
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Testes essenciais
+        working-directory: backend
+        run: |
+          python -m pip install --disable-pip-version-check -q -r requirements.txt
+          python -m compileall -q app tools updater.py
+          python -m unittest discover -s tests -v
+          python -c "import app.main"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build da interface
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Pacote de distribuição, manifesto e changelog
+        working-directory: backend
+        run: python -m tools.release package --version "$VERSION" --out "$RUNNER_TEMP/release"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Ambiente "release": guarda o segredo de assinatura e pode exigir aprovação manual.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Assinatura do manifesto e checksums
+        working-directory: backend
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          python3 -m tools.release sign "$RUNNER_TEMP/release"
+          python3 -m tools.release verify "$RUNNER_TEMP/release"
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          gh release create "v$VERSION" \
+            "news-search-$VERSION.zip" manifest.json manifest.json.sig SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "News Search $VERSION" --notes-file CHANGELOG.txt --latest

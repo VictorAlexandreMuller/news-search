@@ -1,0 +1,1901 @@
+{
+ "BR:recente_7d": {
+  "per_category": {
+   "corporativo": 40,
+   "rh": 31,
+   "economia": 40,
+   "positivas": 15,
+   "politica": 40
+  },
+  "total": 166,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 162,
+   "não verificado (robots/política)": 3,
+   "http 403": 1
+  },
+  "date_kinds": {
+   "published": 155,
+   "url": 10,
+   "bucket": 1
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "exame": 32,
+   "valor": 41,
+   "cnnbrasil": 15,
+   "poder360": 26,
+   "g1": 22,
+   "folha": 14,
+   "vocerh": 1,
+   "sonoticiaboa": 4,
+   "estadao": 11
+  },
+  "sources": {
+   "g1": {
+    "state": "operacional",
+    "items": 100,
+    "collectors": {
+     "rss": 400,
+     "sitemap_archive": 4628
+    }
+   },
+   "valor": {
+    "state": "operacional",
+    "items": 227,
+    "collectors": {
+     "news_sitemap": 720,
+     "sitemap_archive": 1426
+    }
+   },
+   "exame": {
+    "state": "operacional",
+    "items": 178,
+    "collectors": {
+     "wp_api": 951
+    }
+   },
+   "cnnbrasil": {
+    "state": "parcial",
+    "items": 98,
+    "collectors": {
+     "news_sitemap#1": 280,
+     "news_sitemap#2": 2566,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnnbras"
+    }
+   },
+   "estadao": {
+    "state": "operacional",
+    "items": 20,
+    "collectors": {
+     "sitemap_archive": 1577
+    }
+   },
+   "folha": {
+    "state": "parcial",
+    "items": 44,
+    "collectors": {
+     "rss": 300,
+     "news_sitemap": 1254,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnnbras"
+    }
+   },
+   "poder360": {
+    "state": "operacional",
+    "items": 197,
+    "collectors": {
+     "wp_api": 746
+    }
+   },
+   "vocerh": {
+    "state": "operacional",
+    "items": 2,
+    "collectors": {
+     "news_sitemap": 3,
+     "sitemap_archive": 15
+    }
+   },
+   "rhpravoce": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnnbras"
+    }
+   },
+   "sonoticiaboa": {
+    "state": "parcial",
+    "items": 6,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 8,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnnbras"
+    }
+   }
+  },
+  "elapsed": 14.9,
+  "timings": {
+   "coleta+classificação": 11.4,
+   "dedup+ranking": 0.2,
+   "tradução": 0.5,
+   "validação de links": 0.5
+  },
+  "top": {
+   "corporativo": [
+    [
+     "5 decisões para transformar investimentos em IA em lucro",
+     "Exame",
+     "2026-12-14"
+    ],
+    [
+     "A inteligência artificial começa a redesenhar cargos e profissões dentro das empresas",
+     "Exame",
+     "2026-12-11"
+    ],
+    [
+     "Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com investidores",
+     "Valor Econômico",
+     "2026-12-14"
+    ],
+    [
+     "Empresas de sondas de perfuração Constellation e Foresea anunciam fusão",
+     "Valor Econômico",
+     "2026-12-10"
+    ],
+    [
+     "INSS passa a usar inteligência artificial em projeto-piloto para atender segurado",
+     "Valor Econômico",
+     "2026-12-11"
+    ]
+   ],
+   "rh": [
+    [
+     "Insatisfação leva mais da metade dos profissionais de RH a considerarem mudança de área",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "Queda nos investimentos de risco desafia startups de educação e futuro do trabalho",
+     "Folha de S.Paulo",
+     "2026-12-14"
+    ],
+    [
+     "A IA pode salvar a avaliação de desempenho?",
+     "Você RH",
+     "2026-12-13"
+    ],
+    [
+     "1 em cada 5 funcionários deixa o emprego por falta de oportunidades de ascensão",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Quase 30% dos jovens sofrem com a saúde mental, aponta estudo global",
+     "Folha de S.Paulo",
+     "2026-12-12"
+    ]
+   ],
+   "economia": [
+    [
+     "Com inflação na mira, Copom mantém Selic em 13,75% ao ano, e Fed eleva os juros dos EUA em 0,25 ponto",
+     "Valor Econômico",
+     "2026-12-10"
+    ],
+    [
+     "Banco central da Austrália mantém juros, mas segue alerta à inflação",
+     "Valor Econômico",
+     "2026-12-08"
+    ],
+    [
+     "'Prévia do PIB' do BC mostra crescimento de 0,12% em outubro ante setembro",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Analistas elevam projeção de inflação em 2026; estimativa de crescimento do PIB se mantém",
+     "G1",
+     "2026-12-14"
+    ],
+    [
+     "Análise: Alta do dólar e risco fiscal não tiram Copom da estratégia de espera",
+     "Valor Econômico",
+     "2026-12-09"
+    ]
+   ],
+   "positivas": [
+    [
+     "Vacina contra bronquiolite chega a 2 milhões de gestantes no SUS: ‘É um grande marco’, diz Pfizer",
+     "Exame",
+     "2026-12-08"
+    ],
+    [
+     "Alemanha reforça rede elétrica para expansão de energias renováveis",
+     "Poder360",
+     "2026-12-13"
+    ],
+    [
+     "Ministério da Saúde recebe 25.000 doses de vacina contra mpox",
+     "Poder360",
+     "2026-12-12"
+    ],
+    [
+     "Voluntários salvam cão de mulher que perdeu tudo em enchente no interior de SP; vídeo",
+     "Só Notícia Boa",
+     "2026-12-09"
+    ],
+    [
+     "Doação de medula óssea: quem pode se cadastrar e por que atualizar os dados",
+     "CNN Brasil",
+     "2026-12-14"
+    ]
+   ],
+   "politica": [
+    [
+     "Senado dos EUA aprova projeto de lei para evitar paralisação do governo e o encaminha a Trump",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "Congresso promulga emenda do governo Lula com limite de gastos",
+     "Poder360",
+     "2026-12-11"
+    ],
+    [
+     "Congresso dos EUA aprova lei de financiamento para evitar paralisação do governo",
+     "Folha de S.Paulo",
+     "2026-12-12"
+    ],
+    [
+     "Firjan critica pacote de ajuste fiscal do governo aprovado pelo Congresso",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Ajuste fiscal: Câmara dos Deputados aprova texto-base da PEC do corte de gastos em primeiro turno",
+     "G1",
+     "2026-12-10"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "BR:historico_3d": {
+  "per_category": {
+   "corporativo": 28,
+   "rh": 12,
+   "economia": 40,
+   "positivas": 5,
+   "politica": 40
+  },
+  "total": 125,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 125
+  },
+  "date_kinds": {
+   "published": 107,
+   "url": 16,
+   "bucket": 2
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "exame": 40,
+   "g1": 10,
+   "valor": 18,
+   "estadao": 17,
+   "cnnbrasil": 9,
+   "poder360": 30,
+   "folha": 1
+  },
+  "sources": {
+   "g1": {
+    "state": "operacional",
+    "items": 15,
+    "collectors": {
+     "rss": 400,
+     "sitemap_archive": 1888
+    }
+   },
+   "valor": {
+    "state": "operacional",
+    "items": 18,
+    "collectors": {
+     "news_sitemap": 720,
+     "sitemap_archive": 331
+    }
+   },
+   "exame": {
+    "state": "operacional",
+    "items": 66,
+    "collectors": {
+     "wp_api": 619
+    }
+   },
+   "cnnbrasil": {
+    "state": "parcial",
+    "items": 15,
+    "collectors": {
+     "news_sitemap#1": 280,
+     "news_sitemap#2": 7566,
+     "gdelt": "ERRO: GDELT HTTP 429 (limite de taxa)"
+    }
+   },
+   "estadao": {
+    "state": "operacional",
+    "items": 19,
+    "collectors": {
+     "sitemap_archive": 617
+    }
+   },
+   "folha": {
+    "state": "parcial",
+    "items": 1,
+    "collectors": {
+     "rss": 300,
+     "news_sitemap": 1254,
+     "gdelt": "ERRO: GDELT HTTP 429 (limite de taxa)"
+    }
+   },
+   "poder360": {
+    "state": "operacional",
+    "items": 58,
+    "collectors": {
+     "wp_api": 489
+    }
+   },
+   "vocerh": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 3,
+     "sitemap_archive": "ERRO: sitemaps de arquivo indisponíveis"
+    }
+   },
+   "rhpravoce": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT HTTP 429 (limite de taxa)"
+    }
+   },
+   "sonoticiaboa": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 8,
+     "rss": 50,
+     "gdelt": "ERRO: GDELT HTTP 429 (limite de taxa)"
+    }
+   }
+  },
+  "elapsed": 16.9,
+  "timings": {
+   "coleta+classificação": 16.4,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Onde estão as oportunidades para o Brasil na Inteligência Artificial?",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Investidores perdem confiança no setor de IA e colocam IPO da Anthropic em risco",
+     "G1",
+     "2026-11-07"
+    ],
+    [
+     "Crise da Nvidia: tudo o que se sabe sobre o caso do CEO da empresa mais valiosa do mundo",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Empresas de capital aberto ampliam contribuição para economia do país em quase 10% em 2025, mostra estudo da FGV",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Grupo SBF, dono da Centauro, reverte lucro e registra prejuízo de R$ 17,5 milhões no 3º trimestre",
+     "Valor Econômico",
+     "2026-11-09"
+    ]
+   ],
+   "rh": [
+    [
+     "Soft skills ou hard skills? O que o mercado realmente cobra de líderes na era da IA",
+     "Exame",
+     "2026-11-07"
+    ],
+    [
+     "Projeto cria política de saúde mental na educação básica",
+     "Poder360",
+     "2026-11-07"
+    ],
+    [
+     "Saber interpretar dados pode abrir portas na carreira; entenda quais competências desenvolver",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Prestadores de serviços: como avaliar riscos trabalhistas antes do contrato",
+     "Exame",
+     "2026-11-07"
+    ],
+    [
+     "Trader, analista ou gestor de investimentos? Veja quanto ganha cada profissional",
+     "Exame",
+     "2026-11-09"
+    ]
+   ],
+   "economia": [
+    [
+     "Novo Legislativo estimula PIB, mas amplia desafio fiscal americano",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Focus: mercado eleva projeção da Selic e reduz estimativa para o PIB em 2026",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Cresce expectativa de que Fed voltará a subir os juros",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Em outubro, um fluxo cambial recorde mesmo com salto do dólar",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Exportação de petróleo e café do Brasil tem novo recorde em outubro",
+     "CNN Brasil",
+     "2026-11-07"
+    ]
+   ],
+   "positivas": [
+    [
+     "Saúde adquire 25 mil doses de vacina contra Mpox; veja quem pode se vacinar",
+     "CNN Brasil",
+     "2026-11-09"
+    ],
+    [
+     "Gestão Sustentável: o que as empresas ainda não entenderam sobre a transição energética",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Promessas para aumentar a imunidade podem fazer mais mal do que bem, alertam pesquisadores",
+     "G1",
+     "2026-11-09"
+    ],
+    [
+     "Cientistas fazem células cancerígenas produzirem o próprio 'veneno'",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Cientistas prendem antimatéria por meses para investigar mistério do Universo",
+     "Exame",
+     "2026-11-09"
+    ]
+   ],
+   "politica": [
+    [
+     "Primeira contagem dos votos das eleições na Nova Zelândia termina com os dois principais partidos praticamente empatados",
+     "Valor Econômico",
+     "2026-11-07"
+    ],
+    [
+     "Eleição na Nova Zelândia tem disputa acirrada entre principais partidos",
+     "Poder360",
+     "2026-11-07"
+    ],
+    [
+     "Comportamento de gráfico da evolução dos votos não indica fraude na eleição",
+     "Estadão",
+     "2026-11-09"
+    ],
+    [
+     "Governo define três prioridades no Congresso",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Após eleição, 48% aprovam e 44% desaprovam governo Lula; economia é principal preocupação",
+     "Estadão",
+     "2026-11-08"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "US:recente_7d": {
+  "per_category": {
+   "corporativo": 39,
+   "rh": 25,
+   "economia": 40,
+   "positivas": 8,
+   "politica": 40
+  },
+  "total": 152,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "não verificado (robots/política)": 31,
+   "ok": 91,
+   "http 403": 30
+  },
+  "date_kinds": {
+   "published": 152
+  },
+  "translated": 152,
+  "translation_samples": [
+   [
+    "Companies Race to Instill AI Mentors With ‘Tribal Knowledge’",
+    "Empresas correm para instilar Mentores de IA com conhecimento tribal"
+   ],
+   [
+    "Opinion | Can Artificial Intelligence Write Good Novels?",
+    "Opinião: inteligência artificial pode escrever bons romances?"
+   ],
+   [
+    "Companies Got Workers to Use AI. Now They’re Wondering Where the Return Is.",
+    "Empresas têm trabalhadores para usar IA. Agora eles estão se perguntando onde está o retorno."
+   ],
+   [
+    "Anthropic CEO Amodei says AI technology is 'unpredictable' and industry leaders need to be deeply concerned",
+    "A Anthropic CEO Amodei diz que a tecnologia de IA é \"imprevisível\" e os líderes da indústria precisam estar profundamente preocupados"
+   ],
+   [
+    "Costco Higher Profit Driven by U.S. Sales Growth",
+    "Custo maior lucro impulsionado pelo crescimento das vendas dos EUA"
+   ],
+   [
+    "Opinion | Enlarging the AI Problem Helps, and So Does AOC",
+    "Opinião: ampliar o problema de IA ajuda, e o COA também ajuda"
+   ]
+  ],
+  "per_source": {
+   "wsj": 31,
+   "cnbc": 19,
+   "bloomberg": 38,
+   "cnn": 13,
+   "shrm": 9,
+   "hrdive": 12,
+   "nyt": 25,
+   "gnn": 5
+  },
+  "sources": {
+   "cnn": {
+    "state": "parcial",
+    "items": 21,
+    "collectors": {
+     "news_sitemap": 109,
+     "sitemap_archive": 383,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "bloomberg": {
+    "state": "operacional",
+    "items": 74,
+    "collectors": {
+     "news_sitemap": 196,
+     "sitemap_archive": 3013,
+     "rss": 80
+    }
+   },
+   "wsj": {
+    "state": "parcial",
+    "items": 67,
+    "collectors": {
+     "rss": 294,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "nyt": {
+    "state": "parcial",
+    "items": 38,
+    "collectors": {
+     "rss": 187,
+     "news_sitemap": 473,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "ap": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "cnbc": {
+    "state": "parcial",
+    "items": 35,
+    "collectors": {
+     "news_sitemap": 93,
+     "rss": 120,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "hbr": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "shrm": {
+    "state": "parcial",
+    "items": 9,
+    "collectors": {
+     "news_sitemap": 8216,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "hrdive": {
+    "state": "operacional",
+    "items": 12,
+    "collectors": {
+     "rss": 10,
+     "sitemap_archive": 39
+    }
+   },
+   "gnn": {
+    "state": "operacional",
+    "items": 10,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 1865
+    }
+   }
+  },
+  "elapsed": 17.8,
+  "timings": {
+   "coleta+classificação": 14.9,
+   "dedup+ranking": 0.0,
+   "tradução": 0.3,
+   "validação de links": 2.2
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Empresas correm para instilar Mentores de IA com conhecimento tribal",
+     "The Wall Street Journal",
+     "2026-12-14"
+    ],
+    [
+     "Opinião: inteligência artificial pode escrever bons romances?",
+     "The Wall Street Journal",
+     "2026-12-13"
+    ],
+    [
+     "Empresas têm trabalhadores para usar IA. Agora eles estão se perguntando onde está o retorno.",
+     "The Wall Street Journal",
+     "2026-12-13"
+    ],
+    [
+     "A Anthropic CEO Amodei diz que a tecnologia de IA é \"imprevisível\" e os líderes da indústria precisam estar profundamente preocupados",
+     "CNBC",
+     "2026-12-13"
+    ],
+    [
+     "Custo maior lucro impulsionado pelo crescimento das vendas dos EUA",
+     "The Wall Street Journal",
+     "2026-12-10"
+    ]
+   ],
+   "rh": [
+    [
+     "Análise de talentos e lacunas de habilidades: um ponto de partida prático",
+     "SHRM",
+     "2026-12-09"
+    ],
+    [
+     "Construir o seu próprio talento para a força de trabalho hoje",
+     "SHRM",
+     "2026-12-11"
+    ],
+    [
+     "Planejamento da força de trabalho, sucessão de prioridades de gerenciamento de talentos",
+     "SHRM",
+     "2026-12-08"
+    ],
+    [
+     "Os funcionários não confiam no anonimato das pesquisas no local de trabalho",
+     "HR Dive",
+     "2026-12-10"
+    ],
+    [
+     "HR enfrenta impulso de fim de ano para lembrar os funcionários sobre a expiração dos benefícios",
+     "SHRM",
+     "2026-12-08"
+    ]
+   ],
+   "economia": [
+    [
+     "A Reserva Federal sinalizou na quarta-feira que vai precisar aumentar as taxas de juros mais do que esperava para esfriar uma economia em expansão enquanto aposta que pode evitar causar muita dor no mercado de trabalho",
+     "The Wall Street Journal",
+     "2026-12-09"
+    ],
+    [
+     "Trump pode influenciar a reserva federal e as taxas de juros?",
+     "Bloomberg",
+     "2026-12-09"
+    ],
+    [
+     "Fed, ECB, BOE considere a taxa de subidas para contra inflação, fornecimento de choques",
+     "Bloomberg",
+     "2026-12-10"
+    ],
+    [
+     "Até a inflação ser vencida, a Reserva Federal será uma ameaça ao crescimento econômico, escreve @greg_ip",
+     "The Wall Street Journal",
+     "2026-12-12"
+    ],
+    [
+     "Curva de rendimento do Tesouro Flattens enquanto os mercados reagem à inflação, alimentam a subida",
+     "The Wall Street Journal",
+     "2026-12-10"
+    ]
+   ],
+   "positivas": [
+    [
+     "Power Corp. arrecada US$ 503 milhões para o segundo fundo de energia renovável",
+     "Bloomberg",
+     "2026-12-14"
+    ],
+    [
+     "As economias solares podem desaparecer para muitos californianos em meio a novos impostos",
+     "The New York Times",
+     "2026-12-10"
+    ],
+    [
+     "Os cientistas querem saber.",
+     "The New York Times",
+     "2026-12-14"
+    ],
+    [
+     "Cerca de 200 mil bolotas coletadas para reconstruir florestas apalaquianas devastadas pelo furacão Helene",
+     "Good News Network",
+     "2026-12-08"
+    ],
+    [
+     "Boas notícias na história, 13 de dezembro",
+     "Good News Network",
+     "2026-12-13"
+    ]
+   ],
+   "politica": [
+    [
+     "Supremo Tribunal para decidir se os principais promotores de Trump podem servir sem confirmação do Senado",
+     "CNN",
+     "2026-12-11"
+    ],
+    [
+     "Senado aprova projeto de lei de financiamento, evitando desligamento do governo com horas de sobra",
+     "CNBC",
+     "2026-12-11"
+    ],
+    [
+     "Suprema Corte para pesar disputa sobre os promotores nomeados por Trump em Nova York, Nevada",
+     "CNBC",
+     "2026-12-11"
+    ],
+    [
+     "Dois republicanos derrotam desafiantes democráticos nas eleições de Louisiana",
+     "The New York Times",
+     "2026-12-13"
+    ],
+    [
+     "14 Números que contam a história das eleições de 2026",
+     "The New York Times",
+     "2026-12-13"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "US:historico_3d": {
+  "per_category": {
+   "corporativo": 1,
+   "rh": 7,
+   "economia": 7,
+   "positivas": 0,
+   "politica": 16
+  },
+  "total": 31,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 30,
+   "não verificado (robots/política)": 1
+  },
+  "date_kinds": {
+   "published": 31
+  },
+  "translated": 31,
+  "translation_samples": [
+   [
+    "10 Questions HR Must Ask Before Buying AI",
+    "10 perguntas que RH deve fazer antes de comprar IA"
+   ],
+   [
+    "The Home Office Is an HR Issue: Why Physical Work Environments Matter",
+    "O escritório é uma questão de RH, por que os ambientes de trabalho físico importam?"
+   ],
+   [
+    "Successful Employee, Successful Company: Rethink Talent Strategy",
+    "Empregado de sucesso, empresa de sucesso, repensa estratégia de talento"
+   ],
+   [
+    "The outcome of one DEI-related case involving a Coca-Cola bottler may be crucial for employers",
+    "O resultado de um caso relacionado ao DEI envolvendo um engarrafador da Coca-Cola pode ser crucial para os empregadores"
+   ],
+   [
+    "Lack of exact diagnosis didn’t defeat employee’s ADA claim, 10th Circuit says",
+    "A falta de diagnóstico exato não derrotou o pedido da promotoria, 10o Circuito diz"
+   ],
+   [
+    "Want more influence? 5 ways to become a better business communicator.",
+    "5 maneiras de se tornar um melhor comunicador de negócios."
+   ]
+  ],
+  "per_source": {
+   "shrm": 3,
+   "hrdive": 5,
+   "bloomberg": 11,
+   "cnn": 11,
+   "wsj": 1
+  },
+  "sources": {
+   "cnn": {
+    "state": "parcial",
+    "items": 11,
+    "collectors": {
+     "news_sitemap": 109,
+     "sitemap_archive": 781,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "bloomberg": {
+    "state": "operacional",
+    "items": 11,
+    "collectors": {
+     "news_sitemap": 196,
+     "rss": 80,
+     "sitemap_archive": 6000
+    }
+   },
+   "wsj": {
+    "state": "parcial",
+    "items": 1,
+    "collectors": {
+     "rss": 294,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "nyt": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 473,
+     "rss": 187,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "ap": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "cnbc": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 120,
+     "news_sitemap": 93,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "hbr": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "shrm": {
+    "state": "parcial",
+    "items": 3,
+    "collectors": {
+     "news_sitemap": 8216,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Acnn.com"
+    }
+   },
+   "hrdive": {
+    "state": "operacional",
+    "items": 5,
+    "collectors": {
+     "rss": 10,
+     "sitemap_archive": 86
+    }
+   },
+   "gnn": {
+    "state": "operacional",
+    "items": 0,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 1865
+    }
+   }
+  },
+  "elapsed": 12.2,
+  "timings": {
+   "coleta+classificação": 11.9,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "10 perguntas que RH deve fazer antes de comprar IA",
+     "SHRM",
+     "2026-11-09"
+    ]
+   ],
+   "rh": [
+    [
+     "O escritório é uma questão de RH, por que os ambientes de trabalho físico importam?",
+     "SHRM",
+     "2026-11-09"
+    ],
+    [
+     "Empregado de sucesso, empresa de sucesso, repensa estratégia de talento",
+     "SHRM",
+     "2026-11-09"
+    ],
+    [
+     "O resultado de um caso relacionado ao DEI envolvendo um engarrafador da Coca-Cola pode ser crucial para os empregadores",
+     "HR Dive",
+     "2026-11-09"
+    ],
+    [
+     "A falta de diagnóstico exato não derrotou o pedido da promotoria, 10o Circuito diz",
+     "HR Dive",
+     "2026-11-09"
+    ],
+    [
+     "5 maneiras de se tornar um melhor comunicador de negócios.",
+     "HR Dive",
+     "2026-11-09"
+    ]
+   ],
+   "economia": [
+    [
+     "A pesquisa dos federais de Nova Iorque mostra uma inflação constante, crescente preocupação com o mercado de trabalho",
+     "Bloomberg",
+     "2026-11-09"
+    ],
+    [
+     "Lagarde do BCE Espera inflação persistente, sinaliza uma visão prudente da taxa",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "O candidato do BCE de cos diz que é necessária vigilância sobre os riscos de inflação",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "Gráfico da economia global: crescimento do emprego nos EUA Tops todas as previsões",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "Inflação colombiana acelera menos do que as previsões para 6,30%",
+     "Bloomberg",
+     "2026-11-09"
+    ]
+   ],
+   "positivas": [],
+   "politica": [
+    [
+     "Pressiona Thune para atrasar eleições de liderança do Senado",
+     "Bloomberg",
+     "2026-11-09"
+    ],
+    [
+     "A interferência eleitoral não simplesmente desapareceu sozinha",
+     "Bloomberg",
+     "2026-11-08"
+    ],
+    [
+     "Onde está Cindy Hyde-Smith?",
+     "CNN",
+     "2026-11-09"
+    ],
+    [
+     "A contagem eleitoral da Nova Zelândia começa com um resultado incerto",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "Como os democratas remodelaram o Senado, em gráficos e mapas",
+     "CNN",
+     "2026-11-08"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "AO:recente_7d": {
+  "per_category": {
+   "corporativo": 15,
+   "rh": 6,
+   "economia": 15,
+   "positivas": 1,
+   "politica": 40
+  },
+  "total": 77,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 77
+  },
+  "date_kinds": {
+   "published": 77
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "expansao": 13,
+   "opais": 23,
+   "mercado": 9,
+   "correiokianda": 13,
+   "holdonangola": 4,
+   "novojornal": 15
+  },
+  "sources": {
+   "jornaldeangola": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajornald"
+    }
+   },
+   "angop": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajornald"
+    }
+   },
+   "novojornal": {
+    "state": "parcial",
+    "items": 26,
+    "collectors": {
+     "news_sitemap": 100,
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajornald"
+    }
+   },
+   "opais": {
+    "state": "operacional",
+    "items": 38,
+    "collectors": {
+     "wp_api": 250
+    }
+   },
+   "expansao": {
+    "state": "parcial",
+    "items": 13,
+    "collectors": {
+     "news_sitemap": 0,
+     "rss": 30,
+     "sitemap_archive": 23
+    }
+   },
+   "valoreconomico_ao": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajornald"
+    }
+   },
+   "mercado": {
+    "state": "operacional",
+    "items": 11,
+    "collectors": {
+     "wp_api": 61
+    }
+   },
+   "verangola": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: RemoteProtocolError: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajornald"
+    }
+   },
+   "correiokianda": {
+    "state": "operacional",
+    "items": 29,
+    "collectors": {
+     "wp_api": 164
+    }
+   },
+   "holdonangola": {
+    "state": "operacional",
+    "items": 5,
+    "collectors": {
+     "wp_api": 44
+    }
+   }
+  },
+  "elapsed": 14.1,
+  "timings": {
+   "coleta+classificação": 12.7,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 1.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Pôr a inteligência artificial a trabalhar para Angola",
+     "Expansão",
+     "2026-12-11"
+    ],
+    [
+     "Sustentabilidade entra nas contas das grandes empresas e ganha peso nas decisões de financiamento",
+     "Expansão",
+     "2026-12-10"
+    ],
+    [
+     "Especialista angolano em Inteligência Artiﬁcial reconhecido pelo Standard Bank Angola",
+     "O País",
+     "2026-12-10"
+    ],
+    [
+     "Multas às empresas pela falta de tacógrafo podem chegar aos 15 milhões de kwanzas",
+     "Expansão",
+     "2026-12-14"
+    ],
+    [
+     "IRPC de \"olho\" nos negócios digitais e prevê período de adaptação até 2 anos",
+     "Expansão",
+     "2026-12-11"
+    ]
+   ],
+   "rh": [
+    [
+     "Se o maior contributo de uma empresa para a comunidade estiver no talento?",
+     "Expansão",
+     "2026-12-10"
+    ],
+    [
+     "Crianças e adolescentes expõem talentos na “Mostra de Artes” no Anim’art",
+     "O País",
+     "2026-12-10"
+    ],
+    [
+     "No mercado de trabalho, não basta ter valor. É preciso ter utilidade!",
+     "Correio da Kianda",
+     "2026-12-13"
+    ],
+    [
+     "O que distingue um grande líder de um grande governante?",
+     "O País",
+     "2026-12-11"
+    ],
+    [
+     "Comandante-geral encerra curso de gestão de multidões em Benguela",
+     "O País",
+     "2026-12-08"
+    ]
+   ],
+   "economia": [
+    [
+     "Fed ignora pressão de Trump e volta a subir os juros",
+     "Mercado",
+     "2026-12-10"
+    ],
+    [
+     "BNA prevê inflação de 7% no final de 2026",
+     "Mercado",
+     "2026-12-08"
+    ],
+    [
+     "FMI avisa que adiar reformas vai custar mais dívida e menos reservas",
+     "Expansão",
+     "2026-12-14"
+    ],
+    [
+     "Inflação volta a desacelerar e fica abaixo dos 9% em Angola",
+     "Correio da Kianda",
+     "2026-12-08"
+    ],
+    [
+     "Inflação em Angola recua para 8,05% em Novembro e atinge nível mais baixo em 28 meses",
+     "Mercado",
+     "2026-12-10"
+    ]
+   ],
+   "positivas": [
+    [
+     "Ministra da Saúde inaugura novos serviços de Trauma e Neurocirurgia do Hospital do Prenda",
+     "O País",
+     "2026-12-08"
+    ]
+   ],
+   "politica": [
+    [
+     "MPLA/Congresso: Eleição do vice-presidente, secretário-geral e cabeça de lista do partido para as eleições de 2027 dominam o segundo dia",
+     "Novo Jornal",
+     "2026-12-10"
+    ],
+    [
+     "IX Congresso do MPLA reserva segundo dia à eleição dos órgãos e escolha do cabeça de lista",
+     "O País",
+     "2026-12-10"
+    ],
+    [
+     "MPLA/Congresso: João Lourenço foi reeleito com 98,5% dos votos",
+     "Novo Jornal",
+     "2026-12-09"
+    ],
+    [
+     "MPLA/Congresso: Cabeça de lista do MPLA às eleições será escolhido na quinta-feira",
+     "Novo Jornal",
+     "2026-12-09"
+    ],
+    [
+     "Arranca IX Congresso Ordinário do MPLA",
+     "O País",
+     "2026-12-09"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "AO:historico_3d": {
+  "per_category": {
+   "corporativo": 4,
+   "rh": 4,
+   "economia": 8,
+   "positivas": 0,
+   "politica": 19
+  },
+  "total": 35,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 35
+  },
+  "date_kinds": {
+   "published": 35
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "expansao": 4,
+   "opais": 13,
+   "correiokianda": 12,
+   "mercado": 4,
+   "holdonangola": 2
+  },
+  "sources": {
+   "jornaldeangola": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajorn"
+    }
+   },
+   "angop": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajorn"
+    }
+   },
+   "novojornal": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 100,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajorn"
+    }
+   },
+   "opais": {
+    "state": "operacional",
+    "items": 13,
+    "collectors": {
+     "wp_api": 166
+    }
+   },
+   "expansao": {
+    "state": "parcial",
+    "items": 4,
+    "collectors": {
+     "rss": 30,
+     "news_sitemap": 0,
+     "sitemap_archive": 10
+    }
+   },
+   "valoreconomico_ao": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajorn"
+    }
+   },
+   "mercado": {
+    "state": "operacional",
+    "items": 4,
+    "collectors": {
+     "wp_api": 43
+    }
+   },
+   "verangola": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Ajorn"
+    }
+   },
+   "correiokianda": {
+    "state": "operacional",
+    "items": 12,
+    "collectors": {
+     "wp_api": 116
+    }
+   },
+   "holdonangola": {
+    "state": "operacional",
+    "items": 3,
+    "collectors": {
+     "wp_api": 22
+    }
+   }
+  },
+  "elapsed": 25.4,
+  "timings": {
+   "coleta+classificação": 25.0,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Quando um agente de inteligência artificial trabalha, quem paga impostos?",
+     "Expansão",
+     "2026-11-07"
+    ],
+    [
+     "Angola reafirma compromisso com expansão da conectividade e transformação digital",
+     "O País",
+     "2026-11-08"
+    ],
+    [
+     "Executivo reforça medidas de combate ao branqueamento no sector imobiliário",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "CEAST reúne 21 bispos no Dundo para discutir inteligência artificial e desafios sociais",
+     "Correio da Kianda",
+     "2026-11-07"
+    ]
+   ],
+   "rh": [
+    [
+     "PetroFest quer levar jovens talentos e conteúdo local para o centro da indústria petrolífera",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "O mercado dos ressentimentos: a fabricação de conflitos entre homens e mulheres para fins de engajamento digital",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "Profissionais defendem papel das artes na construção da identidade",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "Município da Camama terá novas infra-estruturas ao abrigo de contratação simplificada",
+     "Correio da Kianda",
+     "2026-11-07"
+    ]
+   ],
+   "economia": [
+    [
+     "Benefício fiscal à criação de emprego",
+     "Expansão",
+     "2026-11-09"
+    ],
+    [
+     "Inflação em Angola continua a descer e fixa-se em 8,16% em Outubro",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "Massano pede disciplina e mais produção nacional para segurar a descida da inflação",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "″Angola não precisa de eliminar a economia informal, mas de aprender a beneficiar da sua capacidade produtiva″",
+     "Expansão",
+     "2026-11-07"
+    ],
+    [
+     "Angola prevê gastar 16,21 biliões de kwanzas com a dívida pública em 2027",
+     "Hold On Angola",
+     "2026-11-08"
+    ]
+   ],
+   "positivas": [],
+   "politica": [
+    [
+     "Parlamento discute OGE 2027 e alterações à tributação das empresas",
+     "Correio da Kianda",
+     "2026-11-08"
+    ],
+    [
+     "ANC regista o pior resultado de sempre nas eleições locais na África do Sul",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "África do Sul: Eleições de 2026 redesenham o mapa político e colocam as coligações no centro da governação municipal",
+     "Correio da Kianda",
+     "2026-11-09"
+    ],
+    [
+     "OGE 2027 – o Governo decide, o empresário paga a factura",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "ANC vence eleições autárquicas na África do Sul com 30,76% dos votos",
+     "O País",
+     "2026-11-09"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "ES:recente_7d": {
+  "per_category": {
+   "corporativo": 40,
+   "rh": 22,
+   "economia": 40,
+   "positivas": 3,
+   "politica": 40
+  },
+  "total": 145,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 145
+  },
+  "date_kinds": {
+   "published": 145
+  },
+  "translated": 145,
+  "translation_samples": [
+   [
+    "Said Abouali Sánchez (Laborai): \"La inteligencia artificial de Lai ya ha detectado 20 millones de oportunidades de ahorro fiscal\"",
+    "Said Abouali Sánchez (Laborai): \"A inteligência artificial de Lai já detectou 20 milhões de oportunidades de poupança fiscal\""
+   ],
+   [
+    "La inteligencia artificial revoluciona las carreras laborales y obliga a reinventar el modelo de liderazgo empresarial",
+    "A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo de liderança empresarial"
+   ],
+   [
+    "Los profesionales que buscarán las empresas en 2027: la IA no basta",
+    "Os profissionais que procurarão as empresas em 2027: a IA não basta"
+   ],
+   [
+    "Las mayores empresas de España en 2026: cuáles son, cuánto facturan y quién las dirige",
+    "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige"
+   ],
+   [
+    "Madrid aprueba una ley pionera de Inteligencia Artificial para acabar con el papeleo y evitar que ciudadanos y empresas repitan trámites",
+    "Madrid aprova uma lei pioneira de Inteligência Artificial para acabar com o papeleo e evitar que cidadãos e empresas repitam trâmites"
+   ],
+   [
+    "Lanzar un ciberataque sin saber programar: así permite la IA a cualquiera convertirse en ciberdelincuente",
+    "Lançar um ciberataque sem saber programar: assim permite a IA a qualquer um se tornar ciberdelinquente"
+   ]
+  ],
+  "per_source": {
+   "eleconomista": 44,
+   "abc": 31,
+   "elmundo": 15,
+   "elpais": 12,
+   "cincodias": 10,
+   "corresponsables": 6,
+   "lavanguardia": 23,
+   "rtve": 4
+  },
+  "sources": {
+   "elpais": {
+    "state": "parcial",
+    "items": 17,
+    "collectors": {
+     "rss": 219,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "elmundo": {
+    "state": "parcial",
+    "items": 22,
+    "collectors": {
+     "news_sitemap": 330,
+     "rss": 25,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "abc": {
+    "state": "parcial",
+    "items": 42,
+    "collectors": {
+     "news_sitemap": 657,
+     "rss": 25,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "lavanguardia": {
+    "state": "parcial",
+    "items": 39,
+    "collectors": {
+     "rss": 358,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "expansion": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "cincodias": {
+    "state": "parcial",
+    "items": 13,
+    "collectors": {
+     "rss": 83,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "eleconomista": {
+    "state": "parcial",
+    "items": 62,
+    "collectors": {
+     "news_sitemap": 1564,
+     "rss": 16,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "rtve": {
+    "state": "parcial",
+    "items": 8,
+    "collectors": {
+     "news_sitemap": 92,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "equiposytalento": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "corresponsables": {
+    "state": "parcial",
+    "items": 6,
+    "collectors": {
+     "news_sitemap": 1926,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   }
+  },
+  "elapsed": 30.3,
+  "timings": {
+   "coleta+classificação": 29.7,
+   "dedup+ranking": 0.1,
+   "tradução": 0.2,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Said Abouali Sánchez (Laborai): \"A inteligência artificial de Lai já detectou 20 milhões de oportunidades de poupança fiscal\"",
+     "elEconomista",
+     "2026-12-14"
+    ],
+    [
+     "A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo de liderança empresarial",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "Os profissionais que procurarão as empresas em 2027: a IA não basta",
+     "ABC",
+     "2026-12-13"
+    ],
+    [
+     "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+     "El Mundo",
+     "2026-12-13"
+    ],
+    [
+     "Madrid aprova uma lei pioneira de Inteligência Artificial para acabar com o papeleo e evitar que cidadãos e empresas repitam trâmites",
+     "elEconomista",
+     "2026-12-10"
+    ]
+   ],
+   "rh": [
+    [
+     "O choque de Vox e CEOE ressuscita o debate sobre as vagas de emprego: faltam trabalhadores ou melhores salários?",
+     "El País",
+     "2026-12-12"
+    ],
+    [
+     "21,6% de trabalhadores da indústria de Castela-La Mancha pede formação e 3% medidas de conciliação",
+     "ABC",
+     "2026-12-14"
+    ],
+    [
+     "Os advogados mais jovens reclamam saúde mental, conciliação e melhores condições de trabalho",
+     "elEconomista",
+     "2026-12-14"
+    ],
+    [
+     "Investir tempo em formação, uma necessidade estratégica para as empresas",
+     "elEconomista",
+     "2026-12-14"
+    ],
+    [
+     "Albert Rivera, contundente sobre a redução da jornada de trabalho na Espanha: «As 37 horas por decreto não funciona, sou favorável aos acordos entre trabalhadores e empregados»",
+     "ABC",
+     "2026-12-13"
+    ]
+   ],
+   "economia": [
+    [
+     "Andaluzia bate recorde na Ásia: as exportações crescem 19% até rozar os 3.450 milhões e se afiança como segunda potência exportadora",
+     "elEconomista",
+     "2026-12-09"
+    ],
+    [
+     "O aumento da pressão fiscal em Espanha triplica o da OCDE e atinge o recorde de 37,6% do PIB",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "A inflação dos EUA manteve-se em 3,7% em novembro graças ao colapso da gasolina, mas o IPC subjacente escala a um preocupante 2,9%",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "As financeiras aumentam 8,2% a sua contribuição para o PIB, com 41.865 milhões de dólares",
+     "elEconomista",
+     "2026-12-14"
+    ],
+    [
+     "Semana-chave para os mercados: o BCE, Londres e Tóquio moverão os tipos com o olhar para o petróleo",
+     "elEconomista",
+     "2026-12-13"
+    ]
+   ],
+   "positivas": [
+    [
+     "A reflorestação de Arucas soma 300 exemplares autóctonos para conservar a biodiversidade canaria",
+     "Corresponsables",
+     "2026-12-14"
+    ],
+    [
+     "HEINEKEN Espanha elabora todos os seus produtos com energia 100% renovável e completa a transição energética",
+     "Corresponsables",
+     "2026-12-14"
+    ],
+    [
+     "“O exercício físico funciona como uma autêntica terapia médica antienvelhecimento”",
+     "La Vanguardia",
+     "2026-12-14"
+    ]
+   ],
+   "politica": [
+    [
+     "Alarme no PSOE pelo espejismo do voto útil: uma sangria de 800.000 eleitores",
+     "ABC",
+     "2026-12-13"
+    ],
+    [
+     "O Tribunal Europeu dos Direitos do Homem apoia que o Supremo exija interesse em casacional para rever sanções fiscais",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "O PSOE balear muda para sua candidata às autonômicas a cinco meses das eleições",
+     "La Vanguardia",
+     "2026-12-11"
+    ],
+    [
+     "A Junta Eleitoral também desestima os recursos de Vox contra o voto exterior",
+     "ABC",
+     "2026-12-12"
+    ],
+    [
+     "David Lisnard, o 'terceiro homem' das eleições francesas",
+     "El Mundo",
+     "2026-12-13"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "ES:historico_3d": {
+  "per_category": {
+   "corporativo": 0,
+   "rh": 0,
+   "economia": 0,
+   "positivas": 0,
+   "politica": 0
+  },
+  "total": 0,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {},
+  "date_kinds": {},
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {},
+  "sources": {
+   "elpais": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 219,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "elmundo": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 25,
+     "news_sitemap": 330,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "abc": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 657,
+     "rss": 25,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "lavanguardia": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 358,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "expansion": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "cincodias": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 83,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "eleconomista": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "rss": 16,
+     "news_sitemap": 1564,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "rtve": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 92,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "equiposytalento": {
+    "state": "indisponível",
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   },
+   "corresponsables": {
+    "state": "parcial",
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 2926,
+     "gdelt": "ERRO: robots.txt não permite: https://api.gdeltproject.org/api/v2/doc/doc?query=%28domain%3Aelpa"
+    }
+   }
+  },
+  "elapsed": 25.8,
+  "timings": {
+   "coleta+classificação": 25.5,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [],
+   "rh": [],
+   "economia": [],
+   "positivas": [],
+   "politica": []
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ }
+}

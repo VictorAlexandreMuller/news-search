@@ -1,0 +1,3 @@
+# scripts do Windows: guardados exatamente como estão (CRLF), também no ZIP baixado do GitHub
+*.cmd -text
+*.ps1 -text

@@ -1,0 +1,105 @@
+# Países cobertos. "google_news" define a edição usada nas consultas por idioma da fonte.
+# "terms" alimenta a detecção do país RELACIONADO AO ACONTECIMENTO (distinto do país do veículo).
+# Termos são comparados sem acento e em minúsculas, por palavra inteira.
+countries:
+  - code: BR
+    name: Brasil
+    timezone: America/Sao_Paulo
+    terms: [brasil, brazil, brasileiro, brasileira, brasileiros, brasileiras, brasilia, "sao paulo", "rio de janeiro",
+            lula, planalto, brasileno, brasilena, brasilenos, "banco central do brasil", copom, ibge, petrobras, bndes, stf, "camara dos deputados",
+            "senado federal", "congresso nacional", bovespa, ibovespa, "b3", inss, clt, "nr-01", nr01, haddad, galipolo]
+  - code: US
+    name: Estados Unidos
+    timezone: America/New_York
+    terms: ["estados unidos", eua, eeuu, "ee.uu.", "ee. uu.", "united states", "u.s.", american, americans, americano, americana, washington,
+            "white house", "casa branca", "casa blanca", trump, congress, senate, "federal reserve", fed, "wall street",
+            "nova york", "new york", "nueva york", california, texas, pentagon, "supreme court", nasdaq, "s&p 500", "dow jones"]
+  - code: AO
+    name: Angola
+    timezone: Africa/Luanda
+    terms: [angola, angolano, angolana, angolanos, angolanas, luanda, benguela, huambo, lobito, cabinda, mpla, unita,
+            "joao lourenco", bna, "banco nacional de angola", sonangol, kwanza, kz, "assembleia nacional", angop]
+  - code: ES
+    name: Espanha
+    timezone: Europe/Madrid
+    terms: [espanha, spain, espana, espanol, espanola, espanoles, madrid, barcelona, cataluna, catalunha, valencia,
+            sevilla, "pedro sanchez", moncloa, espanoles, espanha, "congreso de los diputados", psoe, "partido popular", vox,
+            ibex, "banco de espana", "seguridad social", sepe, andalucia]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Localização do ACONTECIMENTO (coluna "País"). Não amplia a cobertura de fontes: só permite reconhecer, no título
+# ou na URL, países fora do piloto (para marcar a notícia como de outro país ou "Internacional").
+event_gazetteer:
+  - {code: AR, name: Argentina, terms: [argentina, argentino, argentina, argentinos, "buenos aires", milei]}
+  - {code: MX, name: México, terms: [mexico, mexicano, mexicana, mexicanos, sheinbaum]}
+  - {code: CA, name: Canadá, terms: [canada, canadense, canadian, canadiense, ottawa, toronto]}
+  - {code: CL, name: Chile, terms: [chile, chileno, chilena, santiago do chile]}
+  - {code: CO, name: Colômbia, terms: [colombia, colombiano, colombiana, bogota, "gustavo petro"]}
+  - {code: VE, name: Venezuela, terms: [venezuela, venezuelano, venezolano, caracas, "nicolas maduro"]}
+  - {code: PE, name: Peru, terms: [peru, peruano, peruana]}
+  - {code: UY, name: Uruguai, terms: [uruguai, uruguay, uruguaio, montevideu, montevideo]}
+  - {code: PY, name: Paraguai, terms: [paraguai, paraguay, paraguaio, asuncion]}
+  - {code: BO, name: Bolívia, terms: [bolivia, boliviano]}
+  - {code: CU, name: Cuba, terms: [cuba, cubano, havana, habana]}
+  - {code: PT, name: Portugal, terms: [portugal, portugues, portuguesa, portugueses, lisboa, lisbon]}
+  - {code: FR, name: França, terms: [franca, france, francia, frances, francesa, franceses, french, paris, macron]}
+  - {code: DE, name: Alemanha, terms: [alemanha, germany, alemania, alemao, alema, alemaes, german, aleman, berlim, berlin, merz]}
+  - {code: IT, name: Itália, terms: [italia, italy, italiano, italiana, italian, roma, rome, meloni]}
+  - {code: GB, name: Reino Unido, terms: ["reino unido", "united kingdom", "u.k.", britain, britanico, britanica, british, inglaterra, england, londres, london, starmer]}
+  - {code: IE, name: Irlanda, terms: [irlanda, ireland, irish, dublin]}
+  - {code: NL, name: Países Baixos, terms: [holanda, "paises baixos", netherlands, dutch, holandes, amsterda, amsterdam]}
+  - {code: BE, name: Bélgica, terms: [belgica, belgium, belga, bruxelas, brussels, bruselas]}
+  - {code: CH, name: Suíça, terms: [suica, switzerland, suiza, suico, swiss, genebra, geneva, zurique, zurich, davos]}
+  - {code: SE, name: Suécia, terms: [suecia, sweden, sueco, swedish, estocolmo]}
+  - {code: "NO", name: Noruega, terms: [noruega, norway, noruegues, norwegian]}
+  - {code: PL, name: Polônia, terms: [polonia, poland, polones, varsovia]}
+  - {code: GR, name: Grécia, terms: [grecia, greece, grego, greek, atenas]}
+  - {code: UA, name: Ucrânia, terms: [ucrania, ukraine, ucraniano, ucraniana, ukrainian, kiev, kyiv, zelensky]}
+  - {code: RU, name: Rússia, terms: [russia, rusia, russo, russa, russos, russian, ruso, moscou, moscow, moscu, kremlin, putin]}
+  - {code: TR, name: Turquia, terms: [turquia, turkey, turkiye, turco, turkish, ancara, erdogan]}
+  - {code: IL, name: Israel, terms: [israel, israelense, israeli, israeli, israelies, netanyahu, "tel aviv", jerusalem]}
+  - {code: PS, name: Palestina, terms: [palestina, palestine, palestino, palestinian, gaza, cisjordania, "west bank", hamas]}
+  - {code: IR, name: Irã, terms: [iran, irani, iraniano, iranian, teera, tehran, teheran]}
+  - {code: LB, name: Líbano, terms: [libano, lebanon, hezbollah, beirute, beirut]}
+  - {code: SY, name: Síria, terms: [siria, syria, sirio, syrian, damasco]}
+  - {code: SA, name: Arábia Saudita, terms: ["arabia saudita", "saudi arabia", saudita, saudi, riad, riyadh]}
+  - {code: AE, name: Emirados Árabes, terms: ["emirados arabes", "united arab emirates", uae, dubai, "abu dhabi"]}
+  - {code: QA, name: Catar, terms: [catar, qatar, doha]}
+  - {code: EG, name: Egito, terms: [egito, egypt, egipto, egipcio, egyptian, cairo]}
+  - {code: ZA, name: África do Sul, terms: ["africa do sul", "south africa", sudafrica, "sul-africano", "south african", joanesburgo, johannesburg, pretoria, ramaphosa]}
+  - {code: NG, name: Nigéria, terms: [nigeria, nigeriano, nigerian, abuja]}
+  - {code: MZ, name: Moçambique, terms: [mocambique, mozambique, mocambicano, maputo]}
+  - {code: CD, name: RD Congo, terms: ["rd congo", "republica democratica do congo", "congo democratico", kinshasa, drc]}
+  - {code: CV, name: Cabo Verde, terms: ["cabo verde", "cape verde", "cabo-verdiano"]}
+  - {code: NA, name: Namíbia, terms: [namibia, namibiano, windhoek]}
+  - {code: MA, name: Marrocos, terms: [marrocos, morocco, marruecos, marroquino, marroqui, rabat]}
+  - {code: CN, name: China, terms: [china, chines, chinesa, chineses, chinese, chino, chinos, pequim, beijing, pekin, xangai, shanghai, "xi jinping", huawei]}
+  - {code: JP, name: Japão, terms: [japao, japan, japon, japones, japonesa, japanese, toquio, tokyo, tokio]}
+  - {code: KR, name: Coreia do Sul, terms: ["coreia do sul", "south korea", "corea del sur", "sul-coreano", "south korean", seul, seoul, samsung]}
+  - {code: KP, name: Coreia do Norte, terms: ["coreia do norte", "north korea", "corea del norte", pyongyang, "kim jong"]}
+  - {code: IN, name: Índia, terms: [india, indiano, indian, "nova delhi", "new delhi", mumbai, modi]}
+  - {code: PK, name: Paquistão, terms: [paquistao, pakistan, paquistan]}
+  - {code: ID, name: Indonésia, terms: [indonesia, indonesio, jakarta, jacarta]}
+  - {code: TW, name: Taiwan, terms: [taiwan, taiwanes, taipe, taipei, tsmc]}
+  - {code: AU, name: Austrália, terms: [australia, australiano, australian, sydney, canberra]}
+  - {code: VA, name: Vaticano, terms: [vaticano, vatican, papa leao, "pope leo"]}
+
+# Regiões e organismos multilaterais: a notícia é marcada como "Internacional".
+event_regions: [europa, europe, "uniao europeia", "union europea", "european union", "zona do euro", eurozone, "zona euro",
+                bce, ecb, asia, "oriente medio", "middle east", "america latina", "latin america", latinoamerica,
+                "africa austral", sadc, g20, g7, onu, "united nations", "nacoes unidas", "naciones unidas", otan, nato,
+                "uniao africana", "union africana", "african union", fmi, imf, "banco mundial", "world bank", omc, wto, opep, opec, cop30, cop31, brics, mercosul, mercosur]
+
+# Seções de URL que indicam cobertura nacional do país do veículo (usadas só quando título e URL não citam país).
+domestic_sections:
+  BR: [politica, economia, brasil, poder, poder-governo, nacional, negocios, carreira, financas, mercados, agronegocios,
+       educacao, saude, trabalho, justica, congresso, eleicoes, governo, empresas, gestao, rh, lideranca, sp, rio]
+  US: [politics, us, us-news, nation, washington, elections]
+  AO: [politica, economia, sociedade, nacional, provincias, regioes, angola, pais, negocios, empresas, emprego, mercado,
+       angola-economia, angola-politica]
+  ES: [espana, nacional, politica, economia, madrid, catalunya, cataluna, andalucia, comunidad-valenciana, galicia,
+       pais-vasco, castilla-y-leon, castilla-la-mancha, aragon, canarias, baleares, murcia, asturias, sevilla, valencia,
+       barcelona, empresas]
+# Seções internacionais: sem país citado, a localização fica "Não identificado".
+international_sections: [mundo, world, internacional, international, global, africa, americas, europe, europa, asia,
+                         middle-east, oriente-medio, latinoamerica, america-latina, us-world]

@@ -1,0 +1,591 @@
+# Catálogo de fontes. Cada fonte combina coletores GENÉRICOS (nenhum código por veículo).
+# Endpoints abaixo foram verificados em 14/12/2026 (tools/probe_sources.py e tools/check_urls.py).
+#
+# Campos:
+#   id, name, country (código em countries.yaml), lang (pt|en|es)
+#   domains: hosts aceitos para links de artigos (subdomínios incluídos) — também é a allowlist anti-SSRF
+#   site: domínio usado em consultas site: (Google News) e domain: (GDELT)
+#   max_concurrency: limite de conexões simultâneas ao host (opcional)
+#   weight: confiabilidade/qualidade editorial 0..1 (ranking)
+#   volume: high|medium|low (planejamento de consultas Google News)
+#   priors: reforço de categoria típico do veículo (somado ao escore, 0..0.15)
+#   exclude_url_patterns: regex adicionais de URL a descartar
+#   collectors: lista de {type: rss|wp_api|news_sitemap|sitemap_archive|google_news|gdelt, ...}
+#     sitemap_archive.template aceita {Y} {m} {d} {mn} (mês sem zero) {monthname} {part}
+#     sitemap_archive.granularity: day|month
+sources:
+  # ------------------------------------------------------------------ BRASIL
+  - id: g1
+    name: G1
+    country: BR
+    lang: pt
+    domains: [g1.globo.com]
+    site: g1.globo.com
+    weight: 0.85
+    volume: high
+    exclude_url_patterns: ["g1\\.globo\\.com/(ac|al|ap|am|ba|ce|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)/", "/jornal-nacional/", "/fantastico/", "/bom-dia-brasil/", "/jornal-hoje/", "/globonews/"]
+    collectors:
+      - {type: rss, urls: ["https://g1.globo.com/rss/g1/", "https://g1.globo.com/rss/g1/economia/", "https://g1.globo.com/rss/g1/politica/", "https://g1.globo.com/rss/g1/ciencia-e-saude/"]}
+      - {type: sitemap_archive, granularity: day, template: "https://g1.globo.com/sitemap/g1/{Y}/{m}/{d}_{part}.xml"}
+      - {type: google_news}
+
+  - id: valor
+    name: Valor Econômico
+    country: BR
+    lang: pt
+    domains: [valor.globo.com]
+    site: valor.globo.com
+    weight: 0.9
+    volume: high
+    priors: {economia: 0.08, corporativo: 0.08}
+    collectors:
+      - {type: news_sitemap, urls: ["https://valor.globo.com/sitemap/valor/news.xml"]}
+      - {type: sitemap_archive, granularity: day, template: "https://valor.globo.com/sitemap/valor/{Y}/{m}/{d}_{part}.xml"}
+      - {type: google_news}
+
+  - id: exame
+    name: Exame
+    country: BR
+    lang: pt
+    domains: [exame.com]
+    site: exame.com
+    weight: 0.75
+    volume: high
+    priors: {corporativo: 0.08}
+    collectors:
+      - {type: wp_api, base: "https://exame.com"}
+
+  - id: cnnbrasil
+    name: CNN Brasil
+    country: BR
+    lang: pt
+    domains: [cnnbrasil.com.br]
+    site: cnnbrasil.com.br
+    weight: 0.8
+    volume: high
+    # robots.txt proíbe /wp-json/ e o feed redireciona para host bloqueado: usa sitemaps (news + posts Yoast).
+    collectors:
+      - {type: news_sitemap, urls: ["https://admin.cnnbrasil.com.br/sitemap-news.xml"]}
+      - {type: news_sitemap, urls: ["https://www.cnnbrasil.com.br/sitemap_index.xml"]}
+      - {type: gdelt}
+
+  - id: estadao
+    name: Estadão
+    country: BR
+    lang: pt
+    domains: [estadao.com.br]
+    site: estadao.com.br
+    weight: 0.85
+    volume: high
+    exclude_url_patterns: ["/emais/", "/paladar/", "/jornal-do-carro/", "/cultura/"]
+    collectors:
+      - {type: sitemap_archive, granularity: day, template: "https://www.estadao.com.br/arc/outboundfeeds/sitemap/{Y}-{m}-{d}/?outputType=xml"}
+      - {type: google_news}
+
+  - id: folha
+    name: Folha de S.Paulo
+    country: BR
+    lang: pt
+    domains: [folha.uol.com.br]
+    site: folha.uol.com.br
+    weight: 0.85
+    volume: high
+    exclude_url_patterns: ["/ilustrada/", "/f5/", "/guia/", "/comida/", "/turismo/"]
+    collectors:
+      - {type: rss, urls: ["https://feeds.folha.uol.com.br/emcimadahora/rss091.xml", "https://feeds.folha.uol.com.br/mercado/rss091.xml", "https://feeds.folha.uol.com.br/poder/rss091.xml"]}
+      - {type: news_sitemap, urls: ["https://www1.folha.uol.com.br/sitemap.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: poder360
+    name: Poder360
+    country: BR
+    lang: pt
+    domains: [poder360.com.br]
+    site: poder360.com.br
+    weight: 0.8
+    volume: high
+    priors: {politica: 0.08}
+    exclude_url_patterns: ["/poder-sportsmkt/", "/poderflix/"]
+    collectors:
+      - {type: wp_api, base: "https://www.poder360.com.br"}
+
+  - id: vocerh
+    name: Você RH
+    country: BR
+    lang: pt
+    domains: [vocerh.abril.com.br]
+    site: vocerh.abril.com.br
+    weight: 0.8
+    volume: low
+    priors: {rh: 0.15}
+    max_concurrency: 1   # o WAF da Abril responde 403 sob rajadas
+    collectors:
+      - {type: news_sitemap, urls: ["https://vocerh.abril.com.br/news-sitemap.xml"]}
+      - {type: sitemap_archive, granularity: day, template: "https://vocerh.abril.com.br/sitemap.xml?yyyy={Y}&mm={m}&dd={d}"}
+      - {type: google_news}
+
+  - id: rhpravoce
+    name: RH Pra Você
+    country: BR
+    lang: pt
+    domains: [rhpravoce.com.br]
+    site: rhpravoce.com.br
+    weight: 0.65
+    volume: low
+    priors: {rh: 0.15}
+    # O site responde 403 a clientes automatizados; cobertura apenas via índices externos.
+    access_check: https://rhpravoce.com.br/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: sonoticiaboa
+    name: Só Notícia Boa
+    country: BR
+    lang: pt
+    domains: [sonoticiaboa.com.br]
+    site: sonoticiaboa.com.br
+    weight: 0.6
+    volume: low
+    priors: {positivas: 0.15}
+    collectors:
+      - {type: rss, urls: ["https://www.sonoticiaboa.com.br/feed"]}
+      - {type: news_sitemap, urls: ["https://www.sonoticiaboa.com.br/sitemap_news.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  # ------------------------------------------------------------------ ESTADOS UNIDOS
+  - id: cnn
+    name: CNN
+    country: US
+    lang: en
+    domains: [cnn.com]
+    site: cnn.com
+    weight: 0.8
+    volume: high
+    exclude_url_patterns: ["/travel/", "/style/", "/entertainment/", "/cnn-underscored/", "edition\\.cnn\\.com/.*/sport/"]
+    collectors:
+      - {type: news_sitemap, urls: ["https://www.cnn.com/sitemap/news.xml"]}
+      - {type: sitemap_archive, granularity: month, templates: ["https://www.cnn.com/sitemap/article/business/{Y}/{m}.xml", "https://www.cnn.com/sitemap/article/politics/{Y}/{m}.xml", "https://www.cnn.com/sitemap/article/world/{Y}/{m}.xml", "https://www.cnn.com/sitemap/article/us/{Y}/{m}.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: bloomberg
+    name: Bloomberg
+    country: US
+    lang: en
+    domains: [bloomberg.com]
+    site: bloomberg.com
+    weight: 0.9
+    volume: high
+    priors: {economia: 0.06, corporativo: 0.06}
+    exclude_url_patterns: ["/news/newsletters/", "/news/videos/", "/news/audio/"]
+    collectors:
+      - {type: rss, urls: ["https://feeds.bloomberg.com/markets/news.rss", "https://feeds.bloomberg.com/politics/news.rss", "https://feeds.bloomberg.com/economics/news.rss", "https://feeds.bloomberg.com/technology/news.rss"]}
+      - {type: news_sitemap, urls: ["https://www.bloomberg.com/sitemaps/news/latest.xml"]}
+      - {type: sitemap_archive, granularity: month, template: "https://www.bloomberg.com/sitemaps/news/{Y}-{mn}.xml"}
+      - {type: google_news}
+
+  - id: wsj
+    name: The Wall Street Journal
+    country: US
+    lang: en
+    domains: [wsj.com]
+    site: wsj.com
+    weight: 0.9
+    volume: high
+    priors: {economia: 0.05, corporativo: 0.05}
+    collectors:
+      - {type: rss, urls: ["https://feeds.content.dowjones.io/public/rss/RSSWorldNews", "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness", "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", "https://feeds.content.dowjones.io/public/rss/socialeconomyfeed", "https://feeds.content.dowjones.io/public/rss/RSSWSJD"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: nyt
+    name: The New York Times
+    country: US
+    lang: en
+    domains: [nytimes.com]
+    site: nytimes.com
+    weight: 0.9
+    volume: high
+    exclude_url_patterns: ["/crosswords/", "/games/", "/wirecutter/", "/cooking/", "/arts/", "/style/", "/athletic/", "/briefing/"]
+    collectors:
+      - {type: rss, urls: ["https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml", "https://rss.nytimes.com/services/xml/rss/nyt/World.xml", "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml"]}
+      - {type: news_sitemap, urls: ["https://www.nytimes.com/sitemaps/new/news.xml.gz"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: ap
+    name: Associated Press
+    country: US
+    lang: en
+    domains: [apnews.com]
+    site: apnews.com
+    weight: 0.9
+    volume: high
+    # apnews.com responde 403 a clientes automatizados (inclusive sitemaps).
+    access_check: https://apnews.com/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: cnbc
+    name: CNBC
+    country: US
+    lang: en
+    domains: [cnbc.com]
+    site: cnbc.com
+    weight: 0.8
+    volume: high
+    priors: {economia: 0.05, corporativo: 0.05}
+    exclude_url_patterns: ["/select/", "/video/", "/pro/", "/investingclub/"]
+    collectors:
+      - {type: rss, urls: ["https://www.cnbc.com/id/100003114/device/rss/rss.html", "https://www.cnbc.com/id/10001147/device/rss/rss.html", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "https://www.cnbc.com/id/10000113/device/rss/rss.html"]}
+      - {type: news_sitemap, urls: ["https://www.cnbc.com/sitemap_news.xml"]}
+      # Arquivo histórico (sitemapAll -> CNBCsitemapAllN.xml, ~8 MB cada, data na URL); filhos por lastmod.
+      - {type: news_sitemap, urls: ["https://www.cnbc.com/sitemapAll.xml"], include: "/20\\d\\d/\\d\\d/\\d\\d/", child_ttl: 604800}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: hbr
+    name: Harvard Business Review
+    country: US
+    lang: en
+    domains: [hbr.org]
+    site: hbr.org
+    weight: 0.85
+    volume: low
+    priors: {corporativo: 0.1, rh: 0.08}
+    # Sem RSS/sitemap; a listagem pública "The Latest" é permitida pelo robots.txt e os artigos têm JSON-LD.
+    collectors:
+      - {type: html_links, urls: ["https://hbr.org/the-latest?page={page}"], pages: 10, include: "^https://hbr\\.org/20\\d\\d/\\d\\d/[a-z0-9-]+$"}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: shrm
+    name: SHRM
+    country: US
+    lang: en
+    domains: [shrm.org]
+    site: shrm.org
+    weight: 0.8
+    volume: low
+    priors: {rh: 0.15}
+    # JSON-LD traz datePublished vazio; a data exibida ao leitor está em "displayDate" no bloco de dados da página.
+    meta_date_regex: 'displayDate\\x22:\\x22(\d{4}\\u002D\d{2}\\u002D\d{2})'
+    collectors:
+      - {type: news_sitemap, urls: ["https://www.shrm.org/sitemap.xml"], include: "/topics-tools/news/"}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: hrdive
+    name: HR Dive
+    country: US
+    lang: en
+    domains: [hrdive.com]
+    site: hrdive.com
+    weight: 0.8
+    volume: low
+    priors: {rh: 0.15}
+    collectors:
+      - {type: rss, urls: ["https://www.hrdive.com/feeds/news/"]}
+      - {type: sitemap_archive, granularity: month, template: "https://www.hrdive.com/news/archive/{Y}/{monthname}.xml"}
+      - {type: google_news}
+
+  - id: gnn
+    name: Good News Network
+    country: US
+    lang: en
+    domains: [goodnewsnetwork.org]
+    site: goodnewsnetwork.org
+    weight: 0.6
+    volume: low
+    priors: {positivas: 0.15}
+    exclude_url_patterns: ["-quote-", "quote-of-the-day", "/good-news-in-history"]
+    # robots.txt proíbe /wp-json/: usa RSS + sitemaps de posts (Yoast)
+    collectors:
+      - {type: rss, urls: ["https://www.goodnewsnetwork.org/feed/"]}
+      - {type: news_sitemap, urls: ["https://www.goodnewsnetwork.org/sitemap_index.xml"], child_include: "post-sitemap"}
+
+  # ------------------------------------------------------------------ ANGOLA
+  - id: jornaldeangola
+    name: Jornal de Angola
+    country: AO
+    lang: pt
+    domains: [jornaldeangola.ao]
+    site: jornaldeangola.ao
+    weight: 0.75
+    volume: medium
+    # Site é SPA (Angular) sem RSS/sitemap; cobertura via índices externos.
+    access_check: https://jornaldeangola.ao/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: angop
+    name: ANGOP
+    country: AO
+    lang: pt
+    domains: [angop.ao]
+    site: angop.ao
+    weight: 0.75
+    volume: medium
+    # Sitemaps declarados no robots.txt; o servidor responde 503/erro de leitura com frequência (temporário).
+    collectors:
+      - {type: news_sitemap, urls: ["https://angop.ao/sitemap_news.xml/"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: novojornal
+    name: Novo Jornal
+    country: AO
+    lang: pt
+    domains: [novojornal.co.ao]
+    site: novojornal.co.ao
+    weight: 0.75
+    volume: medium
+    collectors:
+      - {type: news_sitemap, urls: ["https://novojornal.co.ao/google_news.ashx"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: opais
+    name: O País
+    country: AO
+    lang: pt
+    domains: [opais.ao, opais.co.ao]
+    site: opais.ao
+    weight: 0.7
+    volume: medium
+    collectors:
+      - {type: wp_api, base: "https://opais.ao"}
+
+  - id: expansao
+    name: Expansão
+    country: AO
+    lang: pt
+    domains: [expansao.co.ao]
+    site: expansao.co.ao
+    weight: 0.8
+    volume: low
+    priors: {economia: 0.08, corporativo: 0.05}
+    collectors:
+      - {type: rss, urls: ["https://expansao.co.ao/rss"]}
+      - {type: news_sitemap, urls: ["https://expansao.co.ao/google_news.ashx"]}
+      - {type: sitemap_archive, granularity: day, template: "https://expansao.co.ao/sitemap.xml?yyyy={Y}&mm={m}&dd={d}"}
+      - {type: google_news}
+
+  - id: valoreconomico_ao
+    name: Valor Económico
+    country: AO
+    lang: pt
+    domains: [valoreconomico.co.ao]
+    site: valoreconomico.co.ao
+    weight: 0.7
+    volume: low
+    priors: {economia: 0.08}
+    # Feed RSS responde 503; WP API não exposta. O sitemap.xml existe (só lastmod), mas as páginas de artigo
+    # NÃO declaram data de publicação (sem JSON-LD/meta) — impossível validar datas => não utilizado.
+    access_check: https://valoreconomico.co.ao/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: mercado
+    name: Mercado
+    country: AO
+    lang: pt
+    domains: [mercado.co.ao]
+    site: mercado.co.ao
+    weight: 0.7
+    volume: low
+    priors: {economia: 0.06, corporativo: 0.06}
+    collectors:
+      - {type: wp_api, base: "https://mercado.co.ao"}
+
+  - id: verangola
+    name: VerAngola
+    country: AO
+    lang: pt
+    domains: [verangola.net]
+    site: verangola.net
+    weight: 0.65
+    volume: medium
+    # Site responde 403 a clientes automatizados; cobertura via índices externos.
+    access_check: https://www.verangola.net/va/pt/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: correiokianda
+    name: Correio da Kianda
+    country: AO
+    lang: pt
+    domains: [correiokianda.info]
+    site: correiokianda.info
+    weight: 0.6
+    volume: medium
+    collectors:
+      - {type: wp_api, base: "https://correiokianda.info"}
+
+  - id: holdonangola
+    name: Hold On Angola
+    country: AO
+    lang: pt
+    domains: [holdonangola.com]
+    site: holdonangola.com
+    weight: 0.55
+    volume: medium
+    collectors:
+      - {type: wp_api, base: "https://holdonangola.com"}
+
+  # ------------------------------------------------------------------ ESPANHA
+  - id: elpais
+    name: El País
+    country: ES
+    lang: es
+    domains: [elpais.com]
+    site: elpais.com
+    weight: 0.9
+    volume: high
+    exclude_url_patterns: ["/gente/", "/estilo/", "/television/", "/escaparate/", "/gastronomia/", "/babelia/", "/icon/", "cincodias\\.elpais\\.com", "/america-futura/"]
+    collectors:
+      - {type: rss, urls: ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: elmundo
+    name: El Mundo
+    country: ES
+    lang: es
+    domains: [elmundo.es]
+    site: elmundo.es
+    weight: 0.8
+    volume: high
+    exclude_url_patterns: ["/loc/", "/vidayestilo/", "/television/", "/metropoli/", "/yodona/"]
+    collectors:
+      - {type: rss, urls: ["https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"]}
+      - {type: news_sitemap, urls: ["https://www.elmundo.es/sitemaps/all_news_ba73c5f391df9f719f50ce13ec4f4c83.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: abc
+    name: ABC
+    country: ES
+    lang: es
+    domains: [abc.es]
+    site: abc.es
+    weight: 0.8
+    volume: high
+    exclude_url_patterns: ["/estilo/", "/play/", "/bienestar/", "/gente/", "/summum/"]
+    collectors:
+      - {type: rss, urls: ["https://www.abc.es/rss/2.0/portada/"]}
+      - {type: news_sitemap, urls: ["https://www.abc.es/sitemap.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: lavanguardia
+    name: La Vanguardia
+    country: ES
+    lang: es
+    domains: [lavanguardia.com]
+    site: lavanguardia.com
+    weight: 0.8
+    volume: high
+    exclude_url_patterns: ["/gente/", "/comer/", "/magazine/", "/series/", "/cribeo/", "/participacion/"]
+    collectors:
+      - {type: rss, urls: ["https://www.lavanguardia.com/rss/home.xml", "https://www.lavanguardia.com/rss/economia.xml", "https://www.lavanguardia.com/rss/politica.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: expansion
+    name: Expansión
+    country: ES
+    lang: es
+    domains: [www.expansion.com]
+    site: expansion.com
+    weight: 0.85
+    volume: medium
+    priors: {economia: 0.08, corporativo: 0.08}
+    exclude_url_patterns: ["sincroguia", "directorio", "/empresas-de/"]
+    # O RSS antigo (e00-expansion.uecdn.es/rss/portada.xml) parou em nov/2026; o feed para Google News
+    # citado na própria home (www.expansion.com/rss/googlenews/portada.xml) é atual.
+    collectors:
+      - {type: rss, urls: ["https://www.expansion.com/rss/googlenews/portada.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: cincodias
+    name: Cinco Días
+    country: ES
+    lang: es
+    domains: [cincodias.elpais.com]
+    site: cincodias.elpais.com
+    weight: 0.85
+    volume: medium
+    priors: {economia: 0.08, corporativo: 0.08}
+    collectors:
+      - {type: rss, urls: ["https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: eleconomista
+    name: elEconomista
+    country: ES
+    lang: es
+    domains: [eleconomista.es]
+    site: eleconomista.es
+    weight: 0.75
+    volume: high
+    priors: {economia: 0.08}
+    exclude_url_patterns: ["/empresas/[^/]+/cotizacion", "/mercados-cotizaciones/", "/ecomotor/", "/evasion/"]
+    collectors:
+      - {type: rss, urls: ["https://www.eleconomista.es/rss/rss-economia.php"]}
+      - {type: news_sitemap, urls: ["https://www.eleconomista.es/sitemap_news_ssl.php", "https://www.eleconomista.es/sitemap_noticias.php"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: rtve
+    name: RTVE
+    country: ES
+    lang: es
+    domains: [rtve.es]
+    site: rtve.es
+    weight: 0.8
+    volume: high
+    exclude_url_patterns: ["/play/", "/television/", "/radio/", "/deportes/"]
+    collectors:
+      - {type: news_sitemap, urls: ["https://www.rtve.es/sitemaps/sitemaps-news.xml"]}
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: equiposytalento
+    name: Equipos & Talento
+    country: ES
+    lang: es
+    domains: [equiposytalento.com]
+    site: equiposytalento.com
+    weight: 0.7
+    volume: low
+    priors: {rh: 0.15}
+    # Site responde 403 a clientes automatizados; cobertura via índices externos.
+    access_check: https://equiposytalento.com/
+    collectors:
+      - {type: google_news}
+      - {type: gdelt}
+
+  - id: corresponsables
+    name: Corresponsables
+    country: ES
+    lang: es
+    domains: [corresponsables.com]
+    site: corresponsables.com
+    weight: 0.65
+    volume: medium
+    priors: {corporativo: 0.06, positivas: 0.05}
+    # robots.txt bloqueia /feed/ e a WP API exige autenticação; usa sitemaps de posts (Yoast).
+    collectors:
+      - {type: news_sitemap, urls: ["https://www.corresponsables.com/sitemap_index.xml"], child_include: "post-sitemap"}
+      - {type: google_news}
+      - {type: gdelt}

@@ -1,0 +1,4284 @@
+{
+ "BR:recente_7d": {
+  "per_category": {
+   "corporativo": 145,
+   "rh": 53,
+   "economia": 348,
+   "positivas": 19,
+   "politica": 327
+  },
+  "total": 892,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 730,
+   "não verificado (robots/política)": 8,
+   "http 403": 2,
+   "—": 152
+  },
+  "date_kinds": {
+   "published": 859,
+   "url": 30,
+   "bucket": 3
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "valor": 265,
+   "exame": 166,
+   "folha": 33,
+   "estadao": 38,
+   "g1": 101,
+   "cnnbrasil": 101,
+   "poder360": 174,
+   "sonoticiaboa": 12,
+   "vocerh": 2
+  },
+  "event_location": {
+   "country": 623,
+   "nd": 233,
+   "intl": 36
+  },
+  "event_basis": {
+   "seção do site": 326,
+   "URL": 9,
+   "—": 233,
+   "título": 324
+  },
+  "event_countries": {
+   "BR": 500,
+   "ND": 233,
+   "CN": 11,
+   "US": 86,
+   "AU": 1,
+   "INTL": 36,
+   "CH": 1,
+   "VE": 5,
+   "PT": 2,
+   "CA": 2,
+   "IN": 2,
+   "AR": 5,
+   "JP": 3,
+   "FR": 6,
+   "TR": 1,
+   "DE": 3,
+   "GB": 3,
+   "SE": 1,
+   "RU": 1,
+   "IL": 10,
+   "PS": 1,
+   "SA": 1
+  },
+  "event_samples": [
+   [
+    "Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com ",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Empresas de sondas de perfuração Constellation e Foresea anunciam fusão",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "URL"
+   ],
+   [
+    "De olho em novos negócios, BTG Pactual intensifica aproximação com startups e fundos",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Fusão entre médias cria negócio para disputar liderança no segmento de frete fracionado",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Startup que nasceu numa garagem vira unicórnio com aporte de R$ 709 milhões liderado pela ",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "AstraZeneca negocia compra de empresa de biotecnologia por US$ 10 bilhões",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Emissoras francesas TF1 e M6 retomam plano de fusão em negócio de US$ 2,1 bi",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Finep volta a investir em empresas via fundos e vai aportar R$ 460 milhões",
+    "Estadão",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 10,
+   "multi_source_examples": [
+    [
+     "Poder360: CEO da Anthropic é eleito Pessoa do Ano de 2026 pela “Time”",
+     "Valor Econômico: Dario Amodei, CEO da Anthropic, é eleito a pessoa do ano de 2026 pela revista Time",
+     "Poder360: Fed sinaliza avanço de 0,50 p.p. nos juros dos EUA em 2027",
+     "Exame: Fed vira a chave e passa a sinalizar duas altas de juros nos EUA em 2027",
+     "CNN Brasil: PEC do ajuste: Câmara retira teto de doação de empresas para campanhas | BASTIDORES CNN",
+     "Poder360: Congresso promulga emenda do governo Lula com limite de gastos",
+     "Estadão: Congresso deve desidratar pacote de ajuste fiscal do governo Lula com corte menor em emend",
+     "Exame: Lula diz que enviará projeto contra supersalários ao Congresso na segunda-feira",
+     "Poder360: Senado aprova regulação do streaming; entenda",
+     "Poder360: Na diplomação, Lula afirma que fará uma reforma política “profunda”",
+     "Poder360: Lula diz que enviará na 2ª ao Congresso projeto sobre supersalários",
+     "G1: Senado aprova regulação do streaming com cota de conteúdo nacional e contribuição de até 3",
+     "Poder360: EUA: Republicanos vencem na Louisiana, mas não terão maioria na Câmara",
+     "Poder360: Câmara retira trava e libera doações de empresas a campanhas eleitorais",
+     "CNN Brasil: Comissão do Senado aprova alíquota de 10,5% para CBS em 2027 | BASTIDORES CNN",
+     "G1: Lula fala em 'reforma política' e 'reforma do Judiciário' e diz que enviará projeto contra",
+     "Valor Econômico: Lula defende reformas políticas e fala em fim de ciclo ao ser diplomado no TSE",
+     "G1: Republicanos vencem na Louisiana e definem Câmara dos EUA",
+     "Poder360: Aval a embaixador dos EUA pode depender de reunião Lula-Trump no G20",
+     "Valor Econômico: Trump pressiona Zelensky e o incentiva a ir a Moscou para negociar com Putin",
+     "Poder360: Senado aprova CBS em 10,5% para 2027, abaixo do cálculo do TCU",
+     "G1: Lula e Trump: as arestas entre os presidentes que irão se encontrar no G20",
+     "Poder360: Trump eleva a voz com Zelensky e pede negociação em Moscou, diz jornal"
+    ],
+    [
+     "Valor Econômico: Ministério do Trabalho regulamenta escala 5X2 e pagamento por hora, dia ou tarefa",
+     "Exame: Escala 5x2: Ministério regulamenta compensação de jornada e pagamento por hora, dia ou tar",
+     "Valor Econômico: Economia cresce 0,1% em outubro ante setembro, mostra Monitor do PIB-FGV",
+     "Poder360: Prévia do PIB cresce 0,1% em outubro de 2026, diz BC",
+     "G1: IPCA: inflação acelera a 0,36% em novembro, pressionada pela alta dos alimentos",
+     "Poder360: Dólar cai a R$ 5,686 e Bolsa sobe 0,23% em dia de Super 4ª",
+     "Poder360: Fed eleva juros dos EUA para intervalo de 4,00% a 4,25% ao ano",
+     "Exame: Fed eleva juros nos EUA pela segunda vez no ano, na última reunião de 2026",
+     "Valor Econômico: Inflação: IPC-S sobe 0,66% na primeira quadrissemana de dezembro",
+     "Estadão: Fed contraria pressão de Trump por juros menores e Treasuries reagem com volatilidade",
+     "Valor Econômico: Exportações brasileiras aos EUA sobem, mas vendas de itens sujeitos às sobretaxas mais ele",
+     "Estadão: O desafio ignorado da reforma tributária",
+     "Valor Econômico: Bolsa cai e dólar vai a R$ 5,78 com pacote e exterior",
+     "CNN Brasil: Fed pode precisar ser mais agressivo se inflação piorar, diz Goolsbee",
+     "Valor Econômico: Fed eleva juros para 4% a 4,25% e indica mais duas altas em 2027",
+     "Exame: Exportações do Brasil aos EUA sobem 3,8% no ano, mas produtos com maiores sobretaxas caem ",
+     "Valor Econômico: Fed escancara a ineficácia da pressão de Trump por juros mais baixos",
+     "Valor Econômico: O que ainda falta ser definido na reforma tributária. Entenda",
+     "Valor Econômico: Goolsbee vê risco de que Fed esteja ficando para trás no controle da inflação",
+     "Poder360: Presidente da Fiemg alerta para risco de recessão em 2027",
+     "Poder360: Inflação anual da França cai para 2,8% em novembro",
+     "Exame: IPCA acelera para 0,36% em novembro, pressionado pela alta dos alimentos",
+     "Valor Econômico: Inflação anual na França desacelera para 2,8% em novembro",
+     "Poder360: Inflação anual da Alemanha cai para 2,6% em novembro",
+     "Valor Econômico: Inflação anual da Alemanha desacelera para 2,6% em novembro",
+     "Valor Econômico: IPCA acelera para 0,36% em novembro e acumula alta de 4,82% em 12 meses",
+     "Valor Econômico: Fiemg vê risco de recessão técnica no país ainda em 2026",
+     "Valor Econômico: Senado dos EUA aprova projeto de lei para evitar paralisação do governo e o encaminha a Tr",
+     "Valor Econômico: Câmara aprova PL fiscal e rejeita mudanças do Senado sobre bancos e big techs",
+     "Estadão: Senado aprova projeto que taxa big techs, bancos e títulos hoje isentos; texto volta à Câm",
+     "Estadão: Senado dos EUA aprova projeto para evitar paralisação do governo federal",
+     "Valor Econômico: Pacote fiscal do governo deve sofrer resistência do agro no Congresso",
+     "G1: Câmara aprova projeto que taxa big techs e aumenta imposto sobre bancos: como votaram os d",
+     "Poder360: Senado aprova projeto que especifica punição para falsificação de bebidas",
+     "CNN Brasil: Congresso promulga PEC do ajuste fiscal nesta sexta-feira (11) | CNN 360°",
+     "Valor Econômico: Entidades do setor de bebidas apoiam aprovação no Senado de projeto que endurece punições ",
+     "Valor Econômico: Congresso Nacional promulga emenda constitucional do ajuste fiscal; veja o saldo das negoc",
+     "G1: Senado dos EUA rejeita pacote que evitaria paralisação do governo",
+     "G1: Desidratada em relação ao texto original, PEC do ajuste fiscal é promulgada pelo Congresso",
+     "Valor Econômico: Trump sanciona projeto para evitar a paralisação do governo dos EUA",
+     "CNN Brasil: Trump sanciona projeto de financiamento para evitar \"shutdown\" do governo",
+     "Exame: Lula embarca para o G20 e busca diálogo com Trump, Xi Jinping e Putin",
+     "G1: Congresso enfraquece ajuste fiscal e aumenta desafio de Trabuco na Fazenda",
+     "Valor Econômico: Governo prorroga desoneração da gasolina e do etanol até 31 de dezembro de 2026",
+     "Valor Econômico: Lula e Alckmin são diplomados pelo TSE; presidente prega reforma política e revisão de sup",
+     "G1: Após reeleição, Lula e Geraldo Alckmin são diplomados pelo TSE; presidente defende reforma",
+     "Poder360: Governo federal prorroga desoneração de gasolina e etanol para o fim do ano",
+     "Poder360: Trump sanciona projeto de financiamento e evita paralisação nos EUA",
+     "Valor Econômico: Lula e Trump vão ao G20 sem perspectiva de diálogo bilateral"
+    ],
+    [
+     "G1: Analistas elevam projeção de inflação em 2026; estimativa de crescimento do PIB se mantém",
+     "Folha de S.Paulo: Economistas aumentam previsão da inflação no ano e reduzem a do PIB em 2027",
+     "G1: Dólar sobe e fecha a R$ 5,78 com temor de desidratação do pacote fiscal; Ibovespa cai",
+     "CNN Brasil: Dólar sobe a R$ 5,78 e Ibovespa cai com avanço do pacote fiscal na Câmara",
+     "G1: Milei promulga reforma do Banco Central da Argentina; veja o que muda e os efeitos esperad",
+     "G1: Bolsa Família 2026: pagamentos de dezembro são realizados nesta quinta",
+     "CNN Brasil: Milei promulga reforma do Banco Central da Argentina | MORNING CALL",
+     "Poder360: Milei retira placa do Banco Central da Argentina e muda regras do órgão",
+     "Exame: Bolsa Família de dezembro sai hoje para todos os beneficiários; veja os valores",
+     "Só Notícia Boa: Bolsa Família dezembro 2026: pagamento unificado já está na conta para 19 milhões de famíl"
+    ],
+    [
+     "Estadão: IBC-Br: prévia do PIB do Banco Central sobe 0,12% em outubro",
+     "Exame: Prévia do PIB: IBC-Br sobe 0,1% em outubro após recuo em setembro",
+     "Estadão: Focus: mercado eleva previsão de inflação e aposta em juros de dois dígitos até 2029",
+     "Exame: Focus: mercado eleva previsão de inflação de 2026 para 5,20%",
+     "CNN Brasil: Mercado eleva pela 4ª vez projeção para inflação em 2026, aponta Focus",
+     "Exame: Reforma tributária: relator propõe alíquota da CBS de 10,5%",
+     "Estadão: Pacote fiscal: veja o que propôs o governo Lula e o que foi modificado pelo Congresso",
+     "Poder360: Veja fotos da promulgação do pacote fiscal de Lula no Congresso",
+     "Estadão: Congresso aceita corte de emendas, mas exige que governo corte mais gastos e envolva Judic",
+     "G1: Congresso articula diminuir corte de emendas; mudança reduz economia proposta pelo governo",
+     "Exame: Câmara aprova PEC do ajuste fiscal que limita gastos e libera financiamento privado de cam",
+     "Estadão: Reforma tributária: Senado aprova alíquota de referência de 10,5% para CBS em 2027",
+     "Estadão: Congresso promulga PEC do ajuste fiscal que libera doações de empresas a campanhas",
+     "Valor Econômico: Câmara aprova PEC do ajuste fiscal e permite doações ilimitadas de empresas a campanhas el",
+     "Estadão: Líder do governo na Câmara quer votar pacote fiscal esta semana; Alcolumbre fala em cronog",
+     "Estadão: Alcolumbre classifica Senado como instituição científica e retira gastos da Casa do arcabo",
+     "G1: Comissão do Senado aprova alíquota de 10,5% para a CBS, contribuição criada pela reforma t",
+     "Poder360: Câmara vota urgência de PL do pacote fiscal nesta 3ª feira",
+     "Valor Econômico: Alcolumbre reconhece Senado como instituição científica e abre caminho para despesas fora "
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "g1": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 5266,
+    "in_range": 663,
+    "relevant": 117,
+    "items": 101,
+    "collectors": {
+     "rss": 400,
+     "sitemap_archive": 4682,
+     "arquivo local": 184
+    }
+   },
+   "valor": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 2789,
+    "in_range": 1290,
+    "relevant": 282,
+    "items": 265,
+    "collectors": {
+     "news_sitemap": 720,
+     "sitemap_archive": 1445,
+     "arquivo local": 624
+    }
+   },
+   "exame": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1856,
+    "in_range": 767,
+    "relevant": 182,
+    "items": 166,
+    "collectors": {
+     "wp_api": 962,
+     "arquivo local": 894
+    }
+   },
+   "cnnbrasil": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 3193,
+    "in_range": 369,
+    "relevant": 108,
+    "items": 101,
+    "collectors": {
+     "gdelt": "ERRO: GDELT (limite de taxa) HTTP 429",
+     "news_sitemap#1": 276,
+     "news_sitemap#2": 2566,
+     "arquivo local": 351
+    }
+   },
+   "estadao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1591,
+    "in_range": 1169,
+    "relevant": 40,
+    "items": 38,
+    "collectors": {
+     "sitemap_archive": 1591,
+     "arquivo local": 0
+    }
+   },
+   "folha": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1785,
+    "in_range": 220,
+    "relevant": 35,
+    "items": 33,
+    "collectors": {
+     "gdelt": "ERRO: GDELT (limite de taxa) HTTP 429",
+     "rss": 300,
+     "news_sitemap": 1256,
+     "arquivo local": 229
+    }
+   },
+   "poder360": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1458,
+    "in_range": 607,
+    "relevant": 202,
+    "items": 174,
+    "collectors": {
+     "wp_api": 749,
+     "arquivo local": 709
+    }
+   },
+   "vocerh": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 21,
+    "in_range": 16,
+    "relevant": 2,
+    "items": 2,
+    "collectors": {
+     "news_sitemap": 3,
+     "sitemap_archive": 15,
+     "arquivo local": 3
+    }
+   },
+   "rhpravoce": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT (limite de taxa) HTTP 429",
+     "arquivo local": 0
+    }
+   },
+   "sonoticiaboa": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 109,
+    "in_range": 50,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "gdelt": "ERRO: GDELT (limite de taxa) HTTP 429",
+     "rss": 50,
+     "news_sitemap": 9,
+     "arquivo local": 50
+    }
+   }
+  },
+  "elapsed": 54.8,
+  "timings": {
+   "fontes": 11.1,
+   "GDELT": 6.3,
+   "dedup+ranking": 0.2,
+   "tradução": 0.6,
+   "validação de links": 34.3
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com investidores",
+     "Valor Econômico",
+     "2026-12-14"
+    ],
+    [
+     "Empresas de sondas de perfuração Constellation e Foresea anunciam fusão",
+     "Valor Econômico",
+     "2026-12-10"
+    ],
+    [
+     "De olho em novos negócios, BTG Pactual intensifica aproximação com startups e fundos",
+     "Exame",
+     "2026-12-09"
+    ],
+    [
+     "Fusão entre médias cria negócio para disputar liderança no segmento de frete fracionado",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Queda nos investimentos de risco desafia startups de educação e futuro do trabalho",
+     "Folha de S.Paulo",
+     "2026-12-14"
+    ]
+   ],
+   "rh": [
+    [
+     "Insatisfação leva mais da metade dos profissionais de RH a considerarem mudança de área",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "A IA pode salvar a avaliação de desempenho?",
+     "Você RH",
+     "2026-12-13"
+    ],
+    [
+     "As competências profissionais que devem impulsionar os salários em 2027",
+     "Valor Econômico",
+     "2026-12-09"
+    ],
+    [
+     "1 em cada 5 funcionários deixa o emprego por falta de oportunidades de ascensão",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Fim da escala 6x1: como os trabalhadores estão reorganizando a rotina fora do trabalho",
+     "Estadão",
+     "2026-12-09"
+    ]
+   ],
+   "economia": [
+    [
+     "Economia cresce 0,1% em outubro ante setembro, mostra Monitor do PIB-FGV",
+     "Valor Econômico",
+     "2026-12-14"
+    ],
+    [
+     "Analistas elevam projeção de inflação em 2026; estimativa de crescimento do PIB se mantém",
+     "G1",
+     "2026-12-14"
+    ],
+    [
+     "IBC-Br: prévia do PIB do Banco Central sobe 0,12% em outubro",
+     "Estadão",
+     "2026-12-11"
+    ],
+    [
+     "'Prévia do PIB' do BC mostra crescimento de 0,12% em outubro ante setembro",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Mercado eleva projeção para a inflação no ano e espera PIB menor em 2027",
+     "Estadão",
+     "2026-12-14"
+    ]
+   ],
+   "positivas": [
+    [
+     "Vacina contra bronquiolite chega a 2 milhões de gestantes no SUS: ‘É um grande marco’, diz Pfizer",
+     "Exame",
+     "2026-12-08"
+    ],
+    [
+     "Naufrágio no RS: sobreviventes foram resgatados após mais de 24h à deriva",
+     "CNN Brasil",
+     "2026-12-11"
+    ],
+    [
+     "Retorno de doação empresarial é retrocesso, avaliam especialistas",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "PEC do ajuste: Câmara retira teto de doação de empresas para campanhas | BASTIDORES CNN",
+     "CNN Brasil",
+     "2026-12-11"
+    ],
+    [
+     "Pescadores salvam 10 colegas que ficaram 36 horas à deriva após naufrágio no RS: 5 tiveram alta; vídeo",
+     "Só Notícia Boa",
+     "2026-12-12"
+    ]
+   ],
+   "politica": [
+    [
+     "Firjan critica pacote de ajuste fiscal do governo aprovado pelo Congresso",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Congresso promulga emenda do governo Lula com limite de gastos",
+     "Poder360",
+     "2026-12-11"
+    ],
+    [
+     "Senado dos EUA aprova projeto de lei para evitar paralisação do governo e o encaminha a Trump",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "Após mudanças no Senado, Câmara aprova taxação das big techs com receita de R$ 18 bilhões para o governo",
+     "G1",
+     "2026-12-11"
+    ],
+    [
+     "Pacote fiscal: veja o que propôs o governo Lula e o que foi modificado pelo Congresso",
+     "Estadão",
+     "2026-12-11"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "BR:historico_3d": {
+  "per_category": {
+   "corporativo": 37,
+   "rh": 20,
+   "economia": 65,
+   "positivas": 1,
+   "politica": 102
+  },
+  "total": 225,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 224,
+   "não verificado (robots/política)": 1
+  },
+  "date_kinds": {
+   "url": 32,
+   "published": 188,
+   "bucket": 5
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "valor": 37,
+   "exame": 57,
+   "estadao": 37,
+   "cnnbrasil": 19,
+   "poder360": 53,
+   "g1": 21,
+   "folha": 1
+  },
+  "event_location": {
+   "country": 157,
+   "nd": 66,
+   "intl": 2
+  },
+  "event_basis": {
+   "seção do site": 60,
+   "—": 66,
+   "título": 95,
+   "URL": 4
+  },
+  "event_countries": {
+   "BR": 117,
+   "ND": 66,
+   "CN": 3,
+   "US": 38,
+   "INTL": 2,
+   "IL": 2,
+   "TR": 1,
+   "ZA": 1,
+   "VE": 1,
+   "PY": 2,
+   "BO": 1
+  },
+  "event_samples": [
+   [
+    "Copasa tem lucro de R$ 335 milhões no 3º trimestre",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Acionistas do Grupo Toky elegem novo conselho de administração",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Empresas de capital aberto ampliam contribuição para economia do país em quase 10% em 2025",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Empresas dos sonhos: o que mudou na expectativa das pessoas?",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Grupo SBF, dono da Centauro, reverte lucro e registra prejuízo de R$ 17,5 milhões no 3º tr",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Juros travam investimentos, e Arezzo e Allos miram tecnologia para crescer",
+    "CNN Brasil",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Batalha da maionese: Heinz investe R$ 85 milhões para dobrar faturamento e virar a mais ve",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Eles vão faturar R$ 370 milhões fazendo empresas gastarem menos com energia",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 7,
+   "multi_source_examples": [
+    [
+     "G1: Mercado eleva estimativa de inflação para 2027 e passa a prever corte de juros só em março",
+     "Poder360: Mercado eleva projeção de inflação de 2027 para 4,90%"
+    ],
+    [
+     "Estadão: Discurso de Lula deixa dúvidas sobre ajuste fiscal; veja como o mercado financeiro pode re",
+     "Exame: O que o mercado financeiro achou do discurso de Lula sobre dívida pública e juros"
+    ],
+    [
+     "G1: Quaest: 48% aprovam e 44% desaprovam governo Lula na primeira pesquisa após a eleição",
+     "Estadão: Após eleição, 48% aprovam e 44% desaprovam governo Lula; economia é principal preocupação"
+    ],
+    [
+     "Valor Econômico: Primeira contagem dos votos das eleições na Nova Zelândia termina com os dois principais p",
+     "Poder360: Eleição na Nova Zelândia tem disputa acirrada entre principais partidos",
+     "Valor Econômico: Entidades pedem que governo e Congresso priorizem combate a supersalários no funcionalismo",
+     "Exame: Eleição na Nova Zelândia tem disputa acirrada e deixa formação do governo indefinida",
+     "G1: Combate aos supersalários: Entidades pedem prioridade ao governo"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "g1": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 2288,
+    "in_range": 259,
+    "relevant": 21,
+    "items": 21,
+    "collectors": {
+     "rss": 400,
+     "sitemap_archive": 1888,
+     "arquivo local": 0
+    }
+   },
+   "valor": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1051,
+    "in_range": 340,
+    "relevant": 37,
+    "items": 37,
+    "collectors": {
+     "news_sitemap": 720,
+     "sitemap_archive": 331,
+     "arquivo local": 0
+    }
+   },
+   "exame": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 619,
+    "in_range": 292,
+    "relevant": 59,
+    "items": 57,
+    "collectors": {
+     "wp_api": 619,
+     "arquivo local": 0
+    }
+   },
+   "cnnbrasil": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 7974,
+    "in_range": 57,
+    "relevant": 19,
+    "items": 19,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 564 s)",
+     "news_sitemap#1": 276,
+     "news_sitemap#2": 7566,
+     "arquivo local": 132
+    }
+   },
+   "estadao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 617,
+    "in_range": 465,
+    "relevant": 37,
+    "items": 37,
+    "collectors": {
+     "sitemap_archive": 617,
+     "arquivo local": 0
+    }
+   },
+   "folha": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1570,
+    "in_range": 6,
+    "relevant": 1,
+    "items": 1,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 564 s)",
+     "rss": 300,
+     "news_sitemap": 1256,
+     "arquivo local": 14
+    }
+   },
+   "poder360": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 489,
+    "in_range": 260,
+    "relevant": 54,
+    "items": 53,
+    "collectors": {
+     "wp_api": 489,
+     "arquivo local": 0
+    }
+   },
+   "vocerh": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 3,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "news_sitemap": 3,
+     "sitemap_archive": "ERRO: sitemaps de arquivo indisponíveis: sitemaps de arquivo indisponíveis: sitemap arquivo http",
+     "arquivo local": 0
+    }
+   },
+   "rhpravoce": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 564 s)",
+     "arquivo local": 0
+    }
+   },
+   "sonoticiaboa": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 59,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 564 s)",
+     "rss": 50,
+     "news_sitemap": 9,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 33.2,
+  "timings": {
+   "fontes": 21.7,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.1,
+   "tradução": 0.0,
+   "validação de links": 11.1
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Copasa tem lucro de R$ 335 milhões no 3º trimestre",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Acionistas do Grupo Toky elegem novo conselho de administração",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Empresas de capital aberto ampliam contribuição para economia do país em quase 10% em 2025, mostra estudo da FGV",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Crise da Nvidia: tudo o que se sabe sobre o caso do CEO da empresa mais valiosa do mundo",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Empresas dos sonhos: o que mudou na expectativa das pessoas?",
+     "Valor Econômico",
+     "2026-11-09"
+    ]
+   ],
+   "rh": [
+    [
+     "Liderança está entre as habilidades que mais crescem em importância até 2030, aponta estudo",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "O que a corrida por formação executiva revela sobre o futuro das carreiras de liderança",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Soft skills ou hard skills? O que o mercado realmente cobra de líderes na era da IA",
+     "Exame",
+     "2026-11-07"
+    ],
+    [
+     "Presidente do TST diz que reforma trabalhista precarizou empregos",
+     "Poder360",
+     "2026-11-09"
+    ],
+    [
+     "O que a IA não faz por você: habilidades de liderança que seguem insubstituíveis",
+     "Exame",
+     "2026-11-08"
+    ]
+   ],
+   "economia": [
+    [
+     "Novo Legislativo estimula PIB, mas amplia desafio fiscal americano",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Focus: mercado eleva projeção da Selic e reduz estimativa para o PIB em 2026",
+     "Exame",
+     "2026-11-09"
+    ],
+    [
+     "Em outubro, um fluxo cambial recorde mesmo com salto do dólar",
+     "Valor Econômico",
+     "2026-11-09"
+    ],
+    [
+     "Exportação de petróleo e café do Brasil tem novo recorde em outubro",
+     "CNN Brasil",
+     "2026-11-07"
+    ],
+    [
+     "Dólar fecha perto de estabilidade com preços do petróleo e políticas econômicas no radar",
+     "Valor Econômico",
+     "2026-11-09"
+    ]
+   ],
+   "positivas": [
+    [
+     "Gestão Sustentável: o que as empresas ainda não entenderam sobre a transição energética",
+     "Exame",
+     "2026-11-09"
+    ]
+   ],
+   "politica": [
+    [
+     "Quaest: 48% aprovam e 44% desaprovam governo Lula na primeira pesquisa após a eleição",
+     "G1",
+     "2026-11-08"
+    ],
+    [
+     "Primeira contagem dos votos das eleições na Nova Zelândia termina com os dois principais partidos praticamente empatados",
+     "Valor Econômico",
+     "2026-11-07"
+    ],
+    [
+     "Eleição na Nova Zelândia tem disputa acirrada entre principais partidos",
+     "Poder360",
+     "2026-11-07"
+    ],
+    [
+     "Comportamento de gráfico da evolução dos votos não indica fraude na eleição",
+     "Estadão",
+     "2026-11-09"
+    ],
+    [
+     "Entidades pedem que governo e Congresso priorizem combate a supersalários no funcionalismo público",
+     "Valor Econômico",
+     "2026-11-09"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "US:recente_7d": {
+  "per_category": {
+   "corporativo": 28,
+   "rh": 28,
+   "economia": 120,
+   "positivas": 9,
+   "politica": 68
+  },
+  "total": 253,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "não verificado (robots/política)": 44,
+   "ok": 139,
+   "http 403": 70
+  },
+  "date_kinds": {
+   "published": 253
+  },
+  "translated": 253,
+  "translation_samples": [
+   [
+    "Costco Higher Profit Driven by U.S. Sales Growth",
+    "Costco maior lucro impulsionado pelo crescimento das vendas EUA"
+   ],
+   [
+    "How CEOs Can Tell They’re Losing the Board’s Confidence",
+    "Como os CEOs podem dizer que estão perdendo a confiança do Conselho"
+   ],
+   [
+    "Wall Street Eyes OpenAI IPO After US Listings Hit $258 Billion Record",
+    "Wall Street Eyes OpenAI IPO depois de EUA Listagens atingirem o recorde de $258 bilhões"
+   ],
+   [
+    "Carlsberg’s India Business Seeks $2.65 Billion Valuation in IPO",
+    "O negócio da Índia de Carlsberg busca uma avaliação de US$ 2,65 bilhões em IPO"
+   ],
+   [
+    "Thai Airways Appoints First Woman CEO in 66-Year History",
+    "Thai Airways nomeia a primeira mulher CEO em 66 anos de história"
+   ],
+   [
+    "Expro to Buy Baker Hughes' Subsea Business for $3.5 Billion",
+    "Ex-pro para comprar o negócio do Baker Hughes Subsea por US$ 3,5 bilhões"
+   ]
+  ],
+  "per_source": {
+   "wsj": 44,
+   "hbr": 5,
+   "bloomberg": 80,
+   "nyt": 34,
+   "cnbc": 31,
+   "shrm": 9,
+   "hrdive": 13,
+   "cnn": 29,
+   "gnn": 8
+  },
+  "event_location": {
+   "country": 137,
+   "nd": 97,
+   "intl": 19
+  },
+  "event_basis": {
+   "título": 143,
+   "—": 97,
+   "URL": 6,
+   "seção do site": 7
+  },
+  "event_countries": {
+   "US": 102,
+   "ND": 97,
+   "IN": 5,
+   "INTL": 19,
+   "PE": 1,
+   "BR": 4,
+   "PK": 1,
+   "CN": 6,
+   "JP": 2,
+   "CA": 6,
+   "FR": 3,
+   "DE": 4,
+   "IR": 6,
+   "IE": 1,
+   "NO": 1,
+   "AU": 2,
+   "ZA": 1,
+   "MX": 1,
+   "IL": 2,
+   "VE": 1
+  },
+  "event_samples": [
+   [
+    "Costco maior lucro impulsionado pelo crescimento das vendas EUA",
+    "The Wall Street Journal",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "Wall Street Eyes OpenAI IPO depois de EUA Listagens atingirem o recorde de $258 bilhões",
+    "Bloomberg",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "O negócio da Índia de Carlsberg busca uma avaliação de US$ 2,65 bilhões em IPO",
+    "The Wall Street Journal",
+    "country",
+    [
+     "IN"
+    ],
+    "título"
+   ],
+   [
+    "PepsiCo sacode a liderança dos EUA, para as mudanças na cadeia de suprimentos em meio à re",
+    "CNBC",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "O que Mamdani's amazon bill significa para a maior empresa da América - e seus clientes",
+    "The Wall Street Journal",
+    "country",
+    [
+     "US"
+    ],
+    "URL"
+   ],
+   [
+    "A Reserva Federal sinalizou na quarta-feira que vai precisar aumentar as taxas de juros ma",
+    "The Wall Street Journal",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "Trump pode influenciar a reserva federal e as taxas de juros?",
+    "Bloomberg",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "Fed, BCE, BoE considere a taxa de subidas para contra inflação, fornecimento de choques",
+    "Bloomberg",
+    "intl",
+    [
+     "US"
+    ],
+    "título"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 5,
+   "multi_source_examples": [
+    [
+     "Bloomberg: Key Takeaways de Fed decisão de aumentar as taxas de juros",
+     "The New York Times: Retiradas da reunião do Fed e decisão de aumentar as taxas.",
+     "CNN: Trump aumenta a pressão para reduzir a taxa de e-mail para oficiais federais",
+     "The Wall Street Journal: Deficiência comercial dos EUA em outubro",
+     "Bloomberg: Déficit comercial dos EUA Alarga-se com o aumento da importação de tecnologia",
+     "Bloomberg: Trump exige redução de taxa em apelação por e-mail para governadores federais"
+    ],
+    [
+     "The Wall Street Journal: O Fed aumentou as taxas de juros em um quarto de ponto, ignorando um apelo de Trump para r",
+     "The New York Times: O Fed aumenta as taxas enquanto os oficiais sinalizam mais aumentos à frente"
+    ],
+    [
+     "The New York Times: Dividido Fed Finaliza regras de perda de capital para bancos",
+     "The Wall Street Journal: O Fed Finaliza as regras de capital bancário sobre raro Dissent"
+    ],
+    [
+     "CNN: Trump assina o projeto de lei para evitar o desligamento do governo",
+     "Bloomberg: Trump assina a conta de gastos temporários para evitar o desligamento do governo"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "cnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 554,
+    "in_range": 224,
+    "relevant": 29,
+    "items": 29,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "news_sitemap": 110,
+     "sitemap_archive": 385,
+     "arquivo local": 59
+    }
+   },
+   "bloomberg": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 3492,
+    "in_range": 1311,
+    "relevant": 80,
+    "items": 80,
+    "collectors": {
+     "news_sitemap": 212,
+     "rss": 80,
+     "sitemap_archive": 3013,
+     "arquivo local": 187
+    }
+   },
+   "wsj": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 510,
+    "in_range": 200,
+    "relevant": 51,
+    "items": 44,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "rss": 294,
+     "arquivo local": 216
+    }
+   },
+   "nyt": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 914,
+    "in_range": 240,
+    "relevant": 35,
+    "items": 34,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "rss": 186,
+     "news_sitemap": 478,
+     "arquivo local": 250
+    }
+   },
+   "ap": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "arquivo local": 0
+    }
+   },
+   "cnbc": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 300,
+    "in_range": 85,
+    "relevant": 32,
+    "items": 31,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "rss": 120,
+     "news_sitemap#1": 93,
+     "news_sitemap#2": 0,
+     "arquivo local": 87
+    }
+   },
+   "hbr": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 10,
+    "in_range": 5,
+    "relevant": 5,
+    "items": 5,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "html_links": 5,
+     "arquivo local": 5
+    }
+   },
+   "shrm": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 8216,
+    "in_range": 9,
+    "relevant": 9,
+    "items": 9,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 531 s)",
+     "news_sitemap": 8216,
+     "arquivo local": 0
+    }
+   },
+   "hrdive": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 59,
+    "in_range": 14,
+    "relevant": 13,
+    "items": 13,
+    "collectors": {
+     "rss": 10,
+     "sitemap_archive": 39,
+     "arquivo local": 10
+    }
+   },
+   "gnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1955,
+    "in_range": 27,
+    "relevant": 8,
+    "items": 8,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 1866,
+     "arquivo local": 39
+    }
+   }
+  },
+  "elapsed": 10.1,
+  "timings": {
+   "fontes": 5.2,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.1,
+   "tradução": 0.4,
+   "validação de links": 3.9
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Costco maior lucro impulsionado pelo crescimento das vendas EUA",
+     "The Wall Street Journal",
+     "2026-12-10"
+    ],
+    [
+     "Como os CEOs podem dizer que estão perdendo a confiança do Conselho",
+     "Harvard Business Review",
+     "2026-12-14"
+    ],
+    [
+     "Wall Street Eyes OpenAI IPO depois de EUA Listagens atingirem o recorde de $258 bilhões",
+     "Bloomberg",
+     "2026-12-14"
+    ],
+    [
+     "O negócio da Índia de Carlsberg busca uma avaliação de US$ 2,65 bilhões em IPO",
+     "The Wall Street Journal",
+     "2026-12-14"
+    ],
+    [
+     "Thai Airways nomeia a primeira mulher CEO em 66 anos de história",
+     "Bloomberg",
+     "2026-12-14"
+    ]
+   ],
+   "rh": [
+    [
+     "Planejamento da força de trabalho, sucessão de prioridades de gerenciamento de talentos",
+     "SHRM",
+     "2026-12-08"
+    ],
+    [
+     "Construir o seu próprio talento para a força de trabalho hoje",
+     "SHRM",
+     "2026-12-11"
+    ],
+    [
+     "Análise de talentos e lacunas de habilidades: um ponto de partida prático",
+     "SHRM",
+     "2026-12-09"
+    ],
+    [
+     "Os funcionários não confiam no anonimato das pesquisas no local de trabalho",
+     "HR Dive",
+     "2026-12-10"
+    ],
+    [
+     "Deixar empregos vagos custa mais cidades do que contratar, estudos mostram",
+     "Bloomberg",
+     "2026-12-08"
+    ]
+   ],
+   "economia": [
+    [
+     "A Reserva Federal sinalizou na quarta-feira que vai precisar aumentar as taxas de juros mais do que esperava para esfriar uma economia em expansão enquanto aposta que pode evitar causar muita dor no mercado de trabalho",
+     "The Wall Street Journal",
+     "2026-12-09"
+    ],
+    [
+     "Trump pode influenciar a reserva federal e as taxas de juros?",
+     "Bloomberg",
+     "2026-12-09"
+    ],
+    [
+     "Fed, BCE, BoE considere a taxa de subidas para contra inflação, fornecimento de choques",
+     "Bloomberg",
+     "2026-12-10"
+    ],
+    [
+     "Até a inflação ser vencida, a Reserva Federal será uma ameaça ao crescimento econômico, escreve @greg_ip",
+     "The Wall Street Journal",
+     "2026-12-12"
+    ],
+    [
+     "Curva de rendimento do Tesouro Flattens enquanto os mercados reagem à inflação, alimentam a subida",
+     "The Wall Street Journal",
+     "2026-12-10"
+    ]
+   ],
+   "positivas": [
+    [
+     "Rangers resgatam bezerros elefantes de Crevice Elefante, reunindo-os com mamãe",
+     "Good News Network",
+     "2026-12-10"
+    ],
+    [
+     "Resgates passam 3 horas tirando Bison Herd da lama afundando: 'O bem-estar dos animais é sempre prioridade'",
+     "Good News Network",
+     "2026-12-11"
+    ],
+    [
+     "4 erros para evitar ao lançar um produto inovador",
+     "Harvard Business Review",
+     "2026-12-10"
+    ],
+    [
+     "Man salva 2 mulheres afogando no mesmo canal onde salvou 2 homens afogando em 2024",
+     "Good News Network",
+     "2026-12-09"
+    ],
+    [
+     "Poucas florestas de carvalho do velho crescimento do país protegidas de exploração madeireira após rápida angariação de fundos",
+     "Good News Network",
+     "2026-12-10"
+    ]
+   ],
+   "politica": [
+    [
+     "Supremo Tribunal para decidir se os principais promotores de Trump podem servir sem confirmação do Senado",
+     "CNN",
+     "2026-12-11"
+    ],
+    [
+     "Dois republicanos derrotam desafiantes democráticos nas eleições de Louisiana",
+     "The New York Times",
+     "2026-12-13"
+    ],
+    [
+     "Senado aprova projeto de lei de financiamento, evitando desligamento do governo com horas de sobra",
+     "CNBC",
+     "2026-12-11"
+    ],
+    [
+     "14 Números que contam a história das eleições de 2026",
+     "The New York Times",
+     "2026-12-13"
+    ],
+    [
+     "Suprema Corte para pesar disputa sobre os promotores nomeados por Trump em Nova York, Nevada",
+     "CNBC",
+     "2026-12-11"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "US:historico_3d": {
+  "per_category": {
+   "corporativo": 2,
+   "rh": 10,
+   "economia": 13,
+   "positivas": 1,
+   "politica": 28
+  },
+  "total": 54,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 53,
+   "não verificado (robots/política)": 1
+  },
+  "date_kinds": {
+   "published": 54
+  },
+  "translated": 54,
+  "translation_samples": [
+   [
+    "America's newest small business owners with no employees are off to a hot start in AI era",
+    "Os mais novos proprietários de pequenos negócios dos EUA, sem empregados, estão em um começo quente na era da IA"
+   ],
+   [
+    "Nvidia's China revenue exposure: What New Street estimates",
+    "O que as novas estimativas das ruas de Nvidia"
+   ],
+   [
+    "The Home Office Is an HR Issue: Why Physical Work Environments Matter",
+    "O escritório é uma questão de RH, por que os ambientes de trabalho físico importam?"
+   ],
+   [
+    "Successful Employee, Successful Company: Rethink Talent Strategy",
+    "Empregado de sucesso, empresa de sucesso, repensa estratégia de talento"
+   ],
+   [
+    "The outcome of one DEI-related case involving a Coca-Cola bottler may be crucial for employers",
+    "O resultado de um caso relacionado ao DEI envolvendo um engarrafador da Coca-Cola pode ser crucial para os empregadores"
+   ],
+   [
+    "How CHOICE arrangements bring budget predictability to your organization",
+    "Como CHOICE arranjos trazem previsibilidade orçamentária para sua organização"
+   ]
+  ],
+  "per_source": {
+   "cnbc": 22,
+   "shrm": 2,
+   "hrdive": 5,
+   "bloomberg": 11,
+   "gnn": 1,
+   "cnn": 12,
+   "wsj": 1
+  },
+  "event_location": {
+   "nd": 22,
+   "country": 30,
+   "intl": 2
+  },
+  "event_basis": {
+   "—": 22,
+   "título": 28,
+   "URL": 2,
+   "seção do site": 2
+  },
+  "event_countries": {
+   "ND": 22,
+   "CN": 2,
+   "US": 27,
+   "INTL": 2,
+   "MX": 1,
+   "SA": 1,
+   "IR": 1
+  },
+  "event_samples": [
+   [
+    "O que as novas estimativas das ruas de Nvidia",
+    "CNBC",
+    "country",
+    [
+     "CN"
+    ],
+    "título"
+   ],
+   [
+    "Por que os técnicos estão indo para NYC?",
+    "CNBC",
+    "country",
+    [
+     "US"
+    ],
+    "URL"
+   ],
+   [
+    "Ganhos de dólares após os dados da inflação dos EUA reforçam as apostas federais",
+    "CNBC",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "A pesquisa dos federais de Nova Iorque mostra uma inflação constante, crescente preocupaçã",
+    "Bloomberg",
+    "country",
+    [
+     "US"
+    ],
+    "título"
+   ],
+   [
+    "Lagarde do BCE Espera inflação persistente, sinaliza uma visão prudente da taxa",
+    "Bloomberg",
+    "intl",
+    [],
+    "título"
+   ],
+   [
+    "O candidato do BCE de cos diz que é necessária vigilância sobre os riscos de inflação",
+    "Bloomberg",
+    "intl",
+    [],
+    "título"
+   ],
+   [
+    "A inflação do México salta para colocar o foco na política de taxas de Banxico",
+    "Bloomberg",
+    "country",
+    [
+     "MX"
+    ],
+    "título"
+   ],
+   [
+    "A inflação no atacado da China atinge o mais alto em mais de quatro anos enquanto a medida",
+    "CNBC",
+    "country",
+    [
+     "CN"
+    ],
+    "título"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 0,
+   "multi_source_examples": []
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "cnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 890,
+    "in_range": 100,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "sitemap_archive": 781,
+     "news_sitemap": 109,
+     "arquivo local": 0
+    }
+   },
+   "bloomberg": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 6299,
+    "in_range": 331,
+    "relevant": 11,
+    "items": 11,
+    "collectors": {
+     "sitemap_archive": 6000,
+     "news_sitemap": 219,
+     "rss": 80,
+     "arquivo local": 0
+    }
+   },
+   "wsj": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 296,
+    "in_range": 2,
+    "relevant": 1,
+    "items": 1,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "rss": 294,
+     "arquivo local": 2
+    }
+   },
+   "nyt": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 668,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "rss": 186,
+     "news_sitemap": 482,
+     "arquivo local": 0
+    }
+   },
+   "ap": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "arquivo local": 0
+    }
+   },
+   "cnbc": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 618654,
+    "in_range": 151,
+    "relevant": 22,
+    "items": 22,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "rss": 120,
+     "news_sitemap#1": 93,
+     "news_sitemap#2": 618441,
+     "arquivo local": 0
+    }
+   },
+   "hbr": {
+    "state": "sem notícias",
+    "label": "consultada, sem notícias no período",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "html_links": 0,
+     "arquivo local": 0
+    }
+   },
+   "shrm": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 8216,
+    "in_range": 2,
+    "relevant": 2,
+    "items": 2,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 521 s)",
+     "news_sitemap": 8216,
+     "arquivo local": 0
+    }
+   },
+   "hrdive": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 96,
+    "in_range": 5,
+    "relevant": 5,
+    "items": 5,
+    "collectors": {
+     "sitemap_archive": 86,
+     "rss": 10,
+     "arquivo local": 0
+    }
+   },
+   "gnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1916,
+    "in_range": 1,
+    "relevant": 1,
+    "items": 1,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 1866,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 94.7,
+  "timings": {
+   "fontes": 91.9,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.3,
+   "tradução": 2.0,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Os mais novos proprietários de pequenos negócios dos EUA, sem empregados, estão em um começo quente na era da IA",
+     "CNBC",
+     "2026-11-07"
+    ],
+    [
+     "O que as novas estimativas das ruas de Nvidia",
+     "CNBC",
+     "2026-11-09"
+    ]
+   ],
+   "rh": [
+    [
+     "O escritório é uma questão de RH, por que os ambientes de trabalho físico importam?",
+     "SHRM",
+     "2026-11-09"
+    ],
+    [
+     "Empregado de sucesso, empresa de sucesso, repensa estratégia de talento",
+     "SHRM",
+     "2026-11-09"
+    ],
+    [
+     "O resultado de um caso relacionado ao DEI envolvendo um engarrafador da Coca-Cola pode ser crucial para os empregadores",
+     "HR Dive",
+     "2026-11-09"
+    ],
+    [
+     "Como CHOICE arranjos trazem previsibilidade orçamentária para sua organização",
+     "HR Dive",
+     "2026-11-09"
+    ],
+    [
+     "A IA está acelerando o recrutamento e colocando taxas de agência sob pressão",
+     "CNBC",
+     "2026-11-08"
+    ]
+   ],
+   "economia": [
+    [
+     "Ganhos de dólares após os dados da inflação dos EUA reforçam as apostas federais",
+     "CNBC",
+     "2026-11-09"
+    ],
+    [
+     "A pesquisa dos federais de Nova Iorque mostra uma inflação constante, crescente preocupação com o mercado de trabalho",
+     "Bloomberg",
+     "2026-11-09"
+    ],
+    [
+     "Lagarde do BCE Espera inflação persistente, sinaliza uma visão prudente da taxa",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "O candidato do BCE de cos diz que é necessária vigilância sobre os riscos de inflação",
+     "Bloomberg",
+     "2026-11-07"
+    ],
+    [
+     "Gráfico da economia global: crescimento do emprego nos EUA Tops todas as previsões",
+     "Bloomberg",
+     "2026-11-07"
+    ]
+   ],
+   "positivas": [
+    [
+     "Bebê salvo após batimento cardíaco detectado pela família Doberman",
+     "Good News Network",
+     "2026-11-07"
+    ]
+   ],
+   "politica": [
+    [
+     "O Congresso retorna com o financiamento do governo, Pete Hegseth e o limite de dívida na agenda",
+     "CNBC",
+     "2026-11-09"
+    ],
+    [
+     "Senado avança projeto bipartidário apoiado por Trump para acelerar projetos de infraestrutura crítica",
+     "CNBC",
+     "2026-11-09"
+    ],
+    [
+     "Pressiona Thune para atrasar eleições de liderança do Senado",
+     "Bloomberg",
+     "2026-11-09"
+    ],
+    [
+     "A interferência eleitoral não simplesmente desapareceu sozinha",
+     "Bloomberg",
+     "2026-11-08"
+    ],
+    [
+     "Onde está Cindy Hyde-Smith?",
+     "CNN",
+     "2026-11-09"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "AO:recente_7d": {
+  "per_category": {
+   "corporativo": 12,
+   "rh": 11,
+   "economia": 15,
+   "positivas": 2,
+   "politica": 76
+  },
+  "total": 116,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 114,
+   "http 429": 2
+  },
+  "date_kinds": {
+   "published": 116
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "expansao": 11,
+   "mercado": 11,
+   "holdonangola": 6,
+   "opais": 35,
+   "correiokianda": 29,
+   "novojornal": 24
+  },
+  "event_location": {
+   "country": 92,
+   "nd": 19,
+   "intl": 5
+  },
+  "event_basis": {
+   "seção do site": 16,
+   "título": 81,
+   "—": 19
+  },
+  "event_countries": {
+   "AO": 90,
+   "ND": 19,
+   "US": 1,
+   "INTL": 5,
+   "CN": 1
+  },
+  "event_samples": [
+   [
+    "Sustentabilidade entra nas contas das grandes empresas e ganha peso nas decisões de financ",
+    "Expansão",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ],
+   [
+    "Multas às empresas pela falta de tacógrafo podem chegar aos 15 milhões de kwanzas",
+    "Expansão",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ],
+   [
+    "IRPC de \"olho\" nos negócios digitais e prevê período de adaptação até 2 anos",
+    "Expansão",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ],
+   [
+    "Solândia Caputo, PCA da RESULTADOS: “Apostamos na inovação para democratizar o acesso ao m",
+    "Mercado",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "Mário Oliveira defende continuidade da transformação digital em Angola",
+    "O País",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "João Lourenço destaca investimentos no sector da Saúde",
+    "O País",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "Angola torna obrigatória a facturação electrónica para todas as empresas em 2027",
+    "Mercado",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "Certificado de Habitabilidade deixa de ser obrigatório para as empresas",
+    "Expansão",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 4,
+   "multi_source_examples": [
+    [
+     "Correio da Kianda: Inflação volta a desacelerar e fica abaixo dos 9% em Angola",
+     "Mercado: Inflação em Angola recua para 8,05% em Novembro e atinge nível mais baixo em 28 meses"
+    ],
+    [
+     "O País: IX Congresso do MPLA reserva segundo dia à eleição dos órgãos e escolha do cabeça de lista",
+     "Novo Jornal: MPLA/Congresso: Cabeça de lista do MPLA às eleições será escolhido na quinta-feira",
+     "O País: MPLA define hoje candidato à liderança para corrida eleitoral de 2027",
+     "Correio da Kianda: MPLA prepara hoje decisão sobre candidato de 2027"
+    ],
+    [
+     "Novo Jornal: MPLA/Congresso: João Lourenço foi reeleito com 98,5% dos votos",
+     "Novo Jornal: Congresso/MPLA: Manuel Homem é o cabeça de lista do MPLA às eleições de 2027",
+     "Hold On Angola: João Lourenço reeleito presidente do MPLA no IX Congresso Ordinário",
+     "O País: Manuel Homem eleito candidato às eleições de 2027 pelo MPLA",
+     "Hold On Angola: João Lourenço escolhe Manuel Homem para candidato do MPLA às eleições de 2027",
+     "Novo Jornal: MPLA despede-se com homenagem aos membros do Comité Central que deixaram de integrar este ",
+     "O País: João Lourenço reeleito Presidente do MPLA com 98,5% dos votos",
+     "O País: MPLA homenageia membros cessantes do Comité Central e do Bureau Político"
+    ],
+    [
+     "O País: Editorial: Chegou o Congresso",
+     "Novo Jornal: O Congresso dos esforços inúteis"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "jornaldeangola": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 425 s)",
+     "arquivo local": 0
+    }
+   },
+   "angop": {
+    "state": "temporária",
+    "label": "temporariamente indisponível",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 425 s)",
+     "news_sitemap": "ERRO: todos os sitemaps falharam: ReadError: https://angop.ao/sitemap_news.xml/",
+     "arquivo local": 0
+    }
+   },
+   "novojornal": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 190,
+    "in_range": 76,
+    "relevant": 24,
+    "items": 24,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 425 s)",
+     "news_sitemap": 100,
+     "arquivo local": 90
+    }
+   },
+   "opais": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 499,
+    "in_range": 202,
+    "relevant": 39,
+    "items": 35,
+    "collectors": {
+     "wp_api": 252,
+     "arquivo local": 247
+    }
+   },
+   "expansao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 82,
+    "in_range": 31,
+    "relevant": 11,
+    "items": 11,
+    "collectors": {
+     "rss": 30,
+     "news_sitemap": 0,
+     "sitemap_archive": 23,
+     "arquivo local": 29
+    }
+   },
+   "valoreconomico_ao": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 425 s)",
+     "arquivo local": 0
+    }
+   },
+   "mercado": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 122,
+    "in_range": 50,
+    "relevant": 13,
+    "items": 11,
+    "collectors": {
+     "wp_api": 61,
+     "arquivo local": 61
+    }
+   },
+   "verangola": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 425 s)",
+     "arquivo local": 0
+    }
+   },
+   "correiokianda": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 330,
+    "in_range": 146,
+    "relevant": 31,
+    "items": 29,
+    "collectors": {
+     "wp_api": 165,
+     "arquivo local": 165
+    }
+   },
+   "holdonangola": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 90,
+    "in_range": 36,
+    "relevant": 6,
+    "items": 6,
+    "collectors": {
+     "wp_api": 45,
+     "arquivo local": 45
+    }
+   }
+  },
+  "elapsed": 24.6,
+  "timings": {
+   "fontes": 6.2,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 16.9
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Sustentabilidade entra nas contas das grandes empresas e ganha peso nas decisões de financiamento",
+     "Expansão",
+     "2026-12-10"
+    ],
+    [
+     "Multas às empresas pela falta de tacógrafo podem chegar aos 15 milhões de kwanzas",
+     "Expansão",
+     "2026-12-14"
+    ],
+    [
+     "IRPC de \"olho\" nos negócios digitais e prevê período de adaptação até 2 anos",
+     "Expansão",
+     "2026-12-11"
+    ],
+    [
+     "Solândia Caputo, PCA da RESULTADOS: “Apostamos na inovação para democratizar o acesso ao mercado de capitais em Angola”",
+     "Mercado",
+     "2026-12-12"
+    ],
+    [
+     "UNITEL reúne sete startups africanas na gala final do Go Challenge 2026",
+     "Hold On Angola",
+     "2026-12-12"
+    ]
+   ],
+   "rh": [
+    [
+     "Carisma sem liderança vale zero",
+     "O País",
+     "2026-12-14"
+    ],
+    [
+     "No mercado de trabalho, não basta ter valor. É preciso ter utilidade!",
+     "Correio da Kianda",
+     "2026-12-13"
+    ],
+    [
+     "Ferrovia do Huambo paralisa trabalhos por atraso salarial",
+     "O País",
+     "2026-12-10"
+    ],
+    [
+     "Falta de pagamento de salários pode afastar equipa principal do FC de Cabinda",
+     "Correio da Kianda",
+     "2026-12-11"
+    ],
+    [
+     "Petro de Luanda bate Sagrada e assume liderança à condição",
+     "O País",
+     "2026-12-10"
+    ]
+   ],
+   "economia": [
+    [
+     "Fed ignora pressão de Trump e volta a subir os juros",
+     "Mercado",
+     "2026-12-10"
+    ],
+    [
+     "FMI avisa que adiar reformas vai custar mais dívida e menos reservas",
+     "Expansão",
+     "2026-12-14"
+    ],
+    [
+     "BNA prevê inflação de 7% no final de 2026",
+     "Mercado",
+     "2026-12-08"
+    ],
+    [
+     "Inflação volta a desacelerar e fica abaixo dos 9% em Angola",
+     "Correio da Kianda",
+     "2026-12-08"
+    ],
+    [
+     "Municípios voltam a fiscalizar actividades económicas",
+     "Expansão",
+     "2026-12-11"
+    ]
+   ],
+   "positivas": [
+    [
+     "Pelo menos 15 bancos angolanos aderem a compromisso de financiamento sustentável",
+     "Mercado",
+     "2026-12-14"
+    ],
+    [
+     "Ministra da Saúde inaugura novos serviços de Trauma e Neurocirurgia do Hospital do Prenda",
+     "O País",
+     "2026-12-08"
+    ]
+   ],
+   "politica": [
+    [
+     "MPLA/Congresso: Eleição do vice-presidente, secretário-geral e cabeça de lista do partido para as eleições de 2027 dominam o segundo dia",
+     "Novo Jornal",
+     "2026-12-10"
+    ],
+    [
+     "IX Congresso do MPLA reserva segundo dia à eleição dos órgãos e escolha do cabeça de lista",
+     "O País",
+     "2026-12-10"
+    ],
+    [
+     "MPLA/Congresso: João Lourenço foi reeleito com 98,5% dos votos",
+     "Novo Jornal",
+     "2026-12-09"
+    ],
+    [
+     "Arranca IX Congresso Ordinário do MPLA",
+     "O País",
+     "2026-12-09"
+    ],
+    [
+     "MPLA/Congresso: Cabeça de lista do MPLA às eleições será escolhido na quinta-feira",
+     "Novo Jornal",
+     "2026-12-09"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "AO:historico_3d": {
+  "per_category": {
+   "corporativo": 2,
+   "rh": 3,
+   "economia": 8,
+   "positivas": 0,
+   "politica": 18
+  },
+  "total": 31,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 31
+  },
+  "date_kinds": {
+   "published": 31
+  },
+  "translated": 0,
+  "translation_samples": [],
+  "per_source": {
+   "opais": 11,
+   "correiokianda": 12,
+   "expansao": 3,
+   "mercado": 3,
+   "holdonangola": 2
+  },
+  "event_location": {
+   "nd": 13,
+   "country": 17,
+   "intl": 1
+  },
+  "event_basis": {
+   "—": 13,
+   "título": 15,
+   "seção do site": 3
+  },
+  "event_countries": {
+   "ND": 13,
+   "AO": 9,
+   "ZA": 5,
+   "INTL": 1,
+   "US": 2,
+   "BR": 3
+  },
+  "event_samples": [
+   [
+    "Angola reafirma compromisso com expansão da conectividade e transformação digital",
+    "O País",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "Inflação em Angola continua a descer e fixa-se em 8,16% em Outubro",
+    "Mercado",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "″Angola não precisa de eliminar a economia informal, mas de aprender a beneficiar da sua c",
+    "Expansão",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "Executivo reforça medidas para aliviar pressão sobre o custo de vida das famílias de baixo",
+    "O País",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ],
+   [
+    "Angola prevê gastar 16,21 biliões de kwanzas com a dívida pública em 2027",
+    "Hold On Angola",
+    "country",
+    [
+     "AO"
+    ],
+    "título"
+   ],
+   [
+    "ANC regista o pior resultado de sempre nas eleições locais na África do Sul",
+    "Mercado",
+    "country",
+    [
+     "ZA"
+    ],
+    "título"
+   ],
+   [
+    "CNE e MAT avaliam processo do registo eleitoral oficioso",
+    "O País",
+    "country",
+    [
+     "AO"
+    ],
+    "seção do site"
+   ],
+   [
+    "África do Sul: Eleições de 2026 redesenham o mapa político e colocam as coligações no cent",
+    "Correio da Kianda",
+    "country",
+    [
+     "ZA"
+    ],
+    "título"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 2,
+   "multi_source_examples": [
+    [
+     "Hold On Angola: Angola prevê gastar 16,21 biliões de kwanzas com a dívida pública em 2027",
+     "Correio da Kianda: Executivo prevê gastar 16,21 biliões de kwanzas com serviço da dívida em 2027"
+    ],
+    [
+     "Correio da Kianda: Angola leva experiência constitucional ao congresso internacional de Justiça no Brasil",
+     "O País: Laurinda Prazeres leva experiência da Justiça constitucional angolana a congresso internac"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "jornaldeangola": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 401 s)",
+     "arquivo local": 0
+    }
+   },
+   "angop": {
+    "state": "temporária",
+    "label": "temporariamente indisponível",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 401 s)",
+     "news_sitemap": "ERRO: todos os sitemaps falharam: ReadError: https://angop.ao/sitemap_news.xml/",
+     "arquivo local": 0
+    }
+   },
+   "novojornal": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 100,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 401 s)",
+     "news_sitemap": 100,
+     "arquivo local": 0
+    }
+   },
+   "opais": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 166,
+    "in_range": 77,
+    "relevant": 11,
+    "items": 11,
+    "collectors": {
+     "wp_api": 166,
+     "arquivo local": 0
+    }
+   },
+   "expansao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 40,
+    "in_range": 13,
+    "relevant": 3,
+    "items": 3,
+    "collectors": {
+     "news_sitemap": 0,
+     "rss": 30,
+     "sitemap_archive": 10,
+     "arquivo local": 0
+    }
+   },
+   "valoreconomico_ao": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 401 s)",
+     "arquivo local": 0
+    }
+   },
+   "mercado": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 43,
+    "in_range": 14,
+    "relevant": 3,
+    "items": 3,
+    "collectors": {
+     "wp_api": 43,
+     "arquivo local": 0
+    }
+   },
+   "verangola": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 401 s)",
+     "arquivo local": 0
+    }
+   },
+   "correiokianda": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 116,
+    "in_range": 59,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "wp_api": 116,
+     "arquivo local": 0
+    }
+   },
+   "holdonangola": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 22,
+    "in_range": 15,
+    "relevant": 3,
+    "items": 2,
+    "collectors": {
+     "wp_api": 22,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 10.4,
+  "timings": {
+   "fontes": 5.0,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.0,
+   "tradução": 0.0,
+   "validação de links": 4.9
+  },
+  "top": {
+   "corporativo": [
+    [
+     "OGE 2027 – o Governo decide, o empresário paga a factura",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "Angola reafirma compromisso com expansão da conectividade e transformação digital",
+     "O País",
+     "2026-11-08"
+    ]
+   ],
+   "rh": [
+    [
+     "OGE 2027 prevê aumento salarial de 10% na função pública e regularização de 512 mil milhões de kwanzas em atrasados comerciais",
+     "Correio da Kianda",
+     "2026-11-09"
+    ],
+    [
+     "Profissionais defendem papel das artes na construção da identidade",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "Município da Camama terá novas infra-estruturas ao abrigo de contratação simplificada",
+     "Correio da Kianda",
+     "2026-11-07"
+    ]
+   ],
+   "economia": [
+    [
+     "Benefício fiscal à criação de emprego",
+     "Expansão",
+     "2026-11-09"
+    ],
+    [
+     "Inflação em Angola continua a descer e fixa-se em 8,16% em Outubro",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "Massano pede disciplina e mais produção nacional para segurar a descida da inflação",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "″Angola não precisa de eliminar a economia informal, mas de aprender a beneficiar da sua capacidade produtiva″",
+     "Expansão",
+     "2026-11-07"
+    ],
+    [
+     "Executivo reforça medidas para aliviar pressão sobre o custo de vida das famílias de baixo rendimento",
+     "O País",
+     "2026-11-08"
+    ]
+   ],
+   "positivas": [],
+   "politica": [
+    [
+     "Parlamento discute OGE 2027 e alterações à tributação das empresas",
+     "Correio da Kianda",
+     "2026-11-08"
+    ],
+    [
+     "ANC regista o pior resultado de sempre nas eleições locais na África do Sul",
+     "Mercado",
+     "2026-11-09"
+    ],
+    [
+     "CNE e MAT avaliam processo do registo eleitoral oficioso",
+     "O País",
+     "2026-11-09"
+    ],
+    [
+     "África do Sul: Eleições de 2026 redesenham o mapa político e colocam as coligações no centro da governação municipal",
+     "Correio da Kianda",
+     "2026-11-09"
+    ],
+    [
+     "Governo deixa cair suspensões de regalias a políticos e magistrados",
+     "Expansão",
+     "2026-11-07"
+    ]
+   ]
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "ES:recente_7d": {
+  "per_category": {
+   "corporativo": 36,
+   "rh": 37,
+   "economia": 89,
+   "positivas": 11,
+   "politica": 72
+  },
+  "total": 245,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 245
+  },
+  "date_kinds": {
+   "published": 245
+  },
+  "translated": 245,
+  "translation_samples": [
+   [
+    "Las mayores empresas de España en 2026: cuáles son, cuánto facturan y quién las dirige",
+    "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige"
+   ],
+   [
+    "Santander acelera en seguros de salud para las empresas",
+    "Santander acelera em seguros de saúde para as empresas"
+   ],
+   [
+    "La inteligencia artificial revoluciona las carreras laborales y obliga a reinventar el modelo de liderazgo empresarial",
+    "A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo de liderança empresarial"
+   ],
+   [
+    "El 78% de las empresas de gran consumo intensificará sus promociones en 2027",
+    "78% das empresas de grande consumo intensificará suas promoções em 2027"
+   ],
+   [
+    "La sostenibilidad se acerca más a la estrategia de negocio",
+    "A sustentabilidade se aproxima mais da estratégia de negócio"
+   ],
+   [
+    "Innovación y compromiso empresarial frente a los retos ambientales",
+    "Inovação e compromisso empresarial face aos desafios ambientais"
+   ]
+  ],
+  "per_source": {
+   "elmundo": 21,
+   "expansion": 19,
+   "eleconomista": 82,
+   "corresponsables": 14,
+   "cincodias": 12,
+   "abc": 47,
+   "elpais": 13,
+   "lavanguardia": 29,
+   "rtve": 8
+  },
+  "event_location": {
+   "country": 154,
+   "nd": 79,
+   "intl": 12
+  },
+  "event_basis": {
+   "título": 86,
+   "seção do site": 75,
+   "—": 79,
+   "URL": 5
+  },
+  "event_countries": {
+   "ES": 133,
+   "ND": 79,
+   "PY": 1,
+   "INTL": 12,
+   "GB": 1,
+   "IL": 7,
+   "US": 4,
+   "CN": 3,
+   "CA": 1,
+   "IN": 1,
+   "JP": 1,
+   "UY": 1,
+   "AU": 1,
+   "PT": 1,
+   "UA": 1,
+   "BE": 2,
+   "PS": 1,
+   "DE": 1,
+   "IR": 1,
+   "VE": 1
+  },
+  "event_samples": [
+   [
+    "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+    "El Mundo",
+    "country",
+    [
+     "ES"
+    ],
+    "título"
+   ],
+   [
+    "Santander acelera em seguros de saúde para as empresas",
+    "Expansión",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ],
+   [
+    "A sustentabilidade se aproxima mais da estratégia de negócio",
+    "Expansión",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ],
+   [
+    "Espanha, perante a disciplina pendente das empresas com propósito",
+    "Cinco Días",
+    "country",
+    [
+     "ES"
+    ],
+    "título"
+   ],
+   [
+    "O investimento secundário alternativo, sem opção de bater o recorde de captação de 2025",
+    "Expansión",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ],
+   [
+    "CEOE Aragão pede o reforço de políticas de apoio a empresas e emprego diante da moderação ",
+    "elEconomista",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ],
+   [
+    "Os profissionais que procurarão as empresas em 2027: a IA não basta",
+    "ABC",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ],
+   [
+    "As empresas fazem caixa com o espaço: a indústria aeroespacial moverá mais de 1,5 biliões ",
+    "El País",
+    "country",
+    [
+     "ES"
+    ],
+    "seção do site"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 8,
+   "multi_source_examples": [
+    [
+     "El Mundo: As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+     "Cinco Días: Espanha, perante a disciplina pendente das empresas com propósito"
+    ],
+    [
+     "Expansión: A sustentabilidade se aproxima mais da estratégia de negócio",
+     "Corresponsables: O sector empresarial acelera a sua transição para modelos sustentáveis"
+    ],
+    [
+     "Expansión: O horizonte tributário do novo governo",
+     "La Vanguardia: Retos do novo governo"
+    ],
+    [
+     "ABC: O Governo aprovará amanhã o aumento das pensões para 2027, coincidindo com o dado definiti",
+     "elEconomista: O governo aumentará as pensões máximas acima do IPC a partir de janeiro de 2027",
+     "RTVE: O Governo em funções prevê a aprovação desta terça-feira do aumento das pensões de 3,5% pa"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "elpais": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 347,
+    "in_range": 125,
+    "relevant": 14,
+    "items": 13,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 218,
+     "arquivo local": 129
+    }
+   },
+   "elmundo": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 609,
+    "in_range": 246,
+    "relevant": 23,
+    "items": 21,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 25,
+     "news_sitemap": 335,
+     "arquivo local": 249
+    }
+   },
+   "abc": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1231,
+    "in_range": 510,
+    "relevant": 47,
+    "items": 47,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 25,
+     "news_sitemap": 677,
+     "arquivo local": 529
+    }
+   },
+   "lavanguardia": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 631,
+    "in_range": 241,
+    "relevant": 32,
+    "items": 29,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 358,
+     "arquivo local": 273
+    }
+   },
+   "expansion": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 148,
+    "in_range": 68,
+    "relevant": 20,
+    "items": 19,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 80,
+     "arquivo local": 68
+    }
+   },
+   "cincodias": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 137,
+    "in_range": 53,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "rss": 84,
+     "arquivo local": 53
+    }
+   },
+   "eleconomista": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1856,
+    "in_range": 282,
+    "relevant": 83,
+    "items": 82,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "news_sitemap": 1593,
+     "rss": 20,
+     "arquivo local": 243
+    }
+   },
+   "rtve": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 162,
+    "in_range": 66,
+    "relevant": 9,
+    "items": 8,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "news_sitemap": 96,
+     "arquivo local": 66
+    }
+   },
+   "equiposytalento": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "arquivo local": 0
+    }
+   },
+   "corresponsables": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1928,
+    "in_range": 22,
+    "relevant": 16,
+    "items": 14,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 391 s)",
+     "news_sitemap": 1928,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 16.9,
+  "timings": {
+   "fontes": 5.6,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.3,
+   "tradução": 0.0,
+   "validação de links": 10.5
+  },
+  "top": {
+   "corporativo": [
+    [
+     "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+     "El Mundo",
+     "2026-12-13"
+    ],
+    [
+     "Santander acelera em seguros de saúde para as empresas",
+     "Expansión",
+     "2026-12-13"
+    ],
+    [
+     "A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo de liderança empresarial",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "78% das empresas de grande consumo intensificará suas promoções em 2027",
+     "elEconomista",
+     "2026-12-09"
+    ],
+    [
+     "A sustentabilidade se aproxima mais da estratégia de negócio",
+     "Expansión",
+     "2026-12-13"
+    ]
+   ],
+   "rh": [
+    [
+     "O choque de Vox e CEOE ressuscita o debate sobre as vagas de emprego: faltam trabalhadores ou melhores salários?",
+     "El País",
+     "2026-12-12"
+    ],
+    [
+     "Absentismo em PME, o verdadeiro desafio das assinaturas de menor tamanho",
+     "elEconomista",
+     "2026-12-14"
+    ],
+    [
+     "21,6% de trabalhadores da indústria de Castela-La Mancha pede formação e 3% medidas de conciliação",
+     "ABC",
+     "2026-12-14"
+    ],
+    [
+     "Mais de 3 milhões de funcionários públicos, expostos a atrasos no aumento salarial de 2027",
+     "Expansión",
+     "2026-12-14"
+    ],
+    [
+     "Albert Rivera, contundente sobre a redução da jornada de trabalho na Espanha: «As 37 horas por decreto não funciona, sou favorável aos acordos entre trabalhadores e empregados»",
+     "ABC",
+     "2026-12-13"
+    ]
+   ],
+   "economia": [
+    [
+     "Andaluzia bate recorde na Ásia: as exportações crescem 19% até rozar os 3.450 milhões e se afiança como segunda potência exportadora",
+     "elEconomista",
+     "2026-12-09"
+    ],
+    [
+     "O horizonte tributário do novo governo",
+     "Expansión",
+     "2026-12-14"
+    ],
+    [
+     "O aumento da pressão fiscal em Espanha triplica o da OCDE e atinge o recorde de 37,6% do PIB",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "Os investidores subenm sua aposta na Bolsa, apesar das quedas",
+     "Expansión",
+     "2026-12-14"
+    ],
+    [
+     "A inflação dos EUA manteve-se em 3,7% em novembro graças ao colapso da gasolina, mas o IPC subjacente escala a um preocupante 2,9%",
+     "elEconomista",
+     "2026-12-10"
+    ]
+   ],
+   "positivas": [
+    [
+     "A reflorestação de Arucas soma 300 exemplares autóctonos para conservar a biodiversidade canaria",
+     "Corresponsables",
+     "2026-12-14"
+    ],
+    [
+     "Rescatam 68 cães em condições insalubres em Tarragona e ativam a ajuda social para seu proprietário vulnerável",
+     "ABC",
+     "2026-12-13"
+    ],
+    [
+     "Rescatados 68 cães em Amposta (Tarragona) onde seu proprietário encontrava-se numa situação de extrema vulnerabilidade",
+     "El Mundo",
+     "2026-12-13"
+    ],
+    [
+     "A ferida do incêndio de Burgohondo: \"Décadas\" para recuperar e \"se tudo vai bem, o ano que vem pode haver certa regeneração\"",
+     "ABC",
+     "2026-12-14"
+    ],
+    [
+     "Novas ações promovem a conservação dos recursos naturais",
+     "Corresponsables",
+     "2026-12-12"
+    ]
+   ],
+   "politica": [
+    [
+     "Alarme no PSOE pelo espejismo do voto útil: uma sangria de 800.000 eleitores",
+     "ABC",
+     "2026-12-13"
+    ],
+    [
+     "O Tribunal Europeu dos Direitos do Homem apoia que o Supremo exija interesse em casacional para rever sanções fiscais",
+     "elEconomista",
+     "2026-12-10"
+    ],
+    [
+     "O PSOE balear muda para sua candidata às autonômicas a cinco meses das eleições",
+     "La Vanguardia",
+     "2026-12-11"
+    ],
+    [
+     "David Lisnard, o 'terceiro homem' das eleições francesas",
+     "El Mundo",
+     "2026-12-13"
+    ],
+    [
+     "O Parlamento aprova definitivamente o orçamento da Xunta para 2027",
+     "ABC",
+     "2026-12-14"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ },
+ "ES:historico_3d": {
+  "per_category": {
+   "corporativo": 0,
+   "rh": 1,
+   "economia": 1,
+   "positivas": 0,
+   "politica": 0
+  },
+  "total": 2,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 2
+  },
+  "date_kinds": {
+   "published": 2
+  },
+  "translated": 2,
+  "translation_samples": [
+   [
+    "ONU Mujeres y el sector privado se unen para potenciar el liderazgo femenino en sectores estratégicos de Colombia",
+    "ONU Mulheres e o setor privado se unem para potenciar a liderança feminina em setores estratégicos da Colômbia"
+   ],
+   [
+    "Respaldo multilateral: Bolivia asegura recursos del BID para fortalecer su economía y el gasto público",
+    "Respaldo multilateral: Bolívia garante recursos do BID para fortalecer sua economia e gastos públicos"
+   ]
+  ],
+  "per_source": {
+   "corresponsables": 2
+  },
+  "event_location": {
+   "intl": 1,
+   "country": 1
+  },
+  "event_basis": {
+   "título": 2
+  },
+  "event_countries": {
+   "INTL": 1,
+   "BO": 1
+  },
+  "event_samples": [
+   [
+    "ONU Mulheres e o setor privado se unem para potenciar a liderança feminina em setores estr",
+    "Corresponsables",
+    "intl",
+    [
+     "CO"
+    ],
+    "título"
+   ],
+   [
+    "Respaldo multilateral: Bolívia garante recursos do BID para fortalecer sua economia e gast",
+    "Corresponsables",
+    "country",
+    [
+     "BO"
+    ],
+    "título"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 0,
+   "multi_source_examples": []
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "elpais": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 218,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 218,
+     "arquivo local": 0
+    }
+   },
+   "elmundo": {
+    "state": "sem notícias",
+    "label": "consultada, sem notícias no período",
+    "candidates": 360,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 25,
+     "news_sitemap": 335,
+     "arquivo local": 0
+    }
+   },
+   "abc": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 702,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 25,
+     "news_sitemap": 677,
+     "arquivo local": 0
+    }
+   },
+   "lavanguardia": {
+    "state": "sem notícias",
+    "label": "consultada, sem notícias no período",
+    "candidates": 358,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 358,
+     "arquivo local": 0
+    }
+   },
+   "expansion": {
+    "state": "sem notícias",
+    "label": "consultada, sem notícias no período",
+    "candidates": 80,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 80,
+     "arquivo local": 0
+    }
+   },
+   "cincodias": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 84,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 84,
+     "arquivo local": 0
+    }
+   },
+   "eleconomista": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 1613,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "rss": 20,
+     "news_sitemap": 1593,
+     "arquivo local": 0
+    }
+   },
+   "rtve": {
+    "state": "sem cobertura",
+    "label": "consultada, mas os métodos disponíveis não alcançam o período",
+    "candidates": 96,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "news_sitemap": 96,
+     "arquivo local": 0
+    }
+   },
+   "equiposytalento": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "arquivo local": 0
+    }
+   },
+   "corresponsables": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 2928,
+    "in_range": 2,
+    "relevant": 2,
+    "items": 2,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 374 s)",
+     "news_sitemap": 2928,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 28.5,
+  "timings": {
+   "fontes": 27.6,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.0,
+   "tradução": 0.3,
+   "validação de links": 0.0
+  },
+  "top": {
+   "corporativo": [],
+   "rh": [
+    [
+     "ONU Mulheres e o setor privado se unem para potenciar a liderança feminina em setores estratégicos da Colômbia",
+     "Corresponsables",
+     "2026-11-07"
+    ]
+   ],
+   "economia": [
+    [
+     "Respaldo multilateral: Bolívia garante recursos do BID para fortalecer sua economia e gastos públicos",
+     "Corresponsables",
+     "2026-11-09"
+    ]
+   ],
+   "positivas": [],
+   "politica": []
+  },
+  "window": [
+   "2026-11-07",
+   "2026-11-09"
+  ]
+ },
+ "ALL:recente_7d": {
+  "per_category": {
+   "corporativo": 221,
+   "rh": 130,
+   "economia": 571,
+   "positivas": 41,
+   "politica": 542
+  },
+  "total": 1505,
+  "out_of_range": [],
+  "dup_urls": 0,
+  "dup_titles_same_source": 0,
+  "link_status": {
+   "ok": 780,
+   "não verificado (robots/política)": 46,
+   "http 403": 35,
+   "http 429": 1,
+   "—": 643
+  },
+  "date_kinds": {
+   "published": 1472,
+   "url": 30,
+   "bucket": 3
+  },
+  "translated": 497,
+  "translation_samples": [
+   [
+    "Las mayores empresas de España en 2026: cuáles son, cuánto facturan y quién las dirige",
+    "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige"
+   ],
+   [
+    "Santander acelera en seguros de salud para las empresas",
+    "Santander acelera em seguros de saúde para as empresas"
+   ],
+   [
+    "La inteligencia artificial revoluciona las carreras laborales y obliga a reinventar el modelo de liderazgo empresarial",
+    "A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo de liderança empresarial"
+   ],
+   [
+    "Costco Higher Profit Driven by U.S. Sales Growth",
+    "Costco maior lucro impulsionado pelo crescimento das vendas EUA"
+   ],
+   [
+    "How CEOs Can Tell They’re Losing the Board’s Confidence",
+    "Como os CEOs podem dizer que estão perdendo a confiança do Conselho"
+   ],
+   [
+    "Wall Street Eyes OpenAI IPO After US Listings Hit $258 Billion Record",
+    "Wall Street Eyes OpenAI IPO depois de EUA Listagens atingirem o recorde de $258 bilhões"
+   ]
+  ],
+  "per_source": {
+   "valor": 265,
+   "exame": 166,
+   "folha": 33,
+   "elmundo": 21,
+   "estadao": 38,
+   "expansion": 19,
+   "expansao": 11,
+   "eleconomista": 81,
+   "wsj": 44,
+   "g1": 101,
+   "hbr": 6,
+   "cnnbrasil": 101,
+   "bloomberg": 80,
+   "corresponsables": 14,
+   "cincodias": 12,
+   "poder360": 174,
+   "abc": 47,
+   "elpais": 13,
+   "nyt": 34,
+   "cnbc": 32,
+   "mercado": 11,
+   "holdonangola": 6,
+   "opais": 35,
+   "sonoticiaboa": 12,
+   "correiokianda": 29,
+   "shrm": 9,
+   "vocerh": 2,
+   "hrdive": 13,
+   "lavanguardia": 28,
+   "cnn": 28,
+   "rtve": 8,
+   "novojornal": 24,
+   "gnn": 8
+  },
+  "event_location": {
+   "country": 1004,
+   "nd": 429,
+   "intl": 72
+  },
+  "event_basis": {
+   "seção do site": 423,
+   "URL": 20,
+   "—": 429,
+   "título": 633
+  },
+  "event_countries": {
+   "BR": 504,
+   "ND": 429,
+   "ES": 132,
+   "AO": 90,
+   "US": 192,
+   "IN": 8,
+   "PY": 1,
+   "INTL": 72,
+   "CN": 21,
+   "GB": 4,
+   "IL": 19,
+   "AU": 4,
+   "PE": 1,
+   "PK": 1,
+   "JP": 6,
+   "VE": 7,
+   "CA": 9,
+   "PT": 3,
+   "CH": 1,
+   "FR": 9,
+   "AR": 5,
+   "DE": 8,
+   "IR": 7,
+   "IE": 1,
+   "NO": 1,
+   "UY": 1,
+   "TR": 1,
+   "ZA": 1,
+   "MX": 1,
+   "SE": 1,
+   "RU": 1,
+   "UA": 1,
+   "BE": 2,
+   "PS": 2,
+   "SA": 1
+  },
+  "event_samples": [
+   [
+    "Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com ",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Empresas de sondas de perfuração Constellation e Foresea anunciam fusão",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "URL"
+   ],
+   [
+    "De olho em novos negócios, BTG Pactual intensifica aproximação com startups e fundos",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Fusão entre médias cria negócio para disputar liderança no segmento de frete fracionado",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "Startup que nasceu numa garagem vira unicórnio com aporte de R$ 709 milhões liderado pela ",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "AstraZeneca negocia compra de empresa de biotecnologia por US$ 10 bilhões",
+    "Exame",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ],
+   [
+    "As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+    "El Mundo",
+    "country",
+    [
+     "ES"
+    ],
+    "título"
+   ],
+   [
+    "Emissoras francesas TF1 e M6 retomam plano de fusão em negócio de US$ 2,1 bi",
+    "Valor Econômico",
+    "country",
+    [
+     "BR"
+    ],
+    "seção do site"
+   ]
+  ],
+  "dedup": {
+   "near_identical_pairs": 0,
+   "examples": [],
+   "multi_source_events": 24,
+   "multi_source_examples": [
+    [
+     "El Mundo: As maiores empresas da Espanha em 2026: quais são, quanto faturam e quem os dirige",
+     "Cinco Días: Espanha, perante a disciplina pendente das empresas com propósito"
+    ],
+    [
+     "elEconomista: A inteligência artificial revoluciona as carreiras laborais e obriga a reinventar o modelo",
+     "Exame: A inteligência artificial começa a redesenhar cargos e profissões dentro das empresas",
+     "elEconomista: A inflação dos EUA manteve-se em 3,7% em novembro graças ao colapso da gasolina, mas o IPC",
+     "ABC: O Governo aprovará amanhã o aumento das pensões para 2027, coincidindo com o dado definiti",
+     "elEconomista: O governo aumentará as pensões máximas acima do IPC a partir de janeiro de 2027",
+     "RTVE: O Governo em funções prevê a aprovação desta terça-feira do aumento das pensões de 3,5% pa",
+     "Valor Econômico: Inflação nos EUA se mantém em 3,7% em novembro com alta generalizada de preços",
+     "elEconomista: O país da inflação inexistente está sendo atingido por uma \"todoflação\" que quebra todos o",
+     "Valor Econômico: Japão agora luta contra uma ‘inflação onipresente’"
+    ],
+    [
+     "Expansión: A sustentabilidade se aproxima mais da estratégia de negócio",
+     "Corresponsables: O sector empresarial acelera a sua transição para modelos sustentáveis"
+    ],
+    [
+     "Poder360: CEO da Anthropic é eleito Pessoa do Ano de 2026 pela “Time”",
+     "Valor Econômico: Dario Amodei, CEO da Anthropic, é eleito a pessoa do ano de 2026 pela revista Time",
+     "Poder360: Fed sinaliza avanço de 0,50 p.p. nos juros dos EUA em 2027",
+     "Exame: Fed vira a chave e passa a sinalizar duas altas de juros nos EUA em 2027",
+     "CNN Brasil: PEC do ajuste: Câmara retira teto de doação de empresas para campanhas | BASTIDORES CNN",
+     "Poder360: Congresso promulga emenda do governo Lula com limite de gastos",
+     "Estadão: Congresso deve desidratar pacote de ajuste fiscal do governo Lula com corte menor em emend",
+     "Poder360: EUA: Republicanos vencem na Louisiana, mas não terão maioria na Câmara",
+     "Exame: Lula diz que enviará projeto contra supersalários ao Congresso na segunda-feira",
+     "Poder360: Senado aprova regulação do streaming; entenda",
+     "Poder360: Na diplomação, Lula afirma que fará uma reforma política “profunda”",
+     "Poder360: Lula diz que enviará na 2ª ao Congresso projeto sobre supersalários",
+     "G1: Senado aprova regulação do streaming com cota de conteúdo nacional e contribuição de até 3",
+     "G1: Republicanos vencem na Louisiana e definem Câmara dos EUA",
+     "Poder360: Câmara retira trava e libera doações de empresas a campanhas eleitorais",
+     "CNN Brasil: Comissão do Senado aprova alíquota de 10,5% para CBS em 2027 | BASTIDORES CNN",
+     "G1: Lula fala em 'reforma política' e 'reforma do Judiciário' e diz que enviará projeto contra",
+     "Valor Econômico: Trump pressiona Zelensky e o incentiva a ir a Moscou para negociar com Putin",
+     "Valor Econômico: Lula defende reformas políticas e fala em fim de ciclo ao ser diplomado no TSE",
+     "Poder360: Aval a embaixador dos EUA pode depender de reunião Lula-Trump no G20",
+     "Poder360: Senado aprova CBS em 10,5% para 2027, abaixo do cálculo do TCU",
+     "G1: Lula e Trump: as arestas entre os presidentes que irão se encontrar no G20",
+     "Poder360: Trump eleva a voz com Zelensky e pede negociação em Moscou, diz jornal"
+    ]
+   ]
+  },
+  "consistency": {
+   "ok": true,
+   "errors": []
+  },
+  "sources": {
+   "g1": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 5266,
+    "in_range": 663,
+    "relevant": 117,
+    "items": 101,
+    "collectors": {
+     "rss": 400,
+     "sitemap_archive": 4682,
+     "arquivo local": 184
+    }
+   },
+   "valor": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 2789,
+    "in_range": 1290,
+    "relevant": 282,
+    "items": 265,
+    "collectors": {
+     "news_sitemap": 720,
+     "sitemap_archive": 1445,
+     "arquivo local": 624
+    }
+   },
+   "exame": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1856,
+    "in_range": 767,
+    "relevant": 182,
+    "items": 166,
+    "collectors": {
+     "wp_api": 962,
+     "arquivo local": 894
+    }
+   },
+   "cnnbrasil": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 3193,
+    "in_range": 369,
+    "relevant": 108,
+    "items": 101,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap#1": 276,
+     "news_sitemap#2": 2566,
+     "arquivo local": 351
+    }
+   },
+   "estadao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1591,
+    "in_range": 1169,
+    "relevant": 40,
+    "items": 38,
+    "collectors": {
+     "sitemap_archive": 1591,
+     "arquivo local": 0
+    }
+   },
+   "folha": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1785,
+    "in_range": 220,
+    "relevant": 35,
+    "items": 33,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 300,
+     "news_sitemap": 1256,
+     "arquivo local": 229
+    }
+   },
+   "poder360": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1458,
+    "in_range": 607,
+    "relevant": 202,
+    "items": 174,
+    "collectors": {
+     "wp_api": 749,
+     "arquivo local": 709
+    }
+   },
+   "vocerh": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 21,
+    "in_range": 16,
+    "relevant": 2,
+    "items": 2,
+    "collectors": {
+     "news_sitemap": 3,
+     "sitemap_archive": 15,
+     "arquivo local": 3
+    }
+   },
+   "rhpravoce": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "sonoticiaboa": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 109,
+    "in_range": 50,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 50,
+     "news_sitemap": 9,
+     "arquivo local": 50
+    }
+   },
+   "cnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 555,
+    "in_range": 226,
+    "relevant": 29,
+    "items": 28,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": 109,
+     "sitemap_archive": 385,
+     "arquivo local": 61
+    }
+   },
+   "bloomberg": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 3506,
+    "in_range": 1318,
+    "relevant": 80,
+    "items": 80,
+    "collectors": {
+     "rss": 80,
+     "news_sitemap": 219,
+     "sitemap_archive": 3013,
+     "arquivo local": 194
+    }
+   },
+   "wsj": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 512,
+    "in_range": 202,
+    "relevant": 52,
+    "items": 44,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 294,
+     "arquivo local": 218
+    }
+   },
+   "nyt": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 919,
+    "in_range": 241,
+    "relevant": 35,
+    "items": 34,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 186,
+     "news_sitemap": 482,
+     "arquivo local": 251
+    }
+   },
+   "ap": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "cnbc": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 301,
+    "in_range": 86,
+    "relevant": 33,
+    "items": 32,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap#2": 0,
+     "news_sitemap#1": 93,
+     "rss": 120,
+     "arquivo local": 88
+    }
+   },
+   "hbr": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 11,
+    "in_range": 6,
+    "relevant": 6,
+    "items": 6,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "html_links": 6,
+     "arquivo local": 5
+    }
+   },
+   "shrm": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 8216,
+    "in_range": 9,
+    "relevant": 9,
+    "items": 9,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": 8216,
+     "arquivo local": 0
+    }
+   },
+   "hrdive": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 59,
+    "in_range": 14,
+    "relevant": 13,
+    "items": 13,
+    "collectors": {
+     "rss": 10,
+     "sitemap_archive": 39,
+     "arquivo local": 10
+    }
+   },
+   "gnn": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1955,
+    "in_range": 27,
+    "relevant": 8,
+    "items": 8,
+    "collectors": {
+     "rss": 50,
+     "news_sitemap": 1866,
+     "arquivo local": 39
+    }
+   },
+   "jornaldeangola": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "angop": {
+    "state": "temporária",
+    "label": "temporariamente indisponível",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": "ERRO: todos os sitemaps falharam: ReadError: https://angop.ao/sitemap_news.xml/",
+     "arquivo local": 0
+    }
+   },
+   "novojornal": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 190,
+    "in_range": 76,
+    "relevant": 24,
+    "items": 24,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": 100,
+     "arquivo local": 90
+    }
+   },
+   "opais": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 499,
+    "in_range": 202,
+    "relevant": 39,
+    "items": 35,
+    "collectors": {
+     "wp_api": 252,
+     "arquivo local": 247
+    }
+   },
+   "expansao": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 82,
+    "in_range": 31,
+    "relevant": 11,
+    "items": 11,
+    "collectors": {
+     "rss": 30,
+     "news_sitemap": 0,
+     "sitemap_archive": 23,
+     "arquivo local": 29
+    }
+   },
+   "valoreconomico_ao": {
+    "state": "sem método",
+    "label": "sem método estruturado autorizado; depende de índice externo (indisponível agora)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "mercado": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 122,
+    "in_range": 50,
+    "relevant": 13,
+    "items": 11,
+    "collectors": {
+     "wp_api": 61,
+     "arquivo local": 61
+    }
+   },
+   "verangola": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "correiokianda": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 330,
+    "in_range": 146,
+    "relevant": 31,
+    "items": 29,
+    "collectors": {
+     "wp_api": 165,
+     "arquivo local": 165
+    }
+   },
+   "holdonangola": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 90,
+    "in_range": 36,
+    "relevant": 6,
+    "items": 6,
+    "collectors": {
+     "wp_api": 45,
+     "arquivo local": 45
+    }
+   },
+   "elpais": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 347,
+    "in_range": 125,
+    "relevant": 14,
+    "items": 13,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 218,
+     "arquivo local": 129
+    }
+   },
+   "elmundo": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 609,
+    "in_range": 246,
+    "relevant": 23,
+    "items": 21,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 25,
+     "news_sitemap": 335,
+     "arquivo local": 249
+    }
+   },
+   "abc": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1231,
+    "in_range": 510,
+    "relevant": 47,
+    "items": 47,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 25,
+     "news_sitemap": 677,
+     "arquivo local": 529
+    }
+   },
+   "lavanguardia": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 631,
+    "in_range": 241,
+    "relevant": 32,
+    "items": 28,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 358,
+     "arquivo local": 273
+    }
+   },
+   "expansion": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 148,
+    "in_range": 68,
+    "relevant": 20,
+    "items": 19,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 80,
+     "arquivo local": 68
+    }
+   },
+   "cincodias": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 137,
+    "in_range": 53,
+    "relevant": 12,
+    "items": 12,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 84,
+     "arquivo local": 53
+    }
+   },
+   "eleconomista": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1856,
+    "in_range": 282,
+    "relevant": 83,
+    "items": 81,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "rss": 20,
+     "news_sitemap": 1593,
+     "arquivo local": 243
+    }
+   },
+   "rtve": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 162,
+    "in_range": 66,
+    "relevant": 9,
+    "items": 8,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": 96,
+     "arquivo local": 66
+    }
+   },
+   "equiposytalento": {
+    "state": "bloqueada",
+    "label": "bloqueada (robots.txt ou bloqueio de acesso do veículo)",
+    "candidates": 0,
+    "in_range": 0,
+    "relevant": 0,
+    "items": 0,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "arquivo local": 0
+    }
+   },
+   "corresponsables": {
+    "state": "operacional",
+    "label": "consultada com sucesso",
+    "candidates": 1928,
+    "in_range": 22,
+    "relevant": 16,
+    "items": 14,
+    "collectors": {
+     "gdelt": "ERRO: GDELT em pausa por limite de taxa (retoma em 345 s)",
+     "news_sitemap": 1928,
+     "arquivo local": 0
+    }
+   }
+  },
+  "elapsed": 23.1,
+  "timings": {
+   "fontes": 21.1,
+   "GDELT": 0.0,
+   "dedup+ranking": 0.3,
+   "tradução": 0.0,
+   "validação de links": 1.3
+  },
+  "top": {
+   "corporativo": [
+    [
+     "Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com investidores",
+     "Valor Econômico",
+     "2026-12-14"
+    ],
+    [
+     "Empresas de sondas de perfuração Constellation e Foresea anunciam fusão",
+     "Valor Econômico",
+     "2026-12-10"
+    ],
+    [
+     "De olho em novos negócios, BTG Pactual intensifica aproximação com startups e fundos",
+     "Exame",
+     "2026-12-09"
+    ],
+    [
+     "Fusão entre médias cria negócio para disputar liderança no segmento de frete fracionado",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Queda nos investimentos de risco desafia startups de educação e futuro do trabalho",
+     "Folha de S.Paulo",
+     "2026-12-14"
+    ]
+   ],
+   "rh": [
+    [
+     "Planejamento da força de trabalho, sucessão de prioridades de gerenciamento de talentos",
+     "SHRM",
+     "2026-12-08"
+    ],
+    [
+     "O choque de Vox e CEOE ressuscita o debate sobre as vagas de emprego: faltam trabalhadores ou melhores salários?",
+     "El País",
+     "2026-12-12"
+    ],
+    [
+     "Construir o seu próprio talento para a força de trabalho hoje",
+     "SHRM",
+     "2026-12-11"
+    ],
+    [
+     "Insatisfação leva mais da metade dos profissionais de RH a considerarem mudança de área",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "A IA pode salvar a avaliação de desempenho?",
+     "Você RH",
+     "2026-12-13"
+    ]
+   ],
+   "economia": [
+    [
+     "Economia cresce 0,1% em outubro ante setembro, mostra Monitor do PIB-FGV",
+     "Valor Econômico",
+     "2026-12-14"
+    ],
+    [
+     "A Reserva Federal sinalizou na quarta-feira que vai precisar aumentar as taxas de juros mais do que esperava para esfriar uma economia em expansão enquanto aposta que pode evitar causar muita dor no mercado de trabalho",
+     "The Wall Street Journal",
+     "2026-12-09"
+    ],
+    [
+     "Analistas elevam projeção de inflação em 2026; estimativa de crescimento do PIB se mantém",
+     "G1",
+     "2026-12-14"
+    ],
+    [
+     "Trump pode influenciar a reserva federal e as taxas de juros?",
+     "Bloomberg",
+     "2026-12-09"
+    ],
+    [
+     "IBC-Br: prévia do PIB do Banco Central sobe 0,12% em outubro",
+     "Estadão",
+     "2026-12-11"
+    ]
+   ],
+   "positivas": [
+    [
+     "Rangers resgatam bezerros elefantes de Crevice Elefante, reunindo-os com mamãe",
+     "Good News Network",
+     "2026-12-10"
+    ],
+    [
+     "A reflorestação de Arucas soma 300 exemplares autóctonos para conservar a biodiversidade canaria",
+     "Corresponsables",
+     "2026-12-14"
+    ],
+    [
+     "Resgates passam 3 horas tirando Bison Herd da lama afundando: 'O bem-estar dos animais é sempre prioridade'",
+     "Good News Network",
+     "2026-12-11"
+    ],
+    [
+     "Vacina contra bronquiolite chega a 2 milhões de gestantes no SUS: ‘É um grande marco’, diz Pfizer",
+     "Exame",
+     "2026-12-08"
+    ],
+    [
+     "Rescatam 68 cães em condições insalubres em Tarragona e ativam a ajuda social para seu proprietário vulnerável",
+     "ABC",
+     "2026-12-13"
+    ]
+   ],
+   "politica": [
+    [
+     "Senado dos EUA aprova projeto de lei para evitar paralisação do governo e o encaminha a Trump",
+     "Valor Econômico",
+     "2026-12-12"
+    ],
+    [
+     "Senado dos EUA aprova projeto para evitar paralisação do governo federal",
+     "Estadão",
+     "2026-12-12"
+    ],
+    [
+     "Congresso promulga emenda do governo Lula com limite de gastos",
+     "Poder360",
+     "2026-12-11"
+    ],
+    [
+     "Firjan critica pacote de ajuste fiscal do governo aprovado pelo Congresso",
+     "Valor Econômico",
+     "2026-12-11"
+    ],
+    [
+     "Após mudanças no Senado, Câmara aprova taxação das big techs com receita de R$ 18 bilhões para o governo",
+     "G1",
+     "2026-12-11"
+    ]
+   ]
+  },
+  "window": [
+   "2026-12-08",
+   "2026-12-14"
+  ]
+ }
+}

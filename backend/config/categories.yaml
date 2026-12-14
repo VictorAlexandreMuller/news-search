@@ -1,0 +1,687 @@
+# Categorias temáticas. Classificação = similaridade semântica (embeddings multilíngues
+# contra "prototypes") + léxico ponderado (pt/en/es). Termos: minúsculas, sem acento;
+# sufixo * = prefixo (ex.: "contrat*" casa contratacao, contratar...). Peso padrão 1.
+# google_news_terms: termos usados para consultas temáticas no Google News (por idioma).
+categories:
+  - id: corporativo
+    name: Mundo Corporativo
+    # Sem termo empresarial no título, o escore semântico é reduzido (evita textos genéricos sobre tecnologia).
+    lexicon_gate: {min: 0.8, factor: 0.75}
+    prototypes:
+      - "Empresa anuncia aquisição de concorrente em acordo bilionário"
+      - "Companhia divulga lucro trimestral e plano de expansão"
+      - "Startup capta investimento em rodada liderada por fundo"
+      - "CEO assume comando da empresa e promete transformação digital"
+      - "Company announces merger and acquisition deal"
+      - "Corporate governance and board leadership changes"
+      - "La empresa anuncia una fusión y amplía su inversión"
+    keywords:
+      empresa*: 1
+      companhia*: 1
+      company: 1
+      companies: 1
+      empresas: 1
+      negocio*: 1
+      business: 1
+      startup*: 1.2
+      marca*: 0.8
+      brands: 0.8
+      fatura*: 0.8
+      factura*: 0.8
+      revenue*: 0.8
+      empreendedor*: 1.2
+      emprendedor*: 1.2
+      entrepreneur*: 1.2
+      ceo: 1.2
+      lideranca: 0.8
+      liderazgo: 0.8
+      leadership: 0.8
+      inovacao: 1
+      innovacion: 1
+      innovation: 1
+      "inteligencia artificial": 0.6
+      "artificial intelligence": 0.6
+      ia: 0.4
+      ai: 0.4
+      fusao: 1.5
+      fusion: 1.2
+      merger*: 1.5
+      aquisic*: 1.5
+      adquisic*: 1.5
+      acquisition*: 1.5
+      acquire*: 1.3
+      adquiere: 1.3
+      compra: 0.6
+      governanca: 1.3
+      gobernanza: 1.3
+      governance: 1.3
+      lucro: 1.2
+      prejuizo: 1.2
+      beneficio*: 0.8
+      profit*: 1.2
+      earnings: 1.3
+      receita: 0.8
+      revenue: 1
+      faturamento: 1
+      ipo: 1.4
+      produtividade: 1
+      productividad: 1
+      productivity: 1
+      "transformacao digital": 1.5
+      "transformacion digital": 1.5
+      "digital transformation": 1.5
+      varejo: 0.8
+      industria: 0.7
+      banco*: 0.5
+      setor: 0.4
+      sector: 0.4
+      tecnologia: 0.7
+      technology: 0.7
+      tech: 0.6
+      acionista*: 1
+      accionista*: 1
+      shareholder*: 1
+      investidor*: 0.6
+      inversor*: 0.6
+      investor*: 0.6
+      investimento*: 0.5
+      inversion*: 0.5
+      franquia*: 0.8
+    google_news_terms:
+      pt: [empresa, startup, aquisição, CEO, "inteligência artificial", lucro]
+      en: [company, startup, acquisition, CEO, "artificial intelligence", earnings]
+      es: [empresa, startup, adquisición, CEO, "inteligencia artificial", beneficio]
+
+  - id: rh
+    name: Recursos Humanos
+    # Exige ao menos um termo de gestão de pessoas/trabalho (saúde mental ou talento genéricos não bastam).
+    lexicon_gate: {min: 0.8, factor: 0.7}
+    prototypes:
+      - "Empresas ampliam programas de saúde mental para funcionários"
+      - "Gestão de pessoas e cultura organizacional no ambiente de trabalho"
+      - "Nova norma NR-01 exige gestão de riscos psicossociais nas empresas"
+      - "Recrutamento, contratação e desenvolvimento de talentos"
+      - "Employers rethink performance reviews and employee engagement"
+      - "Las empresas apuestan por la formación y el bienestar de los empleados"
+      - "Neurociência aplicada à liderança e ao comportamento organizacional"
+      - "NR-01: empresas terão de mapear riscos psicossociais no Programa de Gerenciamento de Riscos"
+      - "Afastamentos por burnout e ansiedade no trabalho batem recorde"
+      - "Líderes precisam desenvolver habilidades socioemocionais para gerir equipes"
+      - "Empresas adotam semana de quatro dias e medem produtividade dos funcionários"
+      - "Companies push return-to-office mandates as employees push back"
+      - "Pay transparency laws require salary ranges in job postings"
+      - "Leadership development and succession planning for managers"
+      - "El absentismo laboral y la rotación de plantilla preocupan a las empresas"
+      - "Programas de liderazgo y bienestar laboral para retener talento"
+    keywords:
+      rh: 1.5
+      hr: 1.5
+      "recursos humanos": 2
+      "human resources": 2
+      "gestao de pessoas": 2
+      "gestion de personas": 2
+      neurogestao: 2
+      neurociencia*: 1.3
+      neuroscience: 1.3
+      "cultura organizacional": 2
+      "organizational culture": 2
+      "cultura corporativa": 1.5
+      "company culture": 1.5
+      recrutamento: 1.8
+      reclutamiento: 1.8
+      recruit*: 1.8
+      contratac*: 1
+      hiring: 1.4
+      talento*: 0.6
+      profissionais: 0.6
+      professionals: 0.5
+      profesionales: 0.6
+      emprego: 0.6
+      empleo: 0.6
+      vagas: 0.8
+      vacantes: 0.8
+      jobs: 0.6
+      talent: 0.8
+      "retencao de talentos": 2
+      "retencion de talento": 2
+      "talent management": 2
+      "gestao de talentos": 2
+      "atracao de talentos": 2
+      competencias: 1.2
+      skills: 1
+      upskilling: 1.6
+      reskilling: 1.6
+      "people analytics": 2
+      desempenho: 1.2
+      desempeno: 1.2
+      performance: 0.6
+      treinamento: 1.4
+      formacion: 0.7
+      "formacion profesional": 1.2
+      "formacion de empleados": 1.6
+      training: 1
+      capacitacao: 1.4
+      "saude mental": 0.7
+      "salud mental": 0.7
+      "mental health": 0.7
+      "saude mental no trabalho": 2.5
+      "saude mental corporativa": 2.5
+      "saude mental dos funcionarios": 2.5
+      "salud mental laboral": 2.5
+      "salud mental en el trabajo": 2.5
+      "workplace mental health": 2.5
+      "employee mental health": 2.5
+      "bem-estar corporativo": 2
+      "bem-estar no trabalho": 2
+      "bienestar laboral": 2
+      "employee wellbeing": 2
+      "employee well-being": 2
+      burnout: 1.8
+      psicossocia*: 2
+      psicosocia*: 2
+      psychosocial: 2
+      "nr-01": 3
+      nr01: 3
+      "nr 1": 2
+      "nr-1": 2.5
+      "norma regulamentadora": 2.5
+      "riscos psicossociais": 3
+      "gerenciamento de riscos ocupacionais": 3
+      "programa de gerenciamento de riscos": 2.5
+      "saude ocupacional": 2
+      "seguranca do trabalho": 2
+      "seguranca e saude no trabalho": 2.5
+      "acidente de trabalho": 1.6
+      "assedio moral": 2
+      "assedio sexual no trabalho": 2.5
+      "assedio no trabalho": 2.5
+      "acoso laboral": 2.5
+      "workplace harassment": 2.5
+      ergonomia: 1.4
+      "ministerio do trabalho": 1.6
+      esocial: 1.6
+      afastamento*: 1.2
+      absenteismo: 2
+      absentismo: 2
+      absenteeism: 2
+      turnover: 1.6
+      rotatividade: 1.8
+      "rotacion de personal": 1.8
+      "quiet quitting": 2
+      "return to office": 2
+      "return-to-office": 2
+      "volta ao escritorio": 2
+      "retorno ao escritorio": 2
+      "semana de quatro dias": 2
+      "four-day week": 2
+      "four-day workweek": 2
+      "semana laboral de cuatro dias": 2
+      "pay transparency": 2
+      "transparencia salarial": 2
+      "equidade salarial": 2
+      "pay equity": 2
+      "gender pay gap": 2
+      "brecha salarial": 2
+      "plano de carreira": 1.6
+      "employee experience": 2
+      "experiencia do colaborador": 2
+      onboarding: 1.4
+      "employer branding": 2
+      "clima organizacional": 2
+      "avaliacao de desempenho": 2
+      "performance review*": 1.8
+      mentoria: 1.2
+      mentoring: 1.2
+      "soft skills": 1.4
+      "habilidades socioemocionais": 1.6
+      workforce: 1.4
+      sucessao: 0.8
+      succession: 1
+      chro: 2
+      "diretor de rh": 2
+      "head de rh": 2
+      "lideranca": 1.4
+      "liderazgo": 1.4
+      "leadership": 1.2
+      "lider*": 0.5
+      "gestao de equipes": 1.8
+      "gestion de equipos": 1.8
+      "team management": 1.6
+      "people management": 2
+      "trainee*": 1.2
+      "jovem aprendiz": 1.6
+      estagio: 1
+      internship*: 1
+      trabalhista*: 1.6
+      laboral: 1.4
+      "reforma laboral": 1.8
+      clt: 1.6
+      "futuro do trabalho": 2
+      "future of work": 2
+      "futuro del trabajo": 2
+      "home office": 1.4
+      "trabalho remoto": 1.6
+      "remote work": 1.6
+      teletrabajo: 1.6
+      hibrido: 0.8
+      hybrid: 0.8
+      funcionario*: 1.2
+      colaborador*: 1.2
+      trabalhador*: 1.2
+      trabajador*: 1.2
+      employee*: 1.4
+      employer*: 1.4
+      empleado*: 1.2
+      worker*: 1.1
+      workplace: 1.6
+      "ambiente de trabalho": 1.6
+      demiss*: 1
+      despido*: 1
+      layoff*: 1.2
+      salario*: 0.9
+      salary: 0.9
+      salarial: 1
+      retributiv*: 1
+      beneficios: 0.6
+      "escala 6x1": 2
+      "escala 5x2": 2
+      jornada: 1
+      "jornada laboral": 1.6
+      diversidade: 1
+      inclusao: 0.8
+      diversity: 0.8
+      dei: 1
+      engajamento: 1.4
+      engagement: 1
+      leaders: 0.6
+      gestor*: 0.8
+      manager*: 0.6
+      sindicato*: 1
+      union*: 0.4
+      "mercado de trabalho": 1
+      eeoc: 1.6
+      shrm: 1.6
+    google_news_terms:
+      pt: ["recursos humanos", "gestão de pessoas", "saúde mental", trabalhista, "NR-01", liderança, recrutamento]
+      en: ["human resources", workplace, employees, "mental health", hiring, HR]
+      es: ["recursos humanos", empleados, "salud mental", laboral, talento, liderazgo]
+
+  - id: economia
+    name: Economia
+    prototypes:
+      - "Banco Central mantém taxa de juros e inflação desacelera"
+      - "PIB cresce no trimestre e desemprego recua"
+      - "Governo anuncia medidas fiscais e meta de déficit"
+      - "Bolsa sobe e dólar cai com expectativa sobre política monetária"
+      - "Federal Reserve holds interest rates as inflation cools"
+      - "El BCE mantiene los tipos de interés y la inflación se modera"
+      - "Exportações e balança comercial batem recorde"
+    keywords:
+      pib: 2
+      gdp: 2
+      inflac*: 2
+      inflation: 2
+      ipca: 2
+      igp*: 1.5
+      ipc: 1.6
+      cpi: 1.8
+      juro*: 1.6
+      "taxa de juros": 2
+      "tipos de interes": 2
+      "interest rate*": 2
+      selic: 2.2
+      copom: 2.2
+      "banco central": 1.8
+      "central bank": 1.8
+      "federal reserve": 2
+      fed: 1.5
+      bce: 2
+      ecb: 2
+      bna: 1.5
+      emprego: 1.2
+      empleo: 1.2
+      desemprego: 1.8
+      desempleo: 1.8
+      paro: 1.4
+      unemployment: 1.8
+      jobs: 0.8
+      payroll*: 1.4
+      renda: 1
+      income: 0.8
+      consumo: 1
+      consumer: 0.8
+      "mercado financeiro": 1.5
+      "mercados": 0.8
+      markets: 0.8
+      bolsa: 1.2
+      ibovespa: 1.8
+      ibex: 1.8
+      "wall street": 1.4
+      "s&p": 1.2
+      nasdaq: 1.2
+      dolar: 1.2
+      dollar: 1
+      euro: 0.6
+      kwanza: 1.6
+      cambio: 1
+      "politica monetaria": 2
+      "monetary policy": 2
+      "politica fiscal": 2
+      "fiscal policy": 2
+      fiscal: 1.2
+      deficit: 1.4
+      divida: 1
+      "deuda publica": 1.6
+      debt: 1
+      orcamento: 1.2
+      presupuesto*: 1.2
+      budget: 1.2
+      imposto*: 1.2
+      impuesto*: 1.2
+      tributar*: 1.4
+      tax: 0.8
+      tarifa*: 1.2
+      tariff*: 1.6
+      arancel*: 1.6
+      exportac*: 1.4
+      importac*: 1.4
+      export*: 1.2
+      import*: 0.8
+      "balanca comercial": 2
+      "comercio internacional": 2
+      trade: 0.8
+      recessao: 2
+      recesion: 2
+      recession: 2
+      crescimento: 0.8
+      crecimiento: 0.8
+      growth: 0.6
+      economia: 1.2
+      economy: 1.2
+      economic*: 1
+      economic: 1
+      petroleo: 1
+      oil: 0.8
+      brent: 1.4
+      commodit*: 1.2
+      pensiones: 1.2
+      aposentadoria*: 1
+      "salario minimo": 1.6
+      fmi: 1.6
+      imf: 1.6
+      opep: 1.4
+      opec: 1.4
+    google_news_terms:
+      pt: [inflação, juros, PIB, economia, "banco central", desemprego, dólar]
+      en: [inflation, "interest rates", GDP, economy, "Federal Reserve", jobs, tariffs]
+      es: [inflación, "tipos de interés", PIB, economía, BCE, empleo, aranceles]
+
+  - id: positivas
+    name: Notícias Positivas
+    # Exige termo de desfecho positivo (resgate, cura, conquista...): evita notícias neutras ou políticas.
+    lexicon_gate: {min: 1.0, factor: 0.6}
+    prototypes:
+      - "Cientistas desenvolvem terapia que cura doença rara"
+      - "Nova vacina mostra alta eficácia em testes clínicos"
+      - "Projeto social leva água potável e educação a comunidades"
+      - "Energia renovável bate recorde e reduz emissões"
+      - "Researchers achieve breakthrough in cancer treatment"
+      - "Endangered species population recovers thanks to conservation"
+      - "Un avance científico permite restaurar la visión a pacientes"
+      - "Bombeiros resgatam animal e o devolvem à família"
+      - "Comunidade se une e arrecada doações para reconstruir casas"
+      - "Volunteers rescue stranded animals and return them to the wild"
+      - "Vecinos se unen para ayudar a una familia y logran su objetivo"
+    keywords:
+      descoberta: 1.2
+      descubrimiento: 1.2
+      discover*: 1.2
+      breakthrough: 2
+      avanco: 1.2
+      avance: 1.2
+      cura: 1.4
+      cure*: 1.4
+      vacina: 0.8
+      vacuna: 0.8
+      vaccine: 0.8
+      terapia: 0.4
+      therapy: 0.4
+      tratamento: 0.8
+      tratamiento: 0.8
+      treatment: 0.8
+      cientista*: 0.5
+      cientifico*: 0.5
+      scientist*: 0.5
+      pesquisador*: 0.5
+      researcher*: 0.5
+      investigador*: 0.4
+      recorde: 0.8
+      record: 0.6
+      renovave*: 0.8
+      renewable: 0.8
+      renovable*: 0.8
+      solar: 0.5
+      reciclagem: 1.2
+      recycl*: 1.2
+      reflorest*: 1.6
+      reforest*: 1.6
+      conservac*: 1
+      conservation: 1
+      "especie ameacada": 1.4
+      endangered: 1.4
+      recupera*: 0.8
+      restaura*: 1
+      restore*: 1
+      "novo tratamento": 1.2
+      "nova terapia": 1.2
+      "new treatment": 1.2
+      "pode ajudar": 0.8
+      "could help": 0.6
+      regenera*: 1
+      rejuvenesc*: 0.8
+      salva*: 1.2
+      saves: 1.2
+      saved: 1.2
+      rescue*: 1.4
+      resgat*: 1.4
+      rescata*: 1.4
+      reunit*: 1.2
+      reencontr*: 1.2
+      protegid*: 0.8
+      protected: 0.8
+      curad*: 1.4
+      sobreviv*: 1
+      survivor*: 1
+      eficaz: 1
+      eficacia: 1
+      effective: 0.6
+      arrecad*: 1
+      "se unem": 1.2
+      "come together": 1.2
+      milestone: 1.2
+      "grande marco": 1.4
+      voluntari*: 1.2
+      volunteer*: 1.2
+      doacao: 1.2
+      donation*: 1.2
+      donacion*: 1.2
+      solidari*: 1.2
+      inclusao: 0.8
+      educac*: 0.6
+      education: 0.6
+      bolsa*: 0.4
+      inaugura*: 1
+      premio*: 0.8
+      prize: 0.8
+      award*: 0.6
+      conquista: 0.8
+      superacao: 1
+      erradica*: 1.6
+      eradicat*: 1.6
+      "boa noticia": 2
+      "good news": 2
+      inedit*: 0.8
+      pioneir*: 0.8
+      "primeira vez": 0.8
+      "first time": 0.6
+      acesso: 0.4
+      sustentave*: 1
+      sustainab*: 1
+      biodiversidad*: 1
+      biodiversity: 1
+    negative_terms: [morte, morre, morreu, mortos, mata, matou, assassin*, guerra, ataque, atentado, crise, queda, tragedia,
+                     desastre, acidente, violencia, preso, prisao, fraude, golpe, demiss*, falencia, recessao, inflacao,
+                     death, dies, died, dead, kill*, war, attack, crisis, crash, fraud, arrest*, layoff*, shooting, lawsuit,
+                     muerte, muere, murio, muertos, guerra, ataque, crisis, quiebra, despido*, detenido, tiroteo, condena*,
+                     cancer, doenca, enfermedad, risco, riesgo, risk, alerta, warning, ameaca, threat, amenaza, polemica,
+                     perde*, perdem, vanish*, lose, loses, lost, preocupa*, concern*, worr*, problema*, falta, escassez,
+                     "tax hit", corte*, cuts, "quem pode", saiba, veja, guia, dicas, entenda, "como funciona", "o que e",
+                     "how to", "what to know", explain*, "por que", "why did", "segun", opinion, opiniao]
+    google_news_terms:
+      pt: [descoberta, cura, vacina, "energia renovável", cientistas, solidariedade]
+      en: [breakthrough, cure, vaccine, scientists, renewable, conservation]
+      es: [avance, cura, vacuna, científicos, renovable, solidaridad]
+
+  - id: politica
+    name: Política e Geopolítica
+    prototypes:
+      - "Congresso aprova projeto de lei e presidente sanciona reforma"
+      - "Eleições: candidatos disputam segundo turno"
+      - "Chanceleres se reúnem para negociar acordo de paz"
+      - "Supremo Tribunal decide sobre constitucionalidade de lei"
+      - "President signs executive order as Senate debates bill"
+      - "Diplomatic tensions rise between the two countries over sanctions"
+      - "El Gobierno aprueba la reforma y la oposición la rechaza en el Congreso"
+    keywords:
+      governo: 1.2
+      gobierno: 1.2
+      government: 1.2
+      presidente: 1
+      president: 1
+      eleic*: 1.8
+      elecc*: 1.8
+      election*: 1.8
+      voto*: 1
+      vote*: 1
+      votacion: 1.2
+      congresso: 1.6
+      congreso: 1.6
+      congress: 1.6
+      senado: 1.6
+      senate: 1.6
+      camara: 1
+      parlamento: 1.6
+      parliament: 1.6
+      "assembleia nacional": 1.8
+      deputado*: 1.2
+      diputado*: 1.2
+      senador*: 1.2
+      lawmaker*: 1.4
+      ministro*: 1.2
+      minister*: 1.2
+      lei: 1
+      ley: 1
+      law: 0.8
+      bill: 0.6
+      legislac*: 1.4
+      legislation: 1.4
+      "politica publica": 1.6
+      "politicas publicas": 1.6
+      "public policy": 1.6
+      reforma: 1
+      reform: 1
+      stf: 1.6
+      "supremo": 1.4
+      "supreme court": 1.6
+      tribunal: 0.8
+      diplomac*: 1.8
+      diplomat*: 1.8
+      chancele*: 1.6
+      "relacoes internacionais": 1.8
+      "foreign policy": 1.8
+      geopolitic*: 2
+      otan: 1.6
+      nato: 1.6
+      onu: 1.4
+      "united nations": 1.4
+      "uniao europeia": 1.2
+      "union europea": 1.2
+      "european union": 1.2
+      sancoes: 1.6
+      sanciones: 1.6
+      sanctions: 1.6
+      cupula: 1.2
+      cumbre: 1.2
+      summit: 1.2
+      "acordo de paz": 1.8
+      "peace deal": 1.8
+      "acuerdo de paz": 1.8
+      guerra: 1
+      war: 1
+      ceasefire: 1.6
+      "cessar-fogo": 1.6
+      partido*: 1
+      party: 0.6
+      oposicao: 1.2
+      oposicion: 1.2
+      opposition: 1.2
+      democrat*: 1
+      republican*: 1
+      mpla: 1.6
+      unita: 1.6
+      psoe: 1.6
+      "casa branca": 1.4
+      "white house": 1.4
+      moncloa: 1.6
+      planalto: 1.6
+      trump: 1
+      lula: 1
+      sanchez: 0.8
+    google_news_terms:
+      pt: [governo, eleições, Congresso, presidente, diplomacia, lei]
+      en: [government, election, Congress, president, diplomacy, sanctions]
+      es: [Gobierno, elecciones, Congreso, presidente, diplomacia, ley]
+
+# Conteúdo fora do escopo: se a similaridade semântica com estes protótipos superar a da
+# melhor categoria, o item é descartado.
+noise:
+  prototypes:
+    - "Time vence jogo do campeonato com gol no fim da partida"
+    - "Football match result and transfer news"
+    - "Partido de fútbol de la liga termina en empate"
+    - "Celebridade aparece em festa e fãs comentam nas redes"
+    - "Novela, reality show e famosos"
+    - "Horóscopo do dia e previsão dos signos"
+    - "Receita fácil de bolo de chocolate"
+    - "Best deals on headphones and gadgets to buy now"
+    - "Polícia prende suspeito de assalto no bairro"
+    - "Previsão do tempo: chuva forte e alerta de temporal"
+    - "Resultado da loteria Mega-Sena"
+    - "Assista ao vídeo do programa de TV"
+    - "Livros, romances, cinema e literatura: crítica cultural"
+    - "Exposição de arte, mostra cultural e espetáculo de teatro"
+    - "Curiosidades: saiba a origem da palavra e do termo"
+    - "Polícia e forças de segurança realizam curso e operação"
+  keywords: [futebol, gol, campeonato, brasileirao, libertadores, copa do brasil, nba, nfl, mlb, laliga, "la liga", champions,
+             bbb, novela, horoscopo, signos, mega-sena, lotofacil, loteria, "assista", "ao vivo",
+             reality, celebridade, famosos, fofoca, "red carpet", oscars, grammy, "recipe", "deals", "cupom",
+             futbol, torcedor*, tenista, "formula 1", "f1"]
+
+# Publicidade disfarçada / clickbait (texto do título e URL)
+filters:
+  ad_title_patterns: ["patrocinad", "publieditorial", "conteudo de marca", "conteudo patrocinado", "branded content",
+                      "sponsored", "paid post", "contenido patrocinado", "publirreportaje", "especial publicitario",
+                      "cupom de desconto", "codigo promocional", "promo code", "best deals", "black friday deals",
+                      "oferta imperdivel", "compre agora", "encuentra su cif", "aposte", "apostas",
+                      "good news in history"]
+  clickbait_patterns: ["voce nao vai acreditar", "voce precisa saber", "nao vai acreditar", "you won't believe",
+                       "you wont believe", "this one trick", "here's why", "heres why", "no te creeras", "no vas a creer",
+                       "o motivo vai", "the reason will", "veja o que acontece", "chocante", "shocking", "insolito",
+                       "segredo para", "secret to", "o que ninguem te conta", "lo que nadie te cuenta"]
+  url_exclude_patterns: ["/esportes?/", "/sports?/", "/deportes/", "/futebol/", "/futbol/", "/entretenimento/",
+                         "/celebridades/", "/famosos/", "/gente/", "/horoscopo/", "/receitas?/", "/recetas/", "/gastronomia/",
+                         "/loterias?/", "/videos?/", "/video-", "/podcasts?/", "/galerias?/", "/fotogalerias?/", "/fotos/",
+                         "/quiz/", "/underscored/", "/cnn-underscored", "/select/", "/shopping/", "/patrocinado",
+                         "/publieditorial", "/branded", "/especial-publicitario", "/estudio-", "/brandstudio",
+                         "/paid-post", "/sponsored", "/tag/", "/tags/", "/autor/", "/author/", "/category/", "/categoria/",
+                         "/newsletters?/", "/live-news/", "/podcast/", "/pop-arte/", "/tv/", "/tvguia/", "/programacao/"]
