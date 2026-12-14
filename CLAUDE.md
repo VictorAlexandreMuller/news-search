@@ -64,8 +64,8 @@ Ferramentas (em `backend/`, com `PYTHONPATH=.`):
 frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfair Display/Montserrat via @fontsource —
           tudo local, sem CDN)
   src/App.jsx        layout editorial (jornal): faixa institucional, masthead, pesquisa (mesmo desenho do "Refinar
-                     resultados": listas com caixas, todos/limpar), coluna esquerda fixa (status + filtros dinâmicos em
-                     P&B; recolhível abaixo de 1024 px), câmbio em coluna fixa à direita (≥1280 px; abaixo disso, grade
+                     resultados": listas com caixas, todos/limpar), coluna esquerda fixa (status + filtros dinâmicos;
+                     recolhível abaixo de 1024 px). Bandeiras sempre coloridas. "Fontes de Busca" agrupadas por país, câmbio em coluna fixa à direita (≥1280 px; abaixo disso, grade
                      compacta sob o título), editorias (paginação de 50).
                      Cantos sempre retos (regra global em index.css)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)

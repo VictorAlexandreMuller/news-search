@@ -40,13 +40,13 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
-function Flag({ cc, mono = false }) {
+function Flag({ cc }) {
   const u = flagUrl(cc);
   return u ? (
     <img
       src={u}
       alt=""
-      className={"inline-block h-[11px] w-[15px] shrink-0 outline outline-1 outline-black/15 " + (mono ? "grayscale" : "")}
+      className="inline-block h-[11px] w-[15px] shrink-0 outline outline-1 outline-black/15"
     />
   ) : null;
 }
@@ -377,7 +377,7 @@ export default function App() {
             <h2 className="font-display text-lg font-bold italic">Pesquisa</h2>
             <span className="text-[11px] text-ink/45">
               {countries.length} {countries.length === 1 ? "país" : "países"} · {cats.length}{" "}
-              {cats.length === 1 ? "editoria" : "editorias"} · {pickedSources} de {visibleSources.length} veículos
+              {cats.length === 1 ? "editoria" : "editorias"} · {pickedSources} de {visibleSources.length} fontes de busca
             </span>
           </div>
           <div className="grid grid-cols-2 items-end gap-x-5 gap-y-3 border-t border-ink pb-3 pt-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
@@ -435,7 +435,7 @@ export default function App() {
                   }}
                 >
                   <span className="inline-flex items-center gap-1.5">
-                    <Flag cc={c.code} mono />
+                    <Flag cc={c.code} />
                     {c.name}
                   </span>
                 </PickRow>
@@ -452,11 +452,11 @@ export default function App() {
                 </PickRow>
               ))}
             </PickGroup>
-            <PickGroup title="Veículos" onAll={() => setSources([])} onNone={() => setSources([NONE])}>
-              {countries.map((cc) => (
-                <div key={cc} className="mb-1">
+            <PickGroup title="Fontes de Busca" onAll={() => setSources([])} onNone={() => setSources([NONE])}>
+              {countries.map((cc, i) => (
+                <div key={cc} className={"mb-1" + (i > 0 ? " mt-3" : "")}>
                   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">
-                    <Flag cc={cc} mono />
+                    <Flag cc={cc} />
                     {names[cc] || cc}
                   </div>
                   {visibleSources
@@ -684,10 +684,9 @@ function FilterBar({ rows, shown, filters, setFilters, facets, names, srcName, c
     return [...ks].map((k) => [k, m.get(k) || 0]).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
   };
   const set = (dim) => (v) => setFilters((f) => ({ ...f, [dim]: v }));
-  // painel de filtros em preto e branco: bandeiras em tons de cinza
   const countryLabel = (k) => (
     <span className="inline-flex items-center gap-1.5">
-      {k === "INTL" ? <Globe /> : k === "ND" ? null : <Flag cc={k} mono />}
+      {k === "INTL" ? <Globe /> : k === "ND" ? null : <Flag cc={k} />}
       {names[k] || k}
     </span>
   );
