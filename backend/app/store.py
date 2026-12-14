@@ -26,7 +26,11 @@ CREATE TABLE IF NOT EXISTS fx (code TEXT, day TEXT, value REAL, source TEXT, PRI
 """
 
 # Migrações: acrescente ao fim (nunca altere as já publicadas). Ex.: "ALTER TABLE article ADD COLUMN x TEXT"
-_MIGRATIONS: list[str] = []
+_MIGRATIONS: list[str] = [
+    # 1: origem = país cadastrado do veículo; resultados em cache anteriores à regra são descartados (o arquivo
+    #    `article` é preservado e tem a fonte corrigida por `archive_reassign` na inicialização)
+    "DELETE FROM search",
+]
 
 
 class Store:
@@ -108,6 +112,16 @@ class Store:
                     pub_day=CASE WHEN article.date_kind!='published' THEN excluded.pub_day ELSE article.pub_day END,
                     date_kind=CASE WHEN article.date_kind!='published' THEN excluded.date_kind ELSE article.date_kind END""",
                  [r + (now, now) for r in rows])
+
+    def archive_reassign(self, owner_of) -> int:
+        """Corrige `source_id` de artigos cujo link pertence, pelo cadastro de domínios, a outro veículo. Título,
+        datas, link e demais campos ficam intactos. `owner_of(url)` → id da fonte ou None (mantém)."""
+        with self._lock:
+            rows = self._db.execute("SELECT url_key, url, source_id FROM article").fetchall()
+        fix = [(sid, k) for k, u, cur in rows if (sid := owner_of(u)) and sid != cur]
+        if fix:
+            self._xm("UPDATE article SET source_id=? WHERE url_key=?", fix)
+        return len(fix)
 
     def archive_range(self, source_id: str, day_from: str, day_to: str) -> list[tuple]:
         with self._lock:

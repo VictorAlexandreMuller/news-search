@@ -4,17 +4,18 @@
 // Set = opções marcadas.
 
 export const SPECIAL = { INTL: "Internacional", ND: "Não identificado" };
-export const DIMS = ["country", "source", "category"];
+// origin = país de origem do veículo (cadastro da fonte, sempre um); event = país(es) do acontecimento (metadado)
+export const DIMS = ["origin", "event", "source", "category"];
 
-export function countryKeys(row, mode) {
-  if (mode === "source") return [row.source_country];
+export function eventKeys(row) {
   if (row.event_label === "intl") return ["INTL"];
   if (row.event_label === "nd" || !row.event_countries?.length) return ["ND"];
   return row.event_countries;
 }
 
-function keysOf(row, dim, mode) {
-  if (dim === "country") return countryKeys(row, mode);
+function keysOf(row, dim) {
+  if (dim === "origin") return [row.source_country];
+  if (dim === "event") return eventKeys(row);
   if (dim === "source") return [row.source_id];
   return [row.cat];
 }
@@ -26,7 +27,7 @@ function pass(sel, keys) {
 
 export function matches(row, f, skip) {
   for (const dim of DIMS) {
-    if (dim !== skip && !pass(f[dim], keysOf(row, dim, f.mode))) return false;
+    if (dim !== skip && !pass(f[dim], keysOf(row, dim))) return false;
   }
   return true;
 }
@@ -36,7 +37,7 @@ export function facet(rows, f, dim) {
   const counts = new Map();
   for (const r of rows) {
     if (!matches(r, f, dim)) continue;
-    for (const k of keysOf(r, dim, f.mode)) counts.set(k, (counts.get(k) || 0) + 1);
+    for (const k of keysOf(r, dim)) counts.set(k, (counts.get(k) || 0) + 1);
   }
   return counts;
 }
@@ -67,4 +68,5 @@ export function sortRows(rows, sort) {
   return out;
 }
 
-export const EMPTY_FILTERS = { mode: "event", country: null, source: null, category: null };
+export const EMPTY_FILTERS = { origin: null, event: null, source: null, category: null };
+export const isFiltered = (f) => DIMS.some((d) => f[d] !== null);

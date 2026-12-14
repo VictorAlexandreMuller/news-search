@@ -4,7 +4,9 @@ import {
   EMPTY_FILTERS,
   SPECIAL,
   applyFilters,
+  eventKeys,
   facet,
+  isFiltered,
   isActive,
   sortRows,
   toggle as toggleSel,
@@ -114,22 +116,27 @@ function useFx() {
   return { fx, failed };
 }
 
+/** Precisão dinâmica: ≥ 4 algarismos significativos (PYG, KRW, COP… nunca aparecem como R$ 0,00). */
 function fmtRate(v) {
-  const digits = v >= 0.1 ? 4 : 6;
+  const digits = v >= 1 ? 4 : Math.min(8, Math.max(4, Math.ceil(-Math.log10(v)) + 3));
   return v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+const fmtStamp = (iso) =>
+  new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
 function fxTitle(it, fx) {
-  return `${it.name} — cotação de ${fmtDay(it.date)} (${fx.sources[it.source]?.name || it.source})${
+  if (it.value == null) return `${it.name} (${it.code}) — cotação indisponível nas fontes oficiais consultadas`;
+  return `${it.name}: 1 ${it.code} = R$ ${fmtRate(it.value)} — cotação de ${fmtDay(it.date)} (${fx.sources[it.source]?.name || it.source})${
     it.prev_date ? `; variação contra ${fmtDay(it.prev_date)}` : "; variação disponível após o próximo dia de coleta"
-  }`;
+  }${it.stale ? "; DESATUALIZADA (fonte sem publicação recente)" : ""}`;
 }
 
 function FxChange({ it }) {
   const up = it.change_pct != null && it.change_pct > 0.0005;
   const down = it.change_pct != null && it.change_pct < -0.0005;
   return (
-    <span className={"text-[11px] font-medium tabular-nums " + (up ? "text-up" : down ? "text-down" : "text-ink/40")}>
+    <span className={"whitespace-nowrap text-[11px] font-medium tabular-nums " + (up ? "text-up" : down ? "text-down" : "text-ink/40")}>
       {it.change_pct == null
         ? "—"
         : `${up ? "▲" : down ? "▼" : "■"} ${Math.abs(it.change_pct).toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}
@@ -146,45 +153,88 @@ function FxStatus({ fx, failed }) {
 }
 
 function FxNote({ fx, className = "" }) {
-  const items = fx?.items || [];
+  const items = (fx?.items || []).filter((i) => i.value != null);
   if (!items.length) return null;
   const dates = [...new Set(items.map((i) => i.date))].sort();
   const srcUsed = [...new Set(items.map((i) => i.source))];
+  const down = Object.keys(fx.errors || {}).map((k) => fx.sources[k]?.name.split(" · ")[0] || k);
+  const missing = fx.items.filter((i) => i.value == null).length;
+  const stale = fx.items.filter((i) => i.stale).length;
   return (
     <div className={"text-[10px] leading-snug tracking-wide text-ink/45 " + className}>
-      Cotações oficiais reais · {srcUsed.map((s) => fx.sources[s]?.name).join(" · ")} · referência{" "}
-      {dates.map(fmtDay).join(" e ")} · atualização a cada 30 min
+      Cotações oficiais reais, 1 unidade em reais · {srcUsed.map((s) => fx.sources[s]?.name).join(" · ")} · referência{" "}
+      {dates.map(fmtDay).join(", ")} · atualizado em {fmtStamp(fx.fetched_at)} (a cada 30 min)
+      {down.length ? ` · fonte indisponível agora: ${down.join(", ")}` : ""}
+      {missing ? ` · ${missing} sem cotação` : ""}
+      {stale ? ` · ${stale} desatualizada${stale > 1 ? "s" : ""}` : ""}
       {fx.stale ? " · fontes indisponíveis agora: última cotação obtida" : ""}
     </div>
   );
 }
 
-/** Câmbio empilhado: coluna fixa à direita no desktop; grade compacta abaixo do título em telas menores. */
+function FxRow({ it, fx, compact }) {
+  const off = it.value == null;
+  return (
+    <div data-fx={it.code} className="border-b border-ink/15 py-2 last:border-b-0" title={fxTitle(it, fx)}>
+      <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.1em]">
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <Flag cc={it.flag} />
+          <span className="truncate font-semibold text-ink/80">{it.name}</span>
+        </span>
+        <span className="shrink-0 text-ink/45">{compact ? it.code : `${it.code}/BRL`}</span>
+      </div>
+      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+        {off ? (
+          <span className="text-[12px] italic text-ink/40">indisponível</span>
+        ) : (
+          <span className={"whitespace-nowrap text-[14.5px] font-semibold tabular-nums " + (it.stale ? "text-ink/50" : "")}>
+            R$ {fmtRate(it.value)}
+            {it.stale && <span className="ml-1.5 text-[9.5px] font-medium uppercase tracking-[0.1em] text-down">desatualizada</span>}
+          </span>
+        )}
+        {!off && <FxChange it={it} />}
+      </div>
+    </div>
+  );
+}
+
+/** Câmbio em seções regionais: coluna fixa à direita no desktop; grade compacta abaixo do título em telas menores. */
 function FxStack({ fx, failed, compact = false }) {
+  const [all, setAll] = useState(false);
   const items = fx?.items || [];
+  const regions = (fx?.regions || []).filter((r) => items.some((i) => i.region === r));
+  const shown = compact && !all ? regions.slice(0, 1) : regions;
   return (
     <section aria-label="Câmbio em reais" className={compact ? "border-b border-ink pb-3" : "border-y-2 border-ink"}>
       <div className="flex items-baseline gap-2 border-b border-ink/20 py-2">
         <span className="font-display text-[17px] font-bold italic">Câmbio</span>
         <span className="text-[10px] uppercase tracking-[0.15em] text-ink/50">em reais</span>
+        {compact && regions.length > 1 && (
+          <button
+            type="button"
+            onClick={() => setAll(!all)}
+            aria-expanded={all}
+            className="ml-auto text-[11px] font-semibold uppercase tracking-[0.14em]"
+          >
+            {all ? "Principais −" : `Todas as moedas (${items.length}) +`}
+          </button>
+        )}
       </div>
-      {items.length === 0 ? (
+      {!items.some((i) => i.value != null) ? (
         <FxStatus fx={fx} failed={failed} />
       ) : (
-        <div className={compact ? "grid grid-cols-2 gap-x-5 sm:grid-cols-4" : ""}>
-          {items.map((it) => (
-            <div key={it.code} className="border-b border-ink/15 py-2.5 last:border-b-0" title={fxTitle(it, fx)}>
-              <div className="flex items-baseline justify-between gap-2 text-[10.5px] uppercase tracking-[0.12em]">
-                <span className="truncate font-semibold text-ink/80">{it.name}</span>
-                <span className="shrink-0 text-ink/45">{compact ? it.code : `${it.code}/BRL`}</span>
-              </div>
-              <div className="mt-0.5 flex items-baseline justify-between gap-2">
-                <span className="text-[15px] font-semibold tabular-nums">R$ {fmtRate(it.value)}</span>
-                <FxChange it={it} />
-              </div>
+        shown.map((r) => (
+          <div key={r} data-fx-region={r}>
+            <div className="border-b border-ink/30 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/60">{r}</div>
+            <div className={compact ? "grid grid-cols-2 gap-x-5 sm:grid-cols-4" : ""}>
+              {items
+                .filter((i) => i.region === r)
+                .map((it) => (
+                  <FxRow key={it.code} it={it} fx={fx} compact={compact} />
+                ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))
       )}
       <FxNote fx={fx} className={compact ? "pt-2" : "border-t border-ink/20 py-2"} />
     </section>
@@ -264,7 +314,7 @@ export default function App() {
     clearTimeout(timer.current);
     setError("");
     setJob({ status: "running", stage: "iniciando", done: 0, total: 0, sources: [] });
-    setFilters((f) => ({ ...EMPTY_FILTERS, mode: f.mode }));
+    setFilters(EMPTY_FILTERS);
     const body = {
       date_from: from,
       date_to: to,
@@ -301,7 +351,8 @@ export default function App() {
   const shown = useMemo(() => sortRows(applyFilters(rows, filters), sort), [rows, filters, sort]);
   const facets = useMemo(
     () => ({
-      country: facet(rows, filters, "country"),
+      origin: facet(rows, filters, "origin"),
+      event: facet(rows, filters, "event"),
       source: facet(rows, filters, "source"),
       category: facet(rows, filters, "category"),
     }),
@@ -309,7 +360,7 @@ export default function App() {
   );
   const byCatAll = useMemo(() => countBy(rows, (r) => r.cat), [rows]);
   const byCatShown = useMemo(() => groupBy(shown, (r) => r.cat), [shown]);
-  const filtered = filters.country !== null || filters.source !== null || filters.category !== null;
+  const filtered = isFiltered(filters);
 
   const states = useMemo(() => {
     const g = {};
@@ -414,7 +465,7 @@ export default function App() {
           </div>
           <div className="grid gap-4 pb-3 sm:grid-cols-3">
             <PickGroup
-              title="País"
+              title="País de origem"
               onAll={() => {
                 setCountries(catalog.countries.map((c) => c.code));
                 setSources([]);
@@ -527,7 +578,7 @@ export default function App() {
             !job && (
               <div className="hidden border-t-2 border-ink pt-2 lg:block">
                 <h2 className="font-display text-lg font-bold italic">Refinar resultados</h2>
-                <p className="mt-1 text-xs text-ink/50">Os filtros por país, fonte e editoria aparecem aqui depois da pesquisa.</p>
+                <p className="mt-1 text-xs text-ink/50">Os filtros por origem do veículo, país do acontecimento, fonte e editoria aparecem aqui depois da pesquisa.</p>
               </div>
             )
           )}
@@ -555,7 +606,7 @@ export default function App() {
           )}
         </div>
 
-        <aside className="hidden min-w-0 xl:sticky xl:top-4 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:self-start">
+        <aside className="side-scroll hidden min-w-0 xl:sticky xl:top-4 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
           <FxStack fx={fx} failed={fxFailed} />
         </aside>
         </div>
@@ -710,32 +761,30 @@ function FilterBar({ rows, shown, filters, setFilters, facets, names, srcName, c
         <button
           type="button"
           disabled={!filtered}
-          onClick={() => setFilters((f) => ({ ...f, country: null, source: null, category: null }))}
+          onClick={() => setFilters(EMPTY_FILTERS)}
           className="mt-2 w-full border border-ink px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-ink hover:text-paper disabled:border-ink/25 disabled:text-ink/30 disabled:hover:bg-transparent"
         >
           Limpar filtros
         </button>
       </div>
-      <div className={(open ? "grid" : "hidden") + " gap-4 pb-3 sm:grid-cols-3 lg:grid lg:grid-cols-1"}>
+      <div className={(open ? "grid" : "hidden") + " gap-4 pb-3 sm:grid-cols-2 lg:grid lg:grid-cols-1"}>
         <FilterGroup
-          title="País"
-          dim="country"
-          options={opts("country")}
-          sel={filters.country}
-          setSel={set("country")}
+          title="Origem do veículo"
+          dim="origin"
+          options={opts("origin")}
+          sel={filters.origin}
+          setSel={set("origin")}
           label={countryLabel}
           text={(k) => names[k] || k}
-          extra={
-            <select
-              value={filters.mode}
-              onChange={(e) => setFilters((f) => ({ ...f, mode: e.target.value, country: null }))}
-              className="w-full border border-ink/40 bg-paper px-1.5 py-0.5 text-[11px] text-ink"
-              aria-label="Tipo de país"
-            >
-              <option value="event">do acontecimento</option>
-              <option value="source">do veículo</option>
-            </select>
-          }
+        />
+        <FilterGroup
+          title="País do acontecimento"
+          dim="event"
+          options={opts("event")}
+          sel={filters.event}
+          setSel={set("event")}
+          label={countryLabel}
+          text={(k) => names[k] || k}
         />
         <FilterGroup title="Fonte" dim="source" options={opts("source")} sel={filters.source} setSel={set("source")} label={(k) => srcName[k] || k} text={(k) => srcName[k] || k} />
         <FilterGroup title="Editoria" dim="category" options={opts("category")} sel={filters.category} setSel={set("category")} label={(k) => catName[k] || k} text={(k) => catName[k] || k} />
@@ -746,33 +795,24 @@ function FilterBar({ rows, shown, filters, setFilters, facets, names, srcName, c
 
 /* ------------------------------------------------------------ resultados */
 
-function CountryCell({ it, names }) {
-  const src = names[it.source_country] || it.source_country;
-  const basis = it.event_basis ? ` (identificado por: ${it.event_basis})` : "";
-  if (it.event_label === "nd")
-    return (
-      <span className="text-ink/40" title={`País do acontecimento não identificado com segurança. Veículo: ${src}.`}>
-        Não identificado
-      </span>
-    );
-  if (it.event_label === "intl")
-    return (
-      <span
-        className="inline-flex items-center gap-1.5"
-        title={`Acontecimento internacional${it.event_countries.length ? ": " + it.event_countries.map((c) => names[c] || c).join(", ") : ""}${basis}. Veículo: ${src}.`}
-      >
-        <Globe />
-        <span className="truncate">Internacional</span>
-      </span>
-    );
+function eventText(it, names) {
+  const ks = eventKeys(it);
+  if (ks[0] === "ND") return "não identificado";
+  const list = (it.event_countries || []).map((c) => names[c] || c).join(", ");
+  return ks[0] === "INTL" ? `internacional${list ? " (" + list + ")" : ""}` : list;
+}
+
+/** Origem = país cadastrado do veículo (fixo por fonte). O país do acontecimento fica só como informação auxiliar. */
+function OriginCell({ it, names }) {
+  const cc = it.source_country;
   return (
-    <span className="flex flex-wrap gap-x-3 gap-y-0.5 sm:flex-col" title={`Acontecimento${basis}. Veículo: ${src}.`}>
-      {it.event_countries.map((c) => (
-        <span key={c} className="inline-flex min-w-0 items-center gap-1.5">
-          <Flag cc={c} />
-          <span className="truncate">{names[c] || c}</span>
-        </span>
-      ))}
+    <span
+      className="inline-flex min-w-0 items-center gap-1.5"
+      data-origin={cc}
+      title={`Origem do veículo (${it.source}): ${names[cc] || cc}. Acontecimento: ${eventText(it, names)}${it.event_basis ? ` (por ${it.event_basis})` : ""}.`}
+    >
+      <Flag cc={cc} />
+      <span className="truncate">{names[cc] || cc}</span>
     </span>
   );
 }
@@ -799,7 +839,7 @@ function CategoryTable({ cat, list, total, names, filtered }) {
             <thead className="hidden sm:table-header-group">
               <tr className="border-b border-ink/25 text-left text-[10.5px] uppercase tracking-[0.16em] text-ink/50">
                 <th className="py-2 pr-4 font-semibold">Notícia</th>
-                <th className="w-40 py-2 pr-3 font-semibold">País</th>
+                <th className="w-40 py-2 pr-3 font-semibold">Origem</th>
                 <th className="w-40 py-2 font-semibold">Fonte</th>
               </tr>
             </thead>
@@ -818,7 +858,7 @@ function CategoryTable({ cat, list, total, names, filtered }) {
                     </a>
                   </td>
                   <td className="mt-1.5 inline-block pr-4 text-[12px] text-ink/70 sm:mt-0 sm:table-cell sm:py-3.5 sm:pr-3">
-                    <CountryCell it={it} names={names} />
+                    <OriginCell it={it} names={names} />
                   </td>
                   <td className="inline-block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/55 sm:table-cell sm:py-3.5">
                     <span className="sm:hidden">· </span>

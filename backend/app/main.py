@@ -40,7 +40,7 @@ class SearchReq(BaseModel):
 
 @app.on_event("startup")
 async def _startup():
-    get_store()
+    get_store().archive_reassign(get_config().source_for_url)  # origem determinística também no histórico
     threading.Thread(target=warmup, daemon=True).start()
     asyncio.create_task(_bg_check())
 

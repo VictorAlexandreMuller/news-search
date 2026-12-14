@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import yaml
@@ -39,10 +40,14 @@ class Source:
     max_concurrency: int | None = None
     meta_date_regex: str | None = None
     access_check: str | None = None   # página do veículo consultada só para diagnosticar bloqueio de acesso
+    # domínios de OUTROS veículos sob os domínios deste (ex.: cincodias.elpais.com sob elpais.com): calculado na carga
+    foreign_domains: list[str] = field(default_factory=list)
 
     def owns_host(self, host: str) -> bool:
+        """Determinístico: o host pertence ao veículo cujo domínio cadastrado é o mais específico."""
         host = (host or "").lower()
-        return any(host == d or host.endswith("." + d) for d in self.domains)
+        under = lambda d: host == d or host.endswith("." + d)  # noqa: E731
+        return any(under(d) for d in self.domains) and not any(under(d) for d in self.foreign_domains)
 
     @property
     def gn_edition(self) -> str:
@@ -82,9 +87,15 @@ class Config:
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.settings.get("timezone", "America/Sao_Paulo"))
 
+    def source_for_url(self, url: str) -> str | None:
+        """Id do veículo dono do link (domínio mais específico do cadastro) ou None."""
+        host = (urlsplit(url).hostname or "").lower()
+        return next((s.id for s in self.sources.values() if s.owns_host(host)), None)
+
     def allowed_hosts(self) -> set[str]:
         """Allowlist anti-SSRF: domínios das fontes + hosts dos endpoints configurados + serviços de índice."""
-        hosts = {"news.google.com", "api.gdeltproject.org", "api.bcra.gob.ar", "www.bna.ao"}  # índices + câmbio oficial
+        hosts = {"news.google.com", "api.gdeltproject.org", "api.bcra.gob.ar", "www.bna.ao",
+                 "www4.bcb.gov.br"}  # índices + câmbio oficial
         for s in self.sources.values():
             hosts.update(s.domains)
             for c in s.collectors:
@@ -98,6 +109,20 @@ class Config:
 def _load(name: str) -> dict:
     with open(CONFIG_DIR / name, encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
+
+
+def _link_domains(sources: dict[str, Source]):
+    """Origem = cadastro: cada domínio pertence a um único veículo. Domínio repetido é erro de cadastro; domínio de um
+    veículo dentro do domínio de outro (edição/subsidiária, ex.: Cinco Días em elpais.com) fica excluído do mais amplo."""
+    owner: dict[str, str] = {}
+    for s in sources.values():
+        for d in s.domains:
+            if d in owner and owner[d] != s.id:
+                raise ValueError(f"Domínio {d} cadastrado em duas fontes: {owner[d]} e {s.id}")
+            owner[d] = s.id
+    for s in sources.values():
+        s.foreign_domains = sorted({d for d, sid in owner.items() if sid != s.id
+                                    and any(d.endswith("." + mine) for mine in s.domains)})
 
 
 @lru_cache(maxsize=1)
@@ -133,6 +158,7 @@ def get_config() -> Config:
             meta_date_regex=s.get("meta_date_regex"),
             access_check=s.get("access_check"),
         )
+    _link_domains(sources)
     cdoc = _load("countries.yaml")
     geo = {"names": {c.code: c.name for c in countries.values()},
            "terms": {c.code: c.terms for c in countries.values()},

@@ -2,7 +2,7 @@
 
 Motor local de inteligência jornalística: encontra notícias reais publicadas num intervalo de datas
 em 40 veículos (BR, US, AO, ES) e as apresenta por categoria em três colunas: **Notícia** (título clicável) |
-**País** (do acontecimento) | **Fonte**. Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
+**Origem** (país cadastrado do veículo) | **Fonte**. Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
 
 ## Executar
 
@@ -65,8 +65,11 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
           tudo local, sem CDN)
   src/App.jsx        layout editorial (jornal): faixa institucional, masthead, pesquisa (mesmo desenho do "Refinar
                      resultados": listas com caixas, todos/limpar), coluna esquerda fixa (status + filtros dinâmicos;
-                     recolhível abaixo de 1024 px). Bandeiras sempre coloridas. "Fontes de Busca" agrupadas por país, câmbio em coluna fixa à direita (≥1280 px; abaixo disso, grade
-                     compacta sob o título), editorias (paginação de 50).
+                     recolhível abaixo de 1024 px). Bandeiras sempre coloridas. "Fontes de Busca" agrupadas por país. Filtros pós-pesquisa
+                     separados: "Origem do veículo" e "País do acontecimento". Câmbio (29 moedas em seções regionais,
+                     precisão dinâmica ≥ 4 algarismos significativos) em coluna fixa à direita com rolagem própria
+                     (≥1280 px; abaixo disso, grade compacta sob o título só com as prioritárias + "Todas as moedas"),
+                     editorias (paginação de 50).
                      Cantos sempre retos (regra global em index.css)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
@@ -86,9 +89,11 @@ backend/
                           complementar, estados das fontes, dedup/ranking sem truncamento, tradução, links
   app/engine/classify.py  categorias, ruído, anúncios, clickbait, **localização do acontecimento**
   app/engine/nlp.py       embeddings (fastembed ONNX) e tradução (CTranslate2/Argos) com proteção de entidades
-  app/fx.py               câmbio em BRL de fontes oficiais gratuitas: BCRA (USD EUR GBP CNY MXN ARS, cruzados via
-                          ARS; variação contra o dia útil anterior) e BNA/Angola (AOA; variação pelo histórico local,
-                          tabela fx). Cache de 1 h; falha total mantém a última cotação, sinalizada
+  app/fx.py               câmbio em BRL (1 unidade em reais) de fontes oficiais gratuitas, por moeda em ordem de
+                          preferência: BCRA (25 moedas, cruzadas via ARS; variação contra o dia útil anterior), BNA/Angola
+                          (AOA; variação pelo histórico local, tabela fx) e BCB (arquivo diário de fechamento, venda: KRW
+                          PLN AED SAR e reserva das demais). Sem valor ⇒ "indisponível" (nunca estimado); data com mais de
+                          4 dias ⇒ "desatualizada". Cache de 30 min; falha total mantém a última cotação, sinalizada
   app/main.py             FastAPI; serve frontend/dist em / (assets com cache imutável)
 ```
 
@@ -118,7 +123,12 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
   `negative_terms` derrubam Positivas (inclui guias/explicadores). Avaliar mudanças com `tools.eval_classify`.
 - **Deduplicação**: URL canônica; mesmo acontecimento (cosseno ≥ 0,80, entre idiomas): mesma fonte = duplicata; entre
   fontes até 3 perspectivas, exceto cópias quase idênticas (≥ 0,93). `cluster` na resposta identifica o acontecimento.
-- **País do acontecimento** (coluna País) ≠ país do veículo (`source_country`): países/regiões citados no título →
+- **Origem** (coluna Origem, filtro "Origem do veículo") = `country` cadastrado da fonte em `sources.yaml`, por
+  `source_id`: determinística, sem IA/título; todas as notícias de um veículo têm a mesma origem. Link → veículo pelo
+  domínio cadastrado mais específico (`Source.owns_host`/`Config.source_for_url`): edição/subsidiária com domínio
+  próprio sob o de outro veículo (Cinco Días em elpais.com) pertence a ela; domínio repetido entre fontes é erro de
+  carga. Na inicialização, `store.archive_reassign` corrige a fonte de artigos antigos do arquivo (resto intacto).
+- **País do acontecimento** (metadado `event_countries`; filtro próprio e dica ao passar o mouse na Origem) ≠ origem: países/regiões citados no título →
   na URL → seção nacional do site (`domestic_sections`); 3+ países ou região/organismo multilateral = Internacional;
   sem evidência = Não identificado. Base da inferência em `event_basis`. Gazetteer de outros países só para isso.
 - **Tradução**: direta (mais fluente); se perder sigla/nome/termo do `glossary.yaml`, retraduz com esses trechos
