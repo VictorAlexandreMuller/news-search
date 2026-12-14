@@ -29,10 +29,10 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-REPO = "MullerEB/belon-news-search"
+REPO = "VictorAlexandreMuller/news-search"
 API = "https://api.github.com"
 # Chave pública da assinatura dos releases (a privada fica só no segredo RELEASE_SIGNING_KEY do GitHub Actions).
-PUBLIC_KEY = "uGI7NYk0ArP/M3e6EfwPOfKxmtLxpH6qQzKPKcrxDw8="
+PUBLIC_KEY = "sBE55uTH3J61HlEmJFr2soIUyTNmIotQlIq8xAeuN6Y="
 PACKAGE_NAME = "news-search"
 INSTALLED_MANIFEST = "release-manifest.json"
 # Nunca tocados por uma atualização (histórico, cache, modelos, ambiente, repositório Git).
