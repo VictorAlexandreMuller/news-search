@@ -124,7 +124,8 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      nascer/pôr do sol (senão `is_day`). Só há paisagens noturnas de chuva/tempestade: noite com céu
                      limpo/nuvens/nevoeiro, neve, código ausente ou imagem que falha ⇒ fundo neutro (nunca "céu aberto").
                      Resumo diário: nublado ⇒ muitas-nuvens, trovoada ⇒ sol-temporal; atual: encoberto/tempestade.
-                     Troca em 800 ms (camada nova só depois de `img.decode()`), gradiente escuro e texto branco
+                     Troca em 800 ms (camada nova só depois de `img.decode()`), gradiente escuro e texto branco; fonte
+                     (CC BY 4.0) e hora da atualização no balão do "i" ao lado de "Tempo agora"
   src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
   src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)

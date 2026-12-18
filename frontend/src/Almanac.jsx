@@ -1,7 +1,7 @@
 /* Painéis editoriais da tela inicial (Tempo, Agenda, Google Doodles) e o resumo de uma linha da tela de resultados.
    Os dados externos vêm só do servidor local (/api/weather, /api/agenda, /api/doodles), carregados depois da
    interface, com atualização periódica; falha de um painel não afeta os demais nem a pesquisa. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tick } from "./Dialog.jsx";
 import { Flag, Globe } from "./flags.jsx";
 
@@ -233,6 +233,64 @@ function Backdrop({ src }) {
   );
 }
 
+/** "i" ao lado do título do painel: balão com a fonte (atribuição CC BY 4.0) e a hora da atualização. Abre ao passar o
+ * mouse ou ao clicar/tocar; Esc ou clique fora fecha. */
+function WeatherSource({ data }) {
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = () => {
+      setOpen(false);
+      setPinned(false);
+    };
+    const out = (e) => ref.current && !ref.current.contains(e.target) && close();
+    const esc = (e) => e.key === "Escape" && close();
+    document.addEventListener("pointerdown", out);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", out);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <span
+      ref={ref}
+      className="relative inline-flex"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && !pinned && setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label="Fonte da previsão do tempo"
+        aria-expanded={open}
+        onClick={() => {
+          setPinned(!pinned || !open);
+          setOpen(!(pinned && open));
+        }}
+        className="inline-flex h-[15px] w-[15px] items-center justify-center border border-white/60 font-sans text-[10px] font-bold normal-case leading-none tracking-normal text-white/85 hover:border-white hover:text-white"
+      >
+        i
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Fonte da previsão do tempo"
+          className="absolute left-0 top-full z-40 mt-2 w-[17rem] max-w-[calc(100vw-2rem)] border border-ink bg-paper p-2.5 text-left font-sans text-[11.5px] font-normal normal-case leading-snug tracking-normal text-ink/75 shadow-[4px_4px_0_rgb(20_20_20/0.12)]"
+        >
+          Fonte:{" "}
+          <a href={data.source_url} {...LINK} className="font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink">
+            {data.source}
+          </a>{" "}
+          · atualizado em {stamp(data.fetched_at)}
+          {data.stale ? " · fonte indisponível agora: última previsão obtida" : ""}
+        </div>
+      )}
+    </span>
+  );
+}
+
 const hm = (iso) => (iso ? iso.slice(11, 16) : "—");
 const deg = (v) => (v != null ? Math.round(v) + "°" : "—");
 
@@ -262,8 +320,10 @@ export function Weather() {
       <Backdrop src={key ? `/clima/${key}.webp` : null} />
       <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
         <div className="min-w-0">
-          <div className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-white/75">
+          <div className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-white/75">
             {mode == null ? "Tempo agora" : `Previsão · ${label(mode)}`}
+            {data?.source && <WeatherSource data={data} />}
+            {data?.stale && <span className="normal-case tracking-normal text-white/60">· última previsão obtida</span>}
           </div>
           {data?.cities ? (
             <select
@@ -355,16 +415,6 @@ export function Weather() {
               </button>
             );
           })}
-        </div>
-      )}
-      {data?.source && (
-        <div className="bg-black/45 px-4 py-1 text-[9.5px] leading-snug tracking-wide text-white/65">
-          Fonte:{" "}
-          <a href={data.source_url} {...LINK} className="underline decoration-white/30 underline-offset-2 hover:decoration-white">
-            {data.source}
-          </a>{" "}
-          · atualizado em {stamp(data.fetched_at)}
-          {data.stale ? " · fonte indisponível agora: última previsão obtida" : ""}
         </div>
       )}
     </div>
