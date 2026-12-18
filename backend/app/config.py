@@ -73,6 +73,8 @@ class Category:
     negative_terms: list[str]
     google_news_terms: dict[str, list[str]]
     lexicon_gate: dict = field(default_factory=dict)
+    # interseção de temas: {groups: [[termos], [termos]], factor, bonus} — todos os grupos precisam aparecer no título
+    gate_all: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -88,6 +90,10 @@ class Config:
     @property
     def tz(self) -> ZoneInfo:
         return ZoneInfo(self.settings.get("timezone", "America/Sao_Paulo"))
+
+    def source_tz(self, src: Source) -> ZoneInfo:
+        """Fuso do país do veículo (datas de página publicadas sem fuso)."""
+        return ZoneInfo(self.countries[src.country].timezone)
 
     def source_for_url(self, url: str) -> str | None:
         """Id do veículo dono do link (domínio mais específico do cadastro) ou None."""
@@ -105,6 +111,8 @@ class Config:
                     m = re.match(r"https?://([^/:?]+)", u or "")
                     if m:
                         hosts.add(m.group(1).lower())
+        from .almanac import hosts as almanac_hosts  # painéis de tempo, Doodles e agenda
+        hosts |= almanac_hosts()
         return hosts
 
 
@@ -152,6 +160,7 @@ def get_config() -> Config:
             negative_terms=c.get("negative_terms", []),
             google_news_terms=c.get("google_news_terms", {}),
             lexicon_gate=c.get("lexicon_gate") or {},
+            gate_all=c.get("gate_all") or {},
         )
     sources = {}
     for s in _load("sources.yaml")["sources"]:

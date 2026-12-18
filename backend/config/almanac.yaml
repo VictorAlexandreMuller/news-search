@@ -1,0 +1,152 @@
+# Painéis editoriais: previsão do tempo, Google Doodles e agenda de datas comemorativas.
+# Só fontes oficiais ou autorizadas; nenhum dado é estimado ou inventado. Hosts entram na allowlist anti-SSRF.
+
+weather:
+  # Climatempo: a API (Climatempo Advisor) é um produto contratado, com token por projeto; não há plano gratuito
+  # público. Open-Meteo: API gratuita e sem chave para uso NÃO comercial (< 10 000 chamadas/dia), dados CC BY 4.0
+  # (atribuição obrigatória). Uso comercial exige plano pago da Open-Meteo (ou contrato com a Climatempo).
+  provider: open-meteo
+  url: https://api.open-meteo.com/v1/forecast
+  attribution: "Open-Meteo.com (CC BY 4.0)"
+  attribution_url: https://open-meteo.com/
+  terms_url: https://open-meteo.com/en/terms
+  refresh_minutes: 60          # ~24 chamadas/dia por cidade consultada
+  default_city: brasilia
+  cities:
+    - {id: brasilia, name: Brasília, country: BR, lat: -15.7939, lon: -47.8828, tz: America/Sao_Paulo}
+    - {id: cuiaba, name: Cuiabá, country: BR, lat: -15.6014, lon: -56.0979, tz: America/Cuiaba}
+    - {id: sao-paulo, name: São Paulo, country: BR, lat: -23.5505, lon: -46.6333, tz: America/Sao_Paulo}
+    - {id: rio-de-janeiro, name: Rio de Janeiro, country: BR, lat: -22.9068, lon: -43.1729, tz: America/Sao_Paulo}
+    - {id: belo-horizonte, name: Belo Horizonte, country: BR, lat: -19.9167, lon: -43.9345, tz: America/Sao_Paulo}
+    - {id: luanda, name: Luanda, country: AO, lat: -8.8390, lon: 13.2894, tz: Africa/Luanda}
+    - {id: madrid, name: Madri, country: ES, lat: 40.4168, lon: -3.7038, tz: Europe/Madrid}
+    - {id: barcelona, name: Barcelona, country: ES, lat: 41.3874, lon: 2.1686, tz: Europe/Madrid}
+    - {id: nova-york, name: Nova York, country: US, lat: 40.7128, lon: -74.0060, tz: America/New_York}
+    - {id: washington, name: Washington, country: US, lat: 38.9072, lon: -77.0369, tz: America/New_York}
+
+doodles:
+  # Página oficial (doodles.google, robots.txt permite tudo). A API de busca do site exige reCAPTCHA (bloqueio de robôs)
+  # e NÃO é usada; a lista vem da seção pública "Latest Doodles from around the world" + página de cada Doodle (data
+  # de lançamento e países de exibição). O Google não publica calendário de Doodles futuros: só aparecem como
+  # "anunciados" se a própria página oficial trouxer data posterior a hoje.
+  home: https://doodles.google/
+  refresh_hours: 3
+  max_pages: 12
+  # Sem autorização expressa do Google para reexibir as imagens dos Doodles: a interface mostra só título, data,
+  # países e o link oficial. Só mude para true com permissão documentada.
+  show_images: false
+
+agenda:
+  days: 7                      # hoje + 6
+  refresh_hours: 24
+  # Lista oficial da ONU (dias e semanas internacionais, inclusive os de UNESCO, OMS, FAO…) e versão em português do
+  # Centro Regional de Informação da ONU (UNRIC), ligadas pelo link oficial de cada data.
+  un_list: https://www.un.org/en/observances/list-days-weeks
+  unric_list: https://unric.org/pt/dias-internacionais/
+  # Datas móveis da ONU (a lista oficial guarda só a ocorrência de um ano): regra da resolução de cada uma (chave: slug
+  # do link oficial em un.org/en/observances/ ou trecho do título em inglês).
+  # nth: [ordem, dia da semana, mês] · last: [dia da semana, mês]
+  movable:
+    cooperatives-day: {nth: [1, sat, 7]}           # A/RES/47/90: primeiro sábado de julho
+    habitat-day: {nth: [1, mon, 10]}               # A/RES/40/202: primeira segunda-feira de outubro
+    road-traffic-victims-day: {nth: [3, sun, 11]}  # A/RES/60/5: terceiro domingo de novembro
+    philosophy: {nth: [3, thu, 11]}                # UNESCO 33 C/45: terceira quinta-feira de novembro
+  # Data definida a cada ano pelo organismo (lua cheia, calendário da OMI…): só entra no ano publicado na lista.
+  year_only: [vesak-day, maritime-day, "World Migratory Bird Day"]  # slug do link ou título em inglês
+  # Nomes da UNRIC estão em português europeu: ajustes para o português do Brasil (expressões regulares).
+  pt_br:
+    '\bSida\b': Aids
+    '\bBasquetebol\b': Basquete
+    'Económic': Econômic
+    'económic': econômic
+    '\bPalestiniano\b': Palestino
+    '\bDesporto\b': Esporte
+    '\bdesporto\b': esporte
+    '\bRegisto\b': Registro
+    '\b([Aa])ctividade': '\1tividade'
+    '\b([Pp])rotecção': '\1roteção'
+    '\b([Dd])irecção': '\1ireção'
+    '\b([Ss])elecção': '\1eleção'
+    '\b([Aa])cção': '\1ção'
+    '\b([Ee])lectr': '\1letr'
+    '\b([Gg])énero': '\1ênero'
+    '\b([Pp])atrimónio': '\1atrimônio'
+    '\b([Tt])énis': '\1ênis'
+  national:
+    BR:
+      name: Brasil
+      source: "Lei 662/1949 (red. Lei 10.607/2002), Lei 6.802/1980, Lei 14.759/2023 e portaria anual do MGI"
+      url: https://www.planalto.gov.br/ccivil_03/leis/l0662.htm
+      items:
+        - {date: "01-01", name: Confraternização Universal, kind: feriado}
+        - {easter: -48, name: Carnaval, kind: ponto_facultativo}
+        - {easter: -47, name: Carnaval, kind: ponto_facultativo}
+        - {easter: -46, name: Quarta-feira de Cinzas (até as 14h), kind: ponto_facultativo}
+        - {easter: -2, name: Paixão de Cristo, kind: feriado}
+        - {date: "04-21", name: Tiradentes, kind: feriado}
+        - {date: "05-01", name: Dia Mundial do Trabalho, kind: feriado}
+        - {easter: 60, name: Corpus Christi, kind: ponto_facultativo}
+        - {date: "09-07", name: Independência do Brasil, kind: feriado}
+        - {date: "10-12", name: Nossa Senhora Aparecida, kind: feriado}
+        - {date: "11-02", name: Finados, kind: feriado}
+        - {date: "11-15", name: Proclamação da República, kind: feriado}
+        - {date: "11-20", name: Dia Nacional de Zumbi e da Consciência Negra, kind: feriado}
+        - {date: "12-25", name: Natal, kind: feriado}
+    AO:
+      name: Angola
+      source: "Lei n.º 10/11, alterada pela Lei n.º 11/18 (feriados nacionais e datas de celebração nacional)"
+      url: https://lex.ao/docs/assembleia-nacional/2018/lei-n-o-11-18-de-28-de-setembro/
+      bridge: true             # art. 6.º: feriado na terça ou quinta ⇒ "ponte" na segunda ou sexta
+      items:
+        - {date: "01-01", name: Dia do Ano Novo, kind: feriado}
+        - {date: "01-04", name: Dia dos Mártires da Repressão Colonial, kind: celebracao}
+        - {date: "01-15", name: Dia do Antigo Combatente e Veterano da Pátria, kind: celebracao}
+        - {date: "02-04", name: Dia do Início da Luta Armada de Libertação Nacional, kind: feriado}
+        - {easter: -47, name: Dia do Carnaval, kind: feriado}
+        - {date: "03-02", name: Dia da Mulher Angolana, kind: celebracao}
+        - {date: "03-08", name: Dia Internacional da Mulher, kind: feriado}
+        - {date: "03-15", name: Dia da Expansão da Luta Armada de Libertação Nacional, kind: celebracao}
+        - {date: "03-23", name: Dia da Libertação da África Austral, kind: feriado}
+        - {date: "04-04", name: Dia da Paz e da Reconciliação Nacional, kind: feriado}
+        - {easter: -2, name: Sexta-Feira Santa, kind: feriado}
+        - {date: "04-14", name: Dia da Juventude Angolana, kind: celebracao}
+        - {date: "05-01", name: Dia Internacional do Trabalhador, kind: feriado}
+        - {date: "05-25", name: Dia de África, kind: celebracao}
+        - {date: "06-01", name: Dia Internacional da Criança, kind: celebracao}
+        - {date: "09-17", name: Dia do Fundador da Nação e do Herói Nacional, kind: feriado}
+        - {date: "11-02", name: Dia dos Finados, kind: feriado}
+        - {date: "11-11", name: Dia da Independência, kind: feriado}
+        - {date: "12-10", name: Dia Internacional dos Direitos Humanos, kind: celebracao}
+        - {date: "12-25", name: Dia de Natal e da Família, kind: feriado}
+    ES:
+      name: Espanha
+      source: "Festas nacionais (Real Decreto 2001/1983 e resolução anual do BOE); comunidades autônomas podem trasladar algumas"
+      url: https://www.boe.es/
+      items:
+        - {date: "01-01", name: Ano-Novo (Año Nuevo), kind: feriado}
+        - {date: "01-06", name: Epifania do Senhor (Epifanía del Señor), kind: feriado}
+        - {easter: -2, name: Sexta-feira Santa (Viernes Santo), kind: feriado}
+        - {date: "05-01", name: Festa do Trabalho (Fiesta del Trabajo), kind: feriado}
+        - {date: "08-15", name: Assunção de Nossa Senhora (Asunción de la Virgen), kind: feriado}
+        - {date: "10-12", name: Festa Nacional da Espanha (Fiesta Nacional de España), kind: feriado}
+        - {date: "11-01", name: Todos os Santos (Todos los Santos), kind: feriado}
+        - {date: "12-06", name: Dia da Constituição Espanhola, kind: feriado}
+        - {date: "12-08", name: Imaculada Conceição (Inmaculada Concepción), kind: feriado}
+        - {date: "12-25", name: Natal (Natividad del Señor), kind: feriado}
+    US:
+      name: Estados Unidos
+      source: "Feriados federais (5 U.S.C. 6103), OPM"
+      url: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
+      observed: true           # sábado ⇒ folga na sexta anterior; domingo ⇒ na segunda seguinte
+      items:
+        - {date: "01-01", name: Ano-Novo (New Year's Day), kind: feriado}
+        - {nth: [3, mon, 1], name: Dia de Martin Luther King Jr., kind: feriado}
+        - {nth: [3, mon, 2], name: Dia dos Presidentes (Washington's Birthday), kind: feriado}
+        - {last: [mon, 5], name: Memorial Day, kind: feriado}
+        - {date: "06-19", name: Juneteenth (Independência Nacional de Juneteenth), kind: feriado}
+        - {date: "07-04", name: Dia da Independência, kind: feriado}
+        - {nth: [1, mon, 9], name: Dia do Trabalho (Labor Day), kind: feriado}
+        - {nth: [2, mon, 10], name: Columbus Day, kind: feriado}
+        - {date: "11-11", name: Dia dos Veteranos, kind: feriado}
+        - {nth: [4, thu, 11], name: Ação de Graças (Thanksgiving Day), kind: feriado}
+        - {date: "12-25", name: Natal (Christmas Day), kind: feriado}

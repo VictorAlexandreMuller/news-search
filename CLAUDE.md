@@ -1,7 +1,7 @@
 # News Search — Projeto Piloto (motor "Global News Intelligence")
 
 Motor local de inteligência jornalística: encontra notícias reais publicadas num intervalo de datas
-em 40 veículos (BR, US, AO, ES) e as apresenta por categoria em quatro colunas: **Notícia** (título clicável) |
+em 48 veículos (BR, US, AO, ES) e as apresenta por categoria (7 editorias) em quatro colunas: **Notícia** (título clicável) |
 **Origem** (país cadastrado do veículo) | **Fonte** | **Acesso** (gratuita, cadastro, limitado, assinatura, indeterminado). Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
 
 ## Executar
@@ -89,12 +89,18 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      mesmo <colgroup> ⇒ colunas alinhadas; no celular, linhas empilhadas e a legenda fica no título).
                      Filtro "Acesso" e opção inicial "Somente notícias gratuitas" (`free_only`, filtrada no servidor).
                      Cantos sempre retos (regra global em index.css)
+  src/Almanac.jsx    faixa de relógios (Intl + fusos IANA, 1 s, horário de verão automático, sem serviço externo) e painéis
+                     Tempo (cidade em localStorage) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e
+                     Doodles abaixo do câmbio (≥1280 px); abaixo disso, bloco recolhível. Só a variante visível é montada
+                     (matchMedia), cada painel busca sozinho, com atualização periódica, e falha vira "indisponível"
+  src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
   src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
   API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) · GET /api/fx
+       · GET /api/weather?city=ID · GET /api/agenda · GET /api/doodles
 backend/
-  config/  settings.yaml countries.yaml categories.yaml sources.yaml glossary.yaml   ← TUDO orientado a configuração
+  config/  settings.yaml countries.yaml categories.yaml sources.yaml glossary.yaml almanac.yaml ← TUDO por configuração
   app/net.py       HTTP seguro: allowlist + bloqueio de IP não público (anti-SSRF, a cada redirecionamento), robots.txt,
                    timeout, retry/backoff, semáforos global/por host, limite de bytes, cache; erros tipados por natureza
                    (robots | acesso | temporária | política | não encontrado | conteúdo)
@@ -115,6 +121,18 @@ backend/
                           (AOA; variação pelo histórico local, tabela fx) e BCB (arquivo diário de fechamento, venda: KRW
                           PLN AED SAR e reserva das demais). Sem valor ⇒ "indisponível" (nunca estimado); data com mais de
                           4 dias ⇒ "desatualizada". Cache de 30 min; falha total mantém a última cotação, sinalizada
+  app/almanac.py          painéis editoriais (config/almanac.yaml), sob demanda, cache em memória por painel (`_Panel`:
+                          falha mantém o último dado bom com `stale`; sem dado ⇒ erro isolado) + cache HTTP do Fetcher;
+                          hosts entram na allowlist por `almanac.hosts()`. Tempo: Open-Meteo (hoje + 2 dias: código WMO,
+                          mín/máx, probabilidade máx. de chuva; 60 min). Doodles: seção "Latest Doodles from around the
+                          world" de doodles.google + página de cada Doodle (título, "launched", atributo `countries`);
+                          status publicado/hoje/anunciado (anunciado só se a página oficial tiver data futura; 3 h).
+                          Agenda (hoje + 6, refaz na virada do dia): lista da ONU (data de referência por linha; regras
+                          `movable`/`year_only` para datas móveis; semanas = 7 dias; organismo pelo sufixo [WHO]…) com nome
+                          em português da UNRIC ligado pelo link oficial (ou pela data, se único) e ajustes `pt_br`; sem
+                          nome oficial em pt ⇒ nome oficial em inglês (itálico), nunca tradução automática. Nacionais
+                          calculados de regras legais (fixas, Páscoa ± n, n-ésimo/último dia da semana; ponte de Angola,
+                          folga federal observada dos EUA)
   app/main.py             FastAPI; serve frontend/dist em / (assets com cache imutável)
 ```
 
@@ -142,6 +160,15 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
 - **Classificação**: 0,6 × semântica (protótipos multilíngues) + 0,4 × léxico + priors da fonte; `lexicon_gate` por
   categoria (sem termo característico no título o escore cai: RH, Corporativo, Positivas); ruído descarta;
   `negative_terms` derrubam Positivas (inclui guias/explicadores). Avaliar mudanças com `tools.eval_classify`.
+  **Uma editoria por notícia** (argmax ≥ `min_category_score`) ⇒ nenhuma notícia aparece em duas editorias.
+  Fronteiras: **Tecnologia** (IA, software, ciber, nuvem, dados, hardware/chips, robótica, Big Techs, startups;
+  `lexicon_gate` 1,0) × **Tecnologia e IA aplicada ao RH** (`rh_tech`, `gate_all`: interseção obrigatória de dois grupos
+  léxicos, tecnologia E trabalho/RH; com ambos +0,06, sem um deles × 0,55, exceto fonte com prior) × **RH** (gestão de
+  pessoas sem tecnologia) × **Corporativo** (sem termos de IA/tecnologia desde a criação de Tecnologia). `negative_terms`:
+  `rh_tech` exclui ciberataques, chips, bolsa (dados de funcionários vazados = Tecnologia); `rh` exclui "treinamento de
+  IA" (treinar modelos ≠ capacitação). Ofertas de loja ("% off", "em promoção na", "chollo"…) são anúncio
+  (`filters.ad_title_patterns`). Consequência: só "RH" selecionado não traz mais as notícias de IA no RH.
+  Avaliação (dez/2026): 232/247 = 93,9% (base anterior 176/187 = 94,1% sem as editorias novas).
 - **Deduplicação**: URL canônica; mesmo acontecimento (cosseno ≥ 0,80, entre idiomas): mesma fonte = duplicata; entre
   fontes até 3 perspectivas, exceto cópias quase idênticas (≥ 0,93). `cluster` na resposta identifica o acontecimento.
 - **Origem** (coluna Origem, filtro "Origem do veículo") = `country` cadastrado da fonte em `sources.yaml`, por
@@ -169,6 +196,16 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
   próprio veículo já foram verificados na origem. A bateria de testes valida todos.
 - **Modelos locais**: fastembed/ONNX (~3 ms/título em lote) e CTranslate2 int8 (~0,03 s/título em lote); sem PyTorch.
   XML/HTML lidos por regex sobre texto (sem entidades externas → imune a XXE); só campos estruturados e `href`.
+- **Painéis editoriais** (tempo, agenda, Doodles): nunca bloqueiam a abertura nem a pesquisa (nada na inicialização;
+  cada painel tem endpoint, cache e falha próprios). Climatempo descartada: API (Advisor) é produto B2B contratado com
+  token, sem plano gratuito público. Open-Meteo: gratuita só para uso **não comercial** (< 10 000 chamadas/dia),
+  atribuição CC BY 4.0 obrigatória (exibida); uso comercial exige plano pago. O robots.txt de api.open-meteo.com é
+  `Disallow: /` para rastreadores em geral; a chamada à API documentada usa `robots=False` (única exceção do sistema),
+  amparada nos termos de uso da API. Doodles: a busca de doodles.google exige reCAPTCHA (não usada), não há calendário
+  oficial de futuros (nunca inventar) e não há permissão encontrada para reexibir as imagens (`show_images: false`).
+  Agenda: só ONU/UNRIC (inclui dias de UNESCO, OMS, FAO…) e leis nacionais citadas em `almanac.yaml` (BR: Lei
+  662/1949, 6.802/1980, 14.759/2023 e portaria anual do MGI para pontos facultativos; AO: Lei 11/18; ES: BOE; US:
+  5 U.S.C. 6103). Feriados regionais/municipais não entram.
 - **Conteúdo externo = dado não confiável**: texto plano limitado; nada externo é executado; links com
   `rel="noopener noreferrer nofollow"`. A interface só fala com o próprio servidor local.
 
@@ -184,8 +221,10 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
    (filhos volumosos e estáveis, ex.: arquivo da CNBC). Páginas sem data de publicação declarada ⇒ não usar sitemaps
    só com `lastmod` (ex.: Valor Económico/AO).
 3. Novo tipo de coletor: `async (ctx, params) -> list[Candidate]` em `app/collectors/__init__.py` + `COLLECTOR_TYPES`.
-4. Categoria: bloco em `config/categories.yaml` (protótipos multilíngues, léxico, `lexicon_gate` opcional) e rótulos
-   em `tests/gold_classify.yaml`.
+4. Categoria: bloco em `config/categories.yaml` (protótipos multilíngues, léxico, `lexicon_gate` e `gate_all`
+   opcionais, `negative_terms`) e rótulos em `tests/gold_classify.yaml` (aceita várias editorias: `a/b`). A interface
+   (filtros, contadores, cabeçalhos fixos) lê as editorias de `/api/catalog`: não precisa de mudança.
+   Testes: `tests/test_categories.py` (fronteiras sem carregar modelos).
 
 ## Limitações conhecidas
 Detalhes e números em `docs/RELATORIO_VALIDACAO.md`.
@@ -193,6 +232,12 @@ Detalhes e números em `docs/RELATORIO_VALIDACAO.md`.
   houver restrição expressa (decisão registrada pelo usuário).
 - GDELT: neste IP responde 429 mesmo respeitando 1 req/5 s; a própria GDELT recomenda a usuários de alto volume os
   datasets em lote (Web NGrams/GKG), que não trazem título utilizável (NGrams) ou exigem GBs/dia (GKG). Cobre ~3 meses.
+- Fontes especializadas (dez/2026, endpoints 200 + robots): Tecnoblog, Olhar Digital, MIT Technology Review Brasil
+  (BR); TechCrunch, HR Executive (US); Menos Fios (AO); Xataka, RRHHDigital (ES). WP API de Tecnoblog e TechCrunch é
+  proibida pelo robots ⇒ feed/sitemap. HR Executive: Cloudflare (`max_concurrency: 1`; falha ocasional = temporária),
+  sitemap só com lastmod (data confirmada na página, `datePublished` sem fuso ⇒ fuso do país do veículo,
+  `Config.source_tz`) e `isAccessibleForFree=false` ⇒ `marks_paywall`. MIT TR Brasil e TechCrunch: híbridos sem
+  marcação confirmada ⇒ indeterminado quando não há evidência.
 - Bloqueadas (403/WAF): AP, RH Pra Você, VerAngola, Equipos & Talento. Sem método: Jornal de Angola (SPA sem
   feed/sitemap), Valor Económico/AO (páginas sem data). ANGOP: sitemaps declarados, servidor instável (503/erro de leitura).
   Recuperadas nesta etapa: HBR (listagem "The Latest" + JSON-LD) e Expansión (feed Google News da própria home).
@@ -203,4 +248,7 @@ Detalhes e números em `docs/RELATORIO_VALIDACAO.md`.
 - Links de WSJ/NYT/Bloomberg respondem 403 a robôs (abrem no navegador).
 - Tradução local: boa na maioria; títulos em Maiúsculas Iniciais ainda geram construções literais. O original aparece
   ao passar o mouse.
+- Painéis: Open-Meteo só para uso não comercial (rever se o Belon for comercial); Doodles = só a lista oficial de
+  recentes (sem imagens, sem futuros, páginas em inglês); dias da ONU recém-criados podem aparecer em inglês até a UNRIC
+  publicar o nome em português; pontos facultativos federais do Brasil mudam por portaria anual (conferir `almanac.yaml`).
 - País do acontecimento: só por título/URL/seção; notícias sem citação geográfica ficam "Não identificado".

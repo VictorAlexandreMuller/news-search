@@ -10,6 +10,8 @@
   accept:
   - corporativo
   - rh
+  - rh_tech
+  - tecnologia
 - title: 'Agenda de empresas: Cemig atualiza plano de investimentos; ISA Energia realiza evento com investidores'
   source: valor
   accept:
@@ -23,6 +25,7 @@
   accept:
   - corporativo
   - none
+  - tecnologia
 - title: CEOs defendem participação da comunicação nas decisões das empresas
   source: valor
   accept:
@@ -31,83 +34,105 @@
   source: valor
   accept:
   - corporativo
-- title: 'Said Abouali Sánchez (Laborai): "La inteligencia artificial de Lai ya ha detectado 20 millones de oportunidades de ahorro fiscal"'
+- title: 'Said Abouali Sánchez (Laborai): "La inteligencia artificial de Lai ya ha detectado 20 millones de oportunidades
+    de ahorro fiscal"'
   source: eleconomista
   accept:
   - corporativo
+  - tecnologia
+  - rh_tech
 - title: IA e análise de dados abrem novas frentes de negócios para agências
   source: valor
   accept:
   - corporativo
+  - tecnologia
 - title: XP cria ferramenta de IA para auxiliar investidor
   source: valor
   accept:
   - corporativo
+  - tecnologia
 - title: 'Agentes de IA para negócios: o que são e onde usar'
   source: exame
   accept:
   - corporativo
+  - tecnologia
 - title: O futuro da IA nas empresas depende menos da tecnologia e mais das pessoas
   source: exame
   accept:
   - corporativo
   - rh
+  - rh_tech
+  - tecnologia
 - title: Empresas buscam especialistas em automação de processos com IA; veja como se preparar
   source: exame
   accept:
   - rh
   - corporativo
+  - rh_tech
+  - tecnologia
 - title: IA impulsiona contratações, mas falta de qualificação desafia empresas no Brasil
   source: valor
   accept:
   - rh
   - corporativo
+  - rh_tech
 - title: Empresas apostam em influencers para divulgar IA, mas esbarram em polêmicas
   source: cnnbrasil
   accept:
   - corporativo
+  - tecnologia
 - title: La inteligencia artificial revoluciona las carreras laborales y obliga a reinventar el modelo de liderazgo empresarial
   source: eleconomista
   accept:
   - rh
   - corporativo
+  - rh_tech
 - title: Pôr a inteligência artificial a trabalhar para Angola
   source: expansao
   accept:
   - corporativo
   - none
+  - tecnologia
 - title: Marcas se adaptam para aparecer nas respostas da inteligência artificial
   source: valor
   accept:
   - corporativo
+  - tecnologia
 - title: Modelos de IA de EUA e China cometem fraude para atingir metas em simulação de negócios
   source: valor
   accept:
   - corporativo
   - none
+  - tecnologia
 - title: Companies Race to Instill AI Mentors With ‘Tribal Knowledge’
   source: wsj
   accept:
   - corporativo
   - rh
+  - rh_tech
+  - tecnologia
 - title: Opinion | Can Artificial Intelligence Write Good Novels?
   source: wsj
   accept:
   - none
+  - tecnologia
 - title: Dona de confecção que fatura até R$ 100 mil por mês usa inteligência artificial para organizar as finanças
   source: g1
   accept:
   - corporativo
+  - tecnologia
 - title: CIA repassa inteligência secreta a empresas de IA dos EUA
   source: poder360
   accept:
   - none
   - politica
+  - tecnologia
 - title: Companies Got Workers to Use AI. Now They’re Wondering Where the Return Is.
   source: wsj
   accept:
   - corporativo
   - rh
+  - rh_tech
 - title: Emissoras francesas TF1 e M6 retomam plano de fusão em negócio de US$ 2,1 bi
   source: valor
   accept:
@@ -124,10 +149,12 @@
   source: cnbc
   accept:
   - corporativo
+  - tecnologia
 - title: Quanta água a inteligência artificial consome? Cientistas revelam a dimensão do problema
   source: exame
   accept:
   - none
+  - tecnologia
 - title: AstraZeneca negocia compra de empresa de biotecnologia por US$ 10 bilhões
   source: exame
   accept:
@@ -138,6 +165,8 @@
   - rh
   - economia
   - corporativo
+  - rh_tech
+  - tecnologia
 - title: Saiba de onde veio o termo “inteligência artificial”
   source: poder360
   accept:
@@ -147,6 +176,7 @@
   accept:
   - rh
   - corporativo
+  - rh_tech
 - title: El 78% de las empresas de gran consumo intensificará sus promociones en 2027
   source: eleconomista
   accept:
@@ -168,6 +198,7 @@
   accept:
   - corporativo
   - positivas
+  - tecnologia
 - title: Multas às empresas pela falta de tacógrafo podem chegar aos 15 milhões de kwanzas
   source: expansao
   accept:
@@ -221,6 +252,7 @@
   source: vocerh
   accept:
   - rh
+  - rh_tech
 - title: How to help employees prepare for the future with HSA investing
   source: hrdive
   accept:
@@ -244,7 +276,8 @@
   accept:
   - politica
   - rh
-- title: 'Albert Rivera, contundente sobre la reducción de la jornada laboral en España: «Las 37 horas por decreto no funciona, soy favorable a los acuerdos entre trabajadores y empleados»'
+- title: 'Albert Rivera, contundente sobre la reducción de la jornada laboral en España: «Las 37 horas por decreto no funciona,
+    soy favorable a los acuerdos entre trabajadores y empleados»'
   source: abc
   accept:
   - rh
@@ -262,6 +295,7 @@
   source: abc
   accept:
   - rh
+  - rh_tech
 - title: As the Holidays Ramp Up Financial Stress, Employers Can Help
   source: shrm
   accept:
@@ -270,11 +304,13 @@
   source: hrdive
   accept:
   - rh
+  - rh_tech
 - title: Quase 30% dos jovens sofrem com a saúde mental, aponta estudo global
   source: folha
   accept:
   - none
-- title: 'Laura Encina, empresaria: «La cultura de una empresa no se define por los valores que publica en su página web, sino por los comportamientos que sus líderes practican, permiten y recompensan»'
+- title: 'Laura Encina, empresaria: «La cultura de una empresa no se define por los valores que publica en su página web,
+    sino por los comportamientos que sus líderes practican, permiten y recompensan»'
   source: eleconomista
   accept:
   - rh
@@ -355,7 +391,8 @@
   source: opais
   accept:
   - none
-- title: The Federal Reserve signaled on Wednesday that it will need to raise interest rates more than it expected to cool a booming economy while betting it can avoid causing much pain in the job market
+- title: The Federal Reserve signaled on Wednesday that it will need to raise interest rates more than it expected to cool
+    a booming economy while betting it can avoid causing much pain in the job market
   source: wsj
   accept:
   - economia
@@ -371,7 +408,8 @@
   source: valor
   accept:
   - economia
-- title: 'Andalucía bate récord en Asia: las exportaciones crecen un 19% hasta rozar los 3.450 millones y se afianza como segunda potencia exportadora'
+- title: 'Andalucía bate récord en Asia: las exportaciones crecen un 19% hasta rozar los 3.450 millones y se afianza como
+    segunda potencia exportadora'
   source: eleconomista
   accept:
   - economia
@@ -484,7 +522,8 @@
   source: eleconomista
   accept:
   - economia
-- title: La inflación de EEUU se mantuvo en el 3,7% en noviembre gracias al desplome de la gasolina, pero el IPC subyacente escala a un preocupante 2,9%
+- title: La inflación de EEUU se mantuvo en el 3,7% en noviembre gracias al desplome de la gasolina, pero el IPC subyacente
+    escala a un preocupante 2,9%
   source: eleconomista
   accept:
   - economia
@@ -571,7 +610,8 @@
   source: exame
   accept:
   - positivas
-- title: '''Gigantesco'', ''monstruoso'' e ''turbinado'': Como o super El Niño faz cientistas terem novas perguntas sobre as mudanças climáticas'
+- title: '''Gigantesco'', ''monstruoso'' e ''turbinado'': Como o super El Niño faz cientistas terem novas perguntas sobre
+    as mudanças climáticas'
   source: folha
   accept:
   - none
@@ -628,7 +668,8 @@
   source: gnn
   accept:
   - positivas
-- title: Água-viva considerada imortal revela segredo para rejuvenescer e pode ajudar cientistas a entender como reverter o envelhecimento
+- title: Água-viva considerada imortal revela segredo para rejuvenescer e pode ajudar cientistas a entender como reverter
+    o envelhecimento
   source: cnnbrasil
   accept:
   - positivas
@@ -685,7 +726,8 @@
   source: poder360
   accept:
   - politica
-- title: 'MPLA/Congresso: Eleição do vice-presidente, secretário-geral e cabeça de lista do partido para as eleições de 2027 dominam o segundo dia'
+- title: 'MPLA/Congresso: Eleição do vice-presidente, secretário-geral e cabeça de lista do partido para as eleições de 2027
+    dominam o segundo dia'
   source: novojornal
   accept:
   - politica
@@ -701,7 +743,8 @@
   source: valor
   accept:
   - politica
-- title: Congresso deve resistir a corte de emendas e aumento de impostos, mas governo aposta na montagem da Esplanada para aprovar pacote fiscal
+- title: Congresso deve resistir a corte de emendas e aumento de impostos, mas governo aposta na montagem da Esplanada para
+    aprovar pacote fiscal
   source: g1
   accept:
   - politica
@@ -793,3 +836,287 @@
   source: elmundo
   accept:
   - politica
+
+# Tecnologia e Tecnologia e IA aplicada ao RH: títulos reais de 16–18/12/2026 (novas fontes e arquivo local).
+- title: Apple e Micron fecham acordo de US$ 8,5 bilhões para produzir chips nos EUA
+  source: tecnoblog
+  accept:
+  - tecnologia
+  - corporativo
+- title: IA na matemática é eleita descoberta científica do ano
+  source: tecnoblog
+  accept:
+  - tecnologia
+  - positivas
+- title: WhatsApp testa nova barra de mensagens no iPhone
+  source: tecnoblog
+  accept:
+  - tecnologia
+- title: Motorola Razr 70 tem promoção histórica com cupom no Magalu
+  source: tecnoblog
+  accept:
+  - none
+- title: iPhone Air (1 TB) tem oferta agressiva com 49% OFF no Mercado Livre
+  source: tecnoblog
+  accept:
+  - none
+- title: OpenAI adds live video chat to ChatGPT
+  source: techcrunch
+  accept:
+  - tecnologia
+- title: Thinking Machines launches its real-time AI model in limited preview
+  source: techcrunch
+  accept:
+  - tecnologia
+- title: India’s deep tech ambitions collide with its VCs’ risk appetite
+  source: techcrunch
+  accept:
+  - tecnologia
+  - corporativo
+  - economia
+- title: Tesla Cybercab crash in Texas comes amid robotaxi expansion
+  source: techcrunch
+  accept:
+  - tecnologia
+- title: Mercor acknowledges customers paused projects after security incident
+  source: techcrunch
+  accept:
+  - tecnologia
+  - corporativo
+- title: Lutnick stands by embattled Nvidia CEO Jensen Huang
+  source: techcrunch
+  accept:
+  - tecnologia
+  - corporativo
+  - politica
+- title: 'Llega a España el ASUS ProArt GR1X con RTX Spark: 1 petaflop de IA agéntica en 15 centímetros'
+  source: xataka
+  accept:
+  - tecnologia
+- title: 50 millones de móviles tendrán RAM reacondicionada en 2027. Ya sabes por qué
+  source: xataka
+  accept:
+  - tecnologia
+- title: Europa ya está trabajando en una red rival de Starlink y uno de sus creadores aseguran que también plantará cara
+    a la red militar de Elon Musk
+  source: xataka
+  accept:
+  - tecnologia
+  - politica
+- title: 'Los pescaderos lo ven claro: "Los jóvenes no saben qué pedir en una pescadería, por eso van a Mercadona y compran
+    una bandeja"'
+  source: xataka
+  accept:
+  - none
+  - economia
+- title: Nvidia enfrenta mais de dez frentes de investigação e processos
+  source: olhardigital
+  accept:
+  - tecnologia
+  - corporativo
+- title: A IA é revolucionária, mas não pelo motivo que vendem para você
+  source: olhardigital
+  accept:
+  - tecnologia
+- title: 'Upgrade na memória: selecionamos as melhores RAMs DDR5 em promoção na Amazon'
+  source: olhardigital
+  accept:
+  - none
+- title: A IA está se infiltrando na fertilização in vitro
+  source: mittrbr
+  accept:
+  - tecnologia
+- title: Quatro tecnologias quase revolucionárias que vão moldar 2027
+  source: mittrbr
+  accept:
+  - tecnologia
+- title: Tecnologia leva exames oftalmológicos a regiões distantes
+  source: mittrbr
+  accept:
+  - tecnologia
+  - positivas
+- title: Angola prevê colocar Centro Nacional de Resposta a Ciberataques em funcionamento em 2027
+  source: menosfios
+  accept:
+  - tecnologia
+  - politica
+- title: 'Cibersegurança: especialista considera Angola despreparada para responder a ciberataques'
+  source: menosfios
+  accept:
+  - tecnologia
+- title: Angola lança plataforma digital para acesso gratuito ao Diário da República
+  source: menosfios
+  accept:
+  - tecnologia
+  - politica
+- title: Ataques com recurso à IA atingem NASA e dezenas de organismos governamentais dos EUA
+  source: menosfios
+  accept:
+  - tecnologia
+- title: Access Bank e Africell lançam KIMA, serviço de empréstimos pelo telemóvel em Angola
+  source: menosfios
+  accept:
+  - tecnologia
+  - corporativo
+  - economia
+- title: Nestlé confirma ataque hacker que comprometeu dados de funcionários, consumidores e parceiros
+  source: g1
+  accept:
+  - tecnologia
+  - corporativo
+- title: 'Claude Ship: Anthropic lança IA que revisa, corrige e aprova código antes de ele ir ao ar'
+  source: exame
+  accept:
+  - tecnologia
+- title: Coreia do Sul lançará serviço próprio de IA gratuito para competir com rivais estrangeiros
+  source: valor
+  accept:
+  - tecnologia
+  - politica
+- title: China exibe robô soldado humanoide, mas uso militar é incerto
+  source: poder360
+  accept:
+  - tecnologia
+  - politica
+- title: Google vai instalar seu primeiro computador quântico em uma universidade. O destino é o MIT
+  source: exame
+  accept:
+  - tecnologia
+- title: Nvidia's Mea Culpa on Chip Exports Could Be Smart Business Too
+  source: bloomberg
+  accept:
+  - tecnologia
+  - corporativo
+  - politica
+- title: '"Caminhando para o abismo": investidor pede pausa no treinamento de IA'
+  source: cnnbrasil
+  accept:
+  - tecnologia
+- title: 'Cuando el repartidor es un robot: el fenómeno que desata la ira en EE.UU. y se acerca a España'
+  source: lavanguardia
+  accept:
+  - tecnologia
+- title: Bolsas da Ásia terminam em alta antes das decisões sobre juros e teste da Nvidia
+  source: valor
+  accept:
+  - economia
+- title: 'De automatizar tareas a delegar decisiones: el reto de Recursos Humanos ante los agentes de IA'
+  source: rrhhdigital
+  accept:
+  - rh_tech
+- title: 'Reclutar desde Claude o ChatGPT: HeyTalent lleva la búsqueda de candidatos a los asistentes de IA'
+  source: rrhhdigital
+  accept:
+  - rh_tech
+- title: La IA no viene a sustituir a Recursos Humanos, viene a exigirle que diseñe el negocio
+  source: rrhhdigital
+  accept:
+  - rh_tech
+- title: OpenHR impulsa la gestión de RRHH en el sector alimentación durante la Navidad
+  source: rrhhdigital
+  accept:
+  - rh_tech
+  - rh
+- title: 'IA, transparencia salarial y conciliación: las tendencias de 2026 que marcarán el empleo en 2027'
+  source: rrhhdigital
+  accept:
+  - rh_tech
+  - rh
+- title: El talento tecnológico en 2027
+  source: rrhhdigital
+  accept:
+  - rh
+  - rh_tech
+- title: El 71% de los procesos de selección IT priorizan la comunicación con negocio
+  source: rrhhdigital
+  accept:
+  - rh
+  - rh_tech
+- title: Los salarios aumentarán alrededor del 3% el próximo año en España
+  source: rrhhdigital
+  accept:
+  - rh
+  - economia
+- title: Primaprix busca cajeros y reponedores en varios puntos de España
+  source: rrhhdigital
+  accept:
+  - rh
+  - none
+- title: AI hiring governance is turning HR compliance into a design problem
+  source: hrexecutive
+  accept:
+  - rh_tech
+- title: EU proposal would bar algorithms from firing or disciplining workers
+  source: hrexecutive
+  accept:
+  - rh_tech
+  - politica
+- title: '''Good scientists will beat good prompters'': 5 learning predictions for 2027'
+  source: hrexecutive
+  accept:
+  - rh_tech
+  - rh
+- title: AI adoption is up, but the payoff is still hard to find
+  source: hrexecutive
+  accept:
+  - rh_tech
+  - tecnologia
+  - corporativo
+- title: If AI removes the bottom rung, companies need to build a new ladder
+  source: hrexecutive
+  accept:
+  - rh_tech
+  - rh
+- title: 10 stories on the work AI created for HR in 2026
+  source: hrexecutive
+  accept:
+  - rh_tech
+- title: Workplace clinics cut missed care, boost retention
+  source: hrexecutive
+  accept:
+  - rh
+- title: Will RTO backlash at Barclays pay off for employees?
+  source: hrexecutive
+  accept:
+  - rh
+- title: Settlement ends DOGE layoff order and opens RIF plans to the public
+  source: hrexecutive
+  accept:
+  - rh
+  - politica
+- title: HR should expect capacity to dip as it implements AI, research says
+  source: hrdive
+  accept:
+  - rh_tech
+- title: AI Is the Wrong Tool for Parsing Employee Feedback
+  source: hbr
+  accept:
+  - rh_tech
+- title: Is Fear Undermining Your AI Transformation?
+  source: hbr
+  accept:
+  - corporativo
+  - tecnologia
+  - rh_tech
+- title: Goldman Sachs avalia reduzir contratação de banqueiros juniores diante de ganhos de produtividade com IA
+  source: valor
+  accept:
+  - rh_tech
+  - rh
+  - corporativo
+- title: Lockheed Martin ampliará uso de modelos da OpenAI entre seus funcionários
+  source: valor
+  accept:
+  - rh_tech
+  - tecnologia
+  - corporativo
+- title: The Workers Teaching AI How to Run a Factory
+  source: wsj
+  accept:
+  - rh_tech
+  - tecnologia
+- title: A falta de conversas em meio à escassez de tempo gerada pela tecnologia
+  source: vocerh
+  accept:
+  - rh
+  - rh_tech

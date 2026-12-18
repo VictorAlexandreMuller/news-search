@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import timezone
 
 from ..engine import access as acc
 from ..net import FetchError, Fetcher
@@ -62,9 +63,10 @@ def extract(html: str) -> dict:
 
 
 async def fetch_meta(fetcher: Fetcher, url: str, date_regex: str | None = None,
-                     need_access: bool = False) -> dict | None:
+                     need_access: bool = False, tz=None) -> dict | None:
     """date_regex (opcional, por fonte): padrão cujo grupo 1 é a data de publicação exibida na página,
-    para sites sem JSON-LD/meta de publicação preenchidos. A mesma leitura registra o sinal de acesso
+    para sites sem JSON-LD/meta de publicação preenchidos. tz: fuso do país do veículo, para datas sem fuso
+    (ex.: "2026-12-17 08:35:00" da HR Executive é horário de Nova York, não UTC). A mesma leitura registra o sinal de acesso
     (tabela article_access); falha de leitura também é registrada, para não repetir a requisição."""
     store = get_store()
     hit = store.meta_get(url)
@@ -89,7 +91,7 @@ async def fetch_meta(fetcher: Fetcher, url: str, date_regex: str | None = None,
     raw = str(m["published"] or "").strip()
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
         raw += "T12:00:00"  # só data: meio-dia UTC preserva o dia civil nos fusos das Américas/Europa/África
-    dt = parse_dt(raw)
+    dt = parse_dt(raw, tz or timezone.utc)
     payload = {"title": m["title"], "published": dt.isoformat() if dt else None, "type": m["type"],
                "final_url": r.url, "status": r.status, "access": sig}
     store.meta_put(url, payload)

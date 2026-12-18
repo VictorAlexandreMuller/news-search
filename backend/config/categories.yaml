@@ -39,10 +39,6 @@ categories:
       inovacao: 1
       innovacion: 1
       innovation: 1
-      "inteligencia artificial": 0.6
-      "artificial intelligence": 0.6
-      ia: 0.4
-      ai: 0.4
       fusao: 1.5
       fusion: 1.2
       merger*: 1.5
@@ -67,17 +63,14 @@ categories:
       produtividade: 1
       productividad: 1
       productivity: 1
-      "transformacao digital": 1.5
-      "transformacion digital": 1.5
-      "digital transformation": 1.5
+      "transformacao digital": 0.8
+      "transformacion digital": 0.8
+      "digital transformation": 0.8
       varejo: 0.8
       industria: 0.7
       banco*: 0.5
       setor: 0.4
       sector: 0.4
-      tecnologia: 0.7
-      technology: 0.7
-      tech: 0.6
       acionista*: 1
       accionista*: 1
       shareholder*: 1
@@ -88,9 +81,9 @@ categories:
       inversion*: 0.5
       franquia*: 0.8
     google_news_terms:
-      pt: [empresa, startup, aquisição, CEO, "inteligência artificial", lucro]
-      en: [company, startup, acquisition, CEO, "artificial intelligence", earnings]
-      es: [empresa, startup, adquisición, CEO, "inteligencia artificial", beneficio]
+      pt: [empresa, startup, aquisição, CEO, fusão, lucro]
+      en: [company, startup, acquisition, CEO, merger, earnings]
+      es: [empresa, startup, adquisición, CEO, fusión, beneficio]
 
   - id: rh
     name: Recursos Humanos
@@ -114,6 +107,7 @@ categories:
       - "El absentismo laboral y la rotación de plantilla preocupan a las empresas"
       - "Programas de liderazgo y bienestar laboral para retener talento"
     keywords:
+      rrhh: 1.6
       rh: 1.5
       hr: 1.5
       "recursos humanos": 2
@@ -301,10 +295,294 @@ categories:
       "mercado de trabalho": 1
       eeoc: 1.6
       shrm: 1.6
+    negative_terms: ["treinamento de ia", "treinamento da ia", "treinamento de modelos", "treinar modelos", "ai training",
+                     "training data", "entrenamiento de la ia", "entrenar modelos"]
     google_news_terms:
       pt: ["recursos humanos", "gestão de pessoas", "saúde mental", trabalhista, "NR-01", liderança, recrutamento]
       en: ["human resources", workplace, employees, "mental health", hiring, HR]
       es: ["recursos humanos", empleados, "salud mental", laboral, talento, liderazgo]
+
+  - id: tecnologia
+    name: Tecnologia
+    # Inovação, IA, software, cibersegurança, nuvem, dados, hardware/semicondutores, robótica, transformação digital,
+    # Big Techs/startups de tecnologia e tecnologias emergentes. Exige termo tecnológico no título.
+    lexicon_gate: {min: 1.0, factor: 0.7}
+    prototypes:
+      - "Empresa lança novo modelo de inteligência artificial generativa"
+      - "Ataque hacker e ransomware expõem dados e reforçam a necessidade de cibersegurança"
+      - "Nvidia e fabricantes de chips ampliam a produção de semicondutores"
+      - "Big Techs investem bilhões em data centers e computação em nuvem"
+      - "Startup de tecnologia desenvolve software com aprendizado de máquina"
+      - "Robôs humanoides e automação industrial avançam nas fábricas"
+      - "Computação quântica e tecnologias emergentes prometem nova revolução"
+      - "Governo digitaliza serviços públicos com nova plataforma tecnológica"
+      - "OpenAI launches a new AI model for developers"
+      - "Cyberattack hits company systems as hackers steal data"
+      - "Chipmaker unveils new processor for AI data centers"
+      - "La inteligencia artificial y la nube transforman el desarrollo de software"
+      - "Un ciberataque compromete los datos de miles de usuarios"
+      - "Aplicativo ganha nova função no iPhone e no Android"
+      - "Fabricante lança novo smartphone e computador com mais memória RAM"
+      - "Empresa de tecnologia confirma incidente de segurança e pausa projetos"
+    keywords:
+      "inteligencia artificial": 1.6
+      "artificial intelligence": 1.6
+      ia: 1.1
+      ai: 1.1
+      "ia generativa": 2
+      "generative ai": 2
+      "agentes de ia": 2
+      "ai agent*": 2
+      chatgpt: 1.8
+      openai: 1.8
+      anthropic: 1.8
+      gemini: 1.2
+      llm*: 1.6
+      "modelo de linguagem": 1.6
+      "modelos de ia": 1.8
+      "ai model*": 1.8
+      "machine learning": 1.8
+      "aprendizado de maquina": 1.8
+      "aprendizaje automatico": 1.8
+      algoritmo*: 1
+      algorithm*: 1
+      software*: 1.4
+      aplicativo*: 0.8
+      app: 0.6
+      apps: 0.6
+      desenvolvedor*: 1.2
+      desarrollador*: 1.2
+      developer*: 1.2
+      programacao: 1.2
+      programacion: 1.2
+      "codigo aberto": 1.4
+      "open source": 1.4
+      ciberseguranca: 2
+      ciberseguridad: 2
+      cybersecurity: 2
+      ciberataque*: 1.8
+      cyberattack*: 1.8
+      hacker*: 1.6
+      hackea*: 1.6
+      ransomware: 2
+      malware: 1.8
+      phishing: 1.6
+      "vazamento de dados": 1.6
+      "data breach": 1.6
+      "computacao em nuvem": 2
+      "cloud computing": 2
+      nuvem: 0.8
+      nube: 0.6
+      cloud: 1.2
+      "data center*": 1.6
+      "centro de dados": 1.6
+      "centros de dados": 1.6
+      "centros de datos": 1.6
+      "ciencia de dados": 1.8
+      "ciencia de datos": 1.8
+      "data science": 1.8
+      "big data": 1.6
+      semicondutor*: 2
+      semiconductor*: 2
+      chip: 1.5
+      chips: 1.5
+      chipmaker*: 2
+      nvidia: 1.8
+      tsmc: 1.8
+      processador*: 1.4
+      procesador*: 1.4
+      processor*: 1.4
+      hardware: 1.6
+      robo: 1.2
+      robos: 1.2
+      robot*: 1.4
+      robotaxi*: 1.6
+      robotica: 1.8
+      robotics: 1.8
+      humanoide*: 1.4
+      humanoid*: 1.4
+      automacao: 1
+      automatizacion: 1
+      automation: 1
+      "transformacao digital": 1.6
+      "transformacion digital": 1.6
+      "digital transformation": 1.6
+      digitaliza*: 1.2
+      digital: 0.5
+      "big tech*": 1.8
+      google: 1
+      apple: 1
+      microsoft: 1.2
+      "meta platforms": 1.4
+      amazon: 0.5
+      aws: 1.6
+      samsung: 1.1
+      iphone: 1.3
+      android: 1.3
+      smartphone*: 1.3
+      telemovel: 1
+      whatsapp: 1.2
+      ram: 1
+      rtx: 1.4
+      petaflop*: 1.6
+      agentica: 1.4
+      moviles: 1.2
+      movil: 1
+      celular: 0.9
+      celulares: 0.9
+      "security incident": 1.6
+      "incidente de seguranca": 1.6
+      "incidente de seguridad": 1.6
+      startup*: 0.8
+      "deep tech": 1.8
+      tecnologia*: 1.3
+      tecnologic*: 1.2
+      technology: 1.3
+      tech: 1.1
+      techs: 1
+      inovacao: 0.5
+      innovation: 0.5
+      5g: 1.6
+      internet: 0.9
+      quantic*: 1.6
+      quantum: 1.6
+      blockchain: 1.4
+      metaverso: 1.4
+      "realidade virtual": 1.4
+      "realidad virtual": 1.4
+      "virtual reality": 1.4
+      computacao: 1.3
+      computacion: 1.3
+      computing: 1.3
+      computador*: 1
+      ordenador*: 1
+      computer*: 1
+      starlink: 1.2
+      satelite*: 0.6
+    google_news_terms:
+      pt: [tecnologia, "inteligência artificial", cibersegurança, semicondutores, startup, software]
+      en: [technology, "artificial intelligence", cybersecurity, semiconductors, startup, software]
+      es: [tecnología, "inteligencia artificial", ciberseguridad, semiconductores, startup, software]
+
+  - id: rh_tech
+    name: Tecnologia e IA aplicada ao RH
+    # Interseção: só fica aqui o que tem, no título, um termo tecnológico E um de gestão de pessoas/trabalho
+    # (gate_all). Sem os dois, o escore cai e a notícia fica em Tecnologia ou em RH. IA "treinada"/ataques
+    # hacker com dados de funcionários não são RH tech (negative_terms).
+    gate_all:
+      factor: 0.55
+      bonus: 0.06
+      groups:
+        - [ia, ai, "inteligencia artificial", "artificial intelligence", algoritm*, algorithm*, software*, plataforma*,
+           platform*, digital*, automat*, automac*, chatbot*, "assistente* de ia", "asistente* de ia", "ai assistant*",
+           tecnolog*, technology, tech, analytics, "people analytics", dados, datos, data, aplicativo*, app, apps,
+           chatgpt, openai, claude, copilot, gemini, agente*, agent*, robo*, "hr tech", hrtech, "rh tech", saas,
+           ferramenta* digita*, "e-learning", elearning, metaverso, gamifica*, "machine learning", preditiv*,
+           predictiv*, predictive, biometri*, monitoramento, vigilancia, surveillance]
+        - [rh, hr, rrhh, "recursos humanos", "human resources", "gestao de pessoas", "gestion de personas",
+           "people analytics", "hr tech", hrtech, "rh tech", recrut*, reclut*, recruit*, contratac*,
+           hiring, "seleccion de personal", "procesos de seleccion", candidat*, curriculo*, curriculum,
+           talento*, talent*, funcionari*, colaborador*, empleado*, employee*, trabalhador*, trabajador*, worker*,
+           workforce, "forca de trabalho", plantilla*, "local de trabalho", "ambiente de trabalho", workplace,
+           "lugar de trabajo", "mercado de trabalho", empleo, emprego*, job, jobs, lideranca, liderazgo,
+           leadership, treinamento*, capacitac*, formacion, training, upskilling,
+           reskilling, requalifica*, "avaliacao de desempenho", desempenho, "performance review*", retencao,
+           retencion, retention, rotatividade, turnover, onboarding, chro, "folha de pagamento", payroll, nomina,
+           beneficio*, benefits, engajamento, engagement, "employee experience", "experiencia do colaborador",
+           "employee feedback", salari*, "gestao de talentos", "talent management", "gestion del talento",
+           demissa*, demite, layoff*, despido*, sindicato*, union*, "direito do trabalho", trabalhista, laboral*,
+           mentor*, vaga*, vacante*, empleos, carreira*, carrera*, career*]
+    prototypes:
+      - "Inteligência artificial transforma o recrutamento e a seleção de candidatos"
+      - "RH adota people analytics para prever desempenho e retenção de funcionários"
+      - "Startup de HR Tech lança plataforma de gestão de pessoas com IA"
+      - "Empresas usam chatbots e assistentes de IA para atender colaboradores no RH"
+      - "Automação de processos de RH: folha de pagamento, admissão e benefícios digitais"
+      - "Treinamento corporativo com plataformas digitais e IA personaliza o desenvolvimento dos funcionários"
+      - "Regulamentação e ética no uso de IA para monitorar e avaliar trabalhadores"
+      - "Líderes usam inteligência artificial para desenvolver equipes"
+      - "Employers use AI in hiring as regulators scrutinize algorithmic bias"
+      - "HR tech platforms bring predictive analytics to talent management"
+      - "Workers and HR leaders adapt to AI agents in the workplace"
+      - "La inteligencia artificial cambia los procesos de selección y la gestión del talento en Recursos Humanos"
+    keywords:
+      "people analytics": 3
+      "hr tech": 3
+      hrtech: 3
+      "rh tech": 3
+      "ia no rh": 3
+      "ia en rrhh": 3
+      "ai in hr": 3
+      "ia em rh": 3
+      "hr technology": 3
+      "workforce analytics": 2.5
+      "gestao de talentos": 1.6
+      "talent management": 1.6
+      "gestion del talento": 1.6
+      rh: 1.1
+      hr: 1.1
+      rrhh: 1.1
+      "recursos humanos": 1.1
+      "human resources": 1.1
+      chro: 1.4
+      recrut*: 1.1
+      reclut*: 1.1
+      recruit*: 1.1
+      "seleccion de personal": 1.1
+      "procesos de seleccion": 1.1
+      hiring: 1
+      candidat*: 0.6
+      funcionari*: 0.6
+      colaborador*: 0.6
+      empleado*: 0.6
+      employee*: 0.6
+      trabalhador*: 0.6
+      trabajador*: 0.6
+      worker*: 0.6
+      workforce: 0.8
+      workplace: 0.8
+      "local de trabalho": 0.8
+      "ambiente de trabalho": 0.8
+      treinamento*: 0.6
+      upskilling: 1.2
+      reskilling: 1.2
+      requalifica*: 1.2
+      "avaliacao de desempenho": 1.2
+      "performance review*": 1.2
+      retencao: 0.8
+      retention: 0.8
+      onboarding: 1
+      "folha de pagamento": 1
+      payroll: 1
+      "inteligencia artificial": 1
+      "artificial intelligence": 1
+      ia: 0.9
+      ai: 0.9
+      chatbot*: 1.2
+      "assistente* de ia": 1.2
+      "asistente* de ia": 1.2
+      "ai assistant*": 1.2
+      "agentes de ia": 1
+      "ai agent*": 1
+      algoritm*: 0.8
+      algorithm*: 0.8
+      automat*: 0.8
+      automac*: 0.8
+      plataforma*: 0.4
+      software*: 0.6
+      analytics: 1
+      preditiv*: 1
+      predictiv*: 1
+      predictive: 1
+      "e-learning": 1.2
+    negative_terms: ["treinamento de ia", "treinamento da ia", "treinamento de modelos", "treinar modelos", "ai training",
+                     "training data", "dados de treinamento", "entrenamiento de la ia", "entrenar modelos", hacker*,
+                     ciberataque*, cyberattack*, ransomware, nvidia, chip, chips, semicondutor*, semiconductor*,
+                     "data center*", "centros de datos", bolsa, acoes, stocks, shares, ipo]
+    google_news_terms:
+      pt: ["RH tech", "people analytics", "inteligência artificial no RH", "recrutamento com IA"]
+      en: ["HR tech", "people analytics", "AI in HR", "AI hiring"]
+      es: ["HR tech", "people analytics", "inteligencia artificial en RRHH", "selección con IA"]
 
   - id: economia
     name: Economia
@@ -662,6 +940,8 @@ noise:
     - "Exposição de arte, mostra cultural e espetáculo de teatro"
     - "Curiosidades: saiba a origem da palavra e do termo"
     - "Polícia e forças de segurança realizam curso e operação"
+    - "Review de jogo de videogame: vale a pena jogar?"
+    - "Tutorial: como baixar e instalar o programa passo a passo"
   keywords: [futebol, gol, campeonato, brasileirao, libertadores, copa do brasil, nba, nfl, mlb, laliga, "la liga", champions,
              bbb, novela, horoscopo, signos, mega-sena, lotofacil, loteria, "assista", "ao vivo",
              reality, celebridade, famosos, fofoca, "red carpet", oscars, grammy, "recipe", "deals", "cupom",
@@ -673,7 +953,9 @@ filters:
                       "sponsored", "paid post", "contenido patrocinado", "publirreportaje", "especial publicitario",
                       "cupom de desconto", "codigo promocional", "promo code", "best deals", "black friday deals",
                       "oferta imperdivel", "compre agora", "encuentra su cif", "aposte", "apostas",
-                      "good news in history"]
+                      "good news in history", "em promocao na", "em promocao no", "% off", "com cupom",
+                      "queda de preco", "ofertas do dia", "oferta agressiva", "mais barata com", "mais barato com",
+                      "en oferta", "chollo", "rebajado", "deal alert", "on sale for"]
   clickbait_patterns: ["voce nao vai acreditar", "voce precisa saber", "nao vai acreditar", "you won't believe",
                        "you wont believe", "this one trick", "here's why", "heres why", "no te creeras", "no vas a creer",
                        "o motivo vai", "the reason will", "veja o que acontece", "chocante", "shocking", "insolito",

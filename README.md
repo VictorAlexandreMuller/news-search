@@ -1,14 +1,15 @@
 # News Search
 
 Motor local de inteligência jornalística (projeto piloto): encontra notícias reais publicadas num intervalo de datas
-em 40 veículos do Brasil, Estados Unidos, Angola e Espanha e as apresenta por editoria (Mundo Corporativo, Recursos
-Humanos, Economia, Notícias Positivas, Política e Geopolítica) em quatro colunas: **Notícia | Origem | Fonte |
+em 48 veículos do Brasil, Estados Unidos, Angola e Espanha e as apresenta por editoria (Mundo Corporativo, Recursos
+Humanos, Tecnologia, Tecnologia e IA aplicada ao RH, Economia, Notícias Positivas, Política e Geopolítica) em quatro colunas: **Notícia | Origem | Fonte |
 Acesso**.
 
 - Só títulos e links dos próprios veículos: sem resumos, sem IA generativa, sem serviços pagos.
 - Respeita robots.txt (RFC 9309), paywalls e bloqueios de acesso; nada é inventado ou simulado.
 - Modelos locais (fastembed/ONNX para classificação, CTranslate2/Argos para tradução).
-- Interface em estilo editorial (React + Vite + Tailwind), filtros locais pós-pesquisa e câmbio oficial (BCRA/BNA).
+- Interface em estilo editorial (React + Vite + Tailwind), filtros locais pós-pesquisa, câmbio oficial (BCRA/BNA/BCB), relógios internacionais, previsão do tempo
+  (Open-Meteo), agenda de datas comemorativas (ONU/UNRIC e leis nacionais) e Google Doodles oficiais recentes.
 
 ## Instalar em outro computador (Windows 10/11)
 

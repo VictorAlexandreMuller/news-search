@@ -39,6 +39,9 @@ class Classifier:
         self.domestic = {k: set(v) for k, v in cfg.geo["domestic"].items()}
         self.international = set(cfg.geo["international"])
         self.gates = {c: cat.lexicon_gate for c, cat in cfg.categories.items() if cat.lexicon_gate}
+        # editorias de interseção (ex.: Tecnologia e IA no RH): exigem um termo de CADA grupo no título
+        self.gate_all = {c: (cat.gate_all, [Lexicon(g) for g in cat.gate_all.get("groups", [])])
+                         for c, cat in cfg.categories.items() if cat.gate_all}
 
     # ---------------------------------------------------------------- filtros
     def url_excluded(self, url: str, src: Source) -> bool:
@@ -106,6 +109,12 @@ class Classifier:
                 g = self.gates.get(c)
                 if g and lx < g.get("min", 1.0) and not src.priors.get(c):
                     s *= g.get("factor", 0.7)  # sem termo característico da categoria no título
+                ga = self.gate_all.get(c)
+                if ga:
+                    if all(lx_g.any(t) for lx_g in ga[1]):
+                        s += float(ga[0].get("bonus", 0.0))  # interseção confirmada: a editoria específica vence
+                    elif not src.priors.get(c):
+                        s *= float(ga[0].get("factor", 0.55))
                 scores[c] = round(s, 4)
             best = max(scores, key=scores.get)
             best_sem = max(float(sem[c][i]) for c in self.cat_ids)

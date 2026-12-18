@@ -168,6 +168,54 @@ sources:
       - {type: google_news}
       - {type: gdelt}
 
+  # Tecnologia (verificados em 18/12/2026: 200 e permitidos pelo robots.txt; a WP API do Tecnoblog é proibida no robots)
+  - id: tecnoblog
+    name: Tecnoblog
+    country: BR
+    lang: pt
+    access: {model: free}
+    domains: [tecnoblog.net]
+    site: tecnoblog.net
+    weight: 0.75
+    volume: medium
+    priors: {tecnologia: 0.1}
+    exclude_url_patterns: ["/achados/", "/responde/", "/guias/", "/ofertas/"]
+    collectors:
+      - {type: rss, urls: ["https://tecnoblog.net/feed/"]}
+      - {type: google_news}
+
+  - id: olhardigital
+    name: Olhar Digital
+    country: BR
+    lang: pt
+    access: {model: free}
+    domains: [olhardigital.com.br]
+    site: olhardigital.com.br
+    weight: 0.65
+    volume: high
+    priors: {tecnologia: 0.1}
+    exclude_url_patterns: ["/reviews/", "/games-e-consoles/", "/cinema-e-streaming/", "/curiosidades/"]
+    collectors:
+      - {type: news_sitemap, urls: ["https://olhardigital.com.br/sitemap-news.xml"]}
+      - {type: rss, urls: ["https://olhardigital.com.br/feed/"]}
+      - {type: google_news}
+
+  - id: mittrbr
+    name: MIT Technology Review Brasil
+    country: BR
+    lang: pt
+    access: {model: hybrid, paywall: metered}   # sem marcação confirmada: sem evidência ⇒ indeterminado
+    domains: [mittechreview.com.br]
+    site: mittechreview.com.br
+    weight: 0.8
+    volume: low
+    priors: {tecnologia: 0.08}
+    collectors:
+      - {type: rss, urls: ["https://mittechreview.com.br/feed/"]}
+      # sitemap só com lastmod: a data vem do JSON-LD (datePublished) de cada página
+      - {type: news_sitemap, urls: ["https://mittechreview.com.br/sitemap.xml"]}
+      - {type: google_news}
+
   # ------------------------------------------------------------------ ESTADOS UNIDOS
   - id: cnn
     name: CNN
@@ -331,6 +379,39 @@ sources:
       - {type: rss, urls: ["https://www.goodnewsnetwork.org/feed/"]}
       - {type: news_sitemap, urls: ["https://www.goodnewsnetwork.org/sitemap_index.xml"], child_include: "post-sitemap"}
 
+  - id: techcrunch
+    name: TechCrunch
+    country: US
+    lang: en
+    access: {model: hybrid, paywall: metered}   # sem marcação confirmada: sem evidência ⇒ indeterminado
+    domains: [techcrunch.com]
+    site: techcrunch.com
+    weight: 0.85
+    volume: medium
+    priors: {tecnologia: 0.1}
+    collectors:
+      # a WP API é proibida no robots.txt; feed e news sitemap são permitidos
+      - {type: news_sitemap, urls: ["https://techcrunch.com/news-sitemap.xml"]}
+      - {type: rss, urls: ["https://techcrunch.com/feed/"]}
+      - {type: google_news}
+
+  - id: hrexecutive
+    name: HR Executive
+    country: US
+    lang: en
+    # matérias marcadas isAccessibleForFree=false (leitura com cadastro)
+    access: {model: hybrid, paywall: registration, marks_paywall: true}
+    domains: [hrexecutive.com]
+    site: hrexecutive.com
+    weight: 0.8
+    volume: low
+    priors: {rh: 0.1}
+    max_concurrency: 1   # Cloudflare
+    collectors:
+      # sitemaps anuais só com lastmod: a data vem do JSON-LD (datePublished) de cada página
+      - {type: news_sitemap, urls: ["https://hrexecutive.com/sitemap.xml"], child_include: "/20(2[5-9]|[3-9][0-9])\\.xml$"}
+      - {type: google_news}
+
   # ------------------------------------------------------------------ ANGOLA
   - id: jornaldeangola
     name: Jornal de Angola
@@ -472,6 +553,21 @@ sources:
     volume: medium
     collectors:
       - {type: wp_api, base: "https://holdonangola.com"}
+
+  - id: menosfios
+    name: Menos Fios
+    country: AO
+    lang: pt
+    access: {model: free}
+    domains: [menosfios.com]
+    site: menosfios.com
+    weight: 0.7
+    volume: low
+    priors: {tecnologia: 0.1}
+    collectors:
+      - {type: wp_api, base: "https://www.menosfios.com"}
+      - {type: rss, urls: ["https://www.menosfios.com/feed/"]}
+      - {type: google_news}
 
   # ------------------------------------------------------------------ ESPANHA
   - id: elpais
@@ -632,3 +728,32 @@ sources:
       - {type: news_sitemap, urls: ["https://www.corresponsables.com/sitemap_index.xml"], child_include: "post-sitemap"}
       - {type: google_news}
       - {type: gdelt}
+
+  - id: xataka
+    name: Xataka
+    country: ES
+    lang: es
+    access: {model: free}
+    domains: [xataka.com]
+    site: xataka.com
+    weight: 0.75
+    volume: high
+    priors: {tecnologia: 0.08}
+    collectors:
+      - {type: news_sitemap, urls: ["https://www.xataka.com/sitemap_news.xml"]}
+      - {type: rss, urls: ["https://www.xataka.com/feedburner.xml"]}
+      - {type: google_news}
+
+  - id: rrhhdigital
+    name: RRHHDigital
+    country: ES
+    lang: es
+    access: {model: free}
+    domains: [rrhhdigital.com]
+    site: rrhhdigital.com
+    weight: 0.7
+    volume: low
+    priors: {rh: 0.1}
+    collectors:
+      - {type: wp_api, base: "https://www.rrhhdigital.com"}
+      - {type: google_news}

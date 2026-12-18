@@ -48,7 +48,7 @@ async def collect_html_links(ctx: Ctx, params: dict) -> list[Candidate]:
                 links.append(u)
             if not links and page > 1:
                 break
-            metas = await asyncio.gather(*(fetch_meta(ctx.fetcher, u, src.meta_date_regex) for u in links))
+            metas = await asyncio.gather(*(fetch_meta(ctx.fetcher, u, src.meta_date_regex, tz=ctx.cfg.source_tz(src)) for u in links))
             oldest = None
             for u, m in zip(links, metas):
                 if not m or m.get("error"):

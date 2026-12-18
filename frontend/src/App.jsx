@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
+import { Flag, Globe } from "./flags.jsx";
+import { AlmanacPanels, Clocks } from "./Almanac.jsx";
 import {
   ACCESS_ORDER,
   EMPTY_FILTERS,
@@ -14,12 +16,6 @@ import {
   toggle as toggleSel,
 } from "./filters.js";
 
-const FLAG_URLS = import.meta.glob("../node_modules/flag-icons/flags/4x3/*.svg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const flagUrl = (cc) => FLAG_URLS[`../node_modules/flag-icons/flags/4x3/${String(cc).toLowerCase()}.svg`];
 const PAGE = 50;
 const NONE = "__none__";
 const FX_REFRESH_MS = 30 * 60 * 1000;
@@ -44,27 +40,6 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
-function Flag({ cc }) {
-  const u = flagUrl(cc);
-  return u ? (
-    <img
-      src={u}
-      alt=""
-      className="inline-block h-[11px] w-[15px] shrink-0 outline outline-1 outline-black/15"
-    />
-  ) : null;
-}
-
-function Globe() {
-  return (
-    <svg viewBox="0 0 16 16" className="inline-block h-3.5 w-3.5 shrink-0 text-ink/50" aria-hidden="true">
-      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M1.5 8h13M8 1.5c2 2 2.8 4.2 2.8 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.2 5.7 5.2 8S6 12.5 8 14.5" fill="none" stroke="currentColor" strokeWidth="1" />
-    </svg>
-  );
-}
-
-/** Marcador quadrado (caixa de seleção editorial). */
 function Box({ on }) {
   return (
     <span
@@ -406,6 +381,7 @@ export default function App() {
           </span>
         </div>
       </div>
+      <Clocks />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* masthead */}
@@ -419,6 +395,7 @@ export default function App() {
         {/* sem coluna direita (< 1280 px): câmbio em grade compacta abaixo do título */}
         <div className="xl:hidden">
           <FxStack fx={fx} failed={fxFailed} compact />
+          <AlmanacPanels compact />
         </div>
 
         <div
@@ -627,7 +604,9 @@ export default function App() {
         </div>
 
         <aside className="side-scroll hidden min-w-0 xl:sticky xl:top-4 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+          <AlmanacPanels part="top" />
           <FxStack fx={fx} failed={fxFailed} />
+          <AlmanacPanels />
         </aside>
         </div>
 

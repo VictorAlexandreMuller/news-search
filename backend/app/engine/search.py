@@ -463,7 +463,8 @@ class SearchJob:
         k = max(0, self.cfg.settings["collectors"]["metadata"]["max_pages_per_source"] - self.meta_used[src.id])
         top = sorted(pending, key=lambda it: (self._near(it), it.cls["score"]), reverse=True)[:k]
         self.meta_used[src.id] += len(top)
-        metas = await asyncio.gather(*(fetch_meta(self.fetcher, it.url, src.meta_date_regex) for it in top))
+        metas = await asyncio.gather(*(fetch_meta(self.fetcher, it.url, src.meta_date_regex, tz=self.cfg.source_tz(src))
+                                       for it in top))
         upd = []
         for it, m in zip(top, metas):
             if not m or m.get("error"):
@@ -542,7 +543,8 @@ class SearchJob:
             todo.append(it)
         if not todo:
             return False
-        await asyncio.gather(*(fetch_meta(self.fetcher, it.url, it.source.meta_date_regex, need_access=True)
+        await asyncio.gather(*(fetch_meta(self.fetcher, it.url, it.source.meta_date_regex, need_access=True,
+                                        tz=self.cfg.source_tz(it.source))
                                for it in todo), return_exceptions=True)
         for it in todo:
             it.access = None

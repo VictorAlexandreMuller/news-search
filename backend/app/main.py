@@ -19,6 +19,7 @@ from .config import BASE_DIR, get_config
 from .engine.nlp import warmup
 from .engine.search import SearchJob
 from .fx import get_fx
+from . import almanac
 from . import updates
 from .store import get_store
 
@@ -143,6 +144,24 @@ def search_status(job_id: str, rev: int | None = None):
 async def fx():
     """Cotações oficiais (BCRA/BNA) em reais; atualizadas no máximo a cada hora."""
     return await get_fx()
+
+
+@app.get("/api/weather")
+async def weather(city: str | None = None):
+    """Previsão de hoje e dos próximos 2 dias (Open-Meteo, CC BY 4.0) para uma cidade cadastrada."""
+    return await almanac.get_weather(city)
+
+
+@app.get("/api/doodles")
+async def doodles():
+    """Doodles recentes da página oficial (título, data, países, link); nunca inventa futuros."""
+    return await almanac.get_doodles()
+
+
+@app.get("/api/agenda")
+async def agenda():
+    """Datas internacionais (ONU) e nacionais (BR, AO, ES, US) de hoje e dos próximos 6 dias."""
+    return await almanac.get_agenda()
 
 
 @app.get("/api/health")
