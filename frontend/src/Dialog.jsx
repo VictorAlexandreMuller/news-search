@@ -1,14 +1,15 @@
-/* Modal editorial compartilhado (Fusos, Moedas): cabeçalho com linha dupla, filtro, ajuda, "Restaurar padrão".
-   Esc e clique fora fecham, foco preso no diálogo, rolagem da página travada; o foco inicial vai para o filtro. */
+/* Modal editorial compartilhado (Fusos, Moedas, Calculadora): cabeçalho com linha dupla e, opcionalmente, barra com
+   filtro, ajuda e "Restaurar padrão" (só quando há `onQuery`). Esc e clique fora fecham, foco preso no diálogo,
+   rolagem da página travada; o foco inicial vai para o primeiro campo. */
 import { useEffect, useRef } from "react";
 
 export const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder, help, onReset, children }) {
+export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder, help, onReset, size = "max-w-6xl", children }) {
   const boxRef = useRef(null);
 
   useEffect(() => {
-    boxRef.current?.querySelector("input")?.focus();
+    boxRef.current?.querySelector("input, select")?.focus();
   }, []);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
         ev.preventDefault();
         onClose();
       } else if (ev.key === "Tab" && boxRef.current) {
-        const f = boxRef.current.querySelectorAll("button, input");
+        const f = boxRef.current.querySelectorAll("button, input, select");
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -49,7 +50,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        className="flex max-h-[92vh] w-full max-w-6xl flex-col border border-ink bg-paper shadow-[6px_6px_0_0_rgba(20,20,20,0.85)]"
+        className={"flex max-h-[92vh] w-full flex-col " + size + " border border-ink bg-paper shadow-[6px_6px_0_0_rgba(20,20,20,0.85)]"}
       >
         <div className="flex items-start justify-between gap-4 border-b-[3px] border-double border-ink px-5 pb-3 pt-4 sm:px-6">
           <div>
@@ -68,6 +69,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
           </button>
         </div>
 
+        {onQuery && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/15 px-5 py-2.5 sm:px-6">
           <input
             type="search"
@@ -86,6 +88,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
             Restaurar padrão
           </button>
         </div>
+        )}
 
         <div className="overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
       </div>
@@ -94,7 +97,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
 }
 
 /** Botão da faixa que abre o modal (sempre visível, mesmo sem nada fixado). */
-export function StripButton({ btnRef, open, onOpen, title, icon, label, mobileHint }) {
+export function StripButton({ btnRef, open, onOpen, title, icon, label, mobileHint, className = "sm:w-[4.75rem]" }) {
   return (
     <button
       ref={btnRef}
@@ -103,11 +106,11 @@ export function StripButton({ btnRef, open, onOpen, title, icon, label, mobileHi
       aria-haspopup="dialog"
       aria-expanded={open}
       title={title}
-      className="flex shrink-0 items-center justify-center gap-1.5 border border-ink/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/75 hover:border-ink hover:text-ink sm:w-[4.75rem] sm:flex-col sm:gap-1 sm:px-1"
+      className={"flex shrink-0 items-center justify-center gap-1.5 border border-ink/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/75 hover:border-ink hover:text-ink sm:flex-col sm:gap-1 sm:px-1 " + className}
     >
       {icon}
       <span>{label}</span>
-      <span className="sm:hidden">· {mobileHint}</span>
+      {mobileHint && <span className="sm:hidden">· {mobileHint}</span>}
     </button>
   );
 }

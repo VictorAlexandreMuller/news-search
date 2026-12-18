@@ -99,7 +99,11 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      com as 29 moedas de /api/fx por região; caixa = um quadrado por moeda na faixa (sem agrupar, na ordem
                      em que foi marcada), "Destaque" por moeda; localStorage `ns.fx.v1` (padrão USD, EUR, GBP, AOA).
                      Precisão dinâmica (≥ 4 algarismos significativos); procedência (fontes, datas, avisos) sob a faixa.
-  src/Dialog.jsx     modal compartilhado (Fusos, Moedas): Esc, clique fora, foco preso, filtro, "Restaurar padrão";
+                     Botão "Calculadora" no lado oposto (modal): valor × reais/unidade da origem ÷ reais/unidade do
+                     destino (real incluído; cotação cruzada, sem spread/IOF, procedência de cada cotação); aceita
+                     "1.500" (milhar) e "250,75"; última escolha em `ns.fxcalc.v1`.
+  src/Dialog.jsx     modal compartilhado (Fusos, Moedas, Calculadora): Esc, clique fora, foco preso; barra opcional com
+                     filtro e "Restaurar padrão";
                      botão da faixa e preferências {pins, highlight} em localStorage
   src/Almanac.jsx    painéis
                      Tempo (padrão Itu - SP; escolha em localStorage `ns.weatherCity.v2`) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e

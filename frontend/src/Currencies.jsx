@@ -1,12 +1,16 @@
 /* Faixa de câmbio (abaixo dos relógios) + modal "Moedas" com todas as moedas de /api/fx.
    Mesmo funcionamento dos relógios: caixa marcada no modal = quadrado na faixa (um por moeda, sem agrupar, na ordem
    em que foram marcadas); "Destaque" = borda dourada por moeda; preferências em localStorage; botão sempre visível.
-   Valores: 1 unidade em reais, fontes oficiais (BCRA, BNA, BCB); sem valor ⇒ "indisponível", nunca estimado. */
+   Valores: 1 unidade em reais, fontes oficiais (BCRA, BNA, BCB); sem valor ⇒ "indisponível", nunca estimado.
+   "Calculadora" (lado oposto da faixa): conversão entre quaisquer duas moedas (inclusive o real) pela cotação cruzada
+   em reais: valor × (reais por unidade da origem) ÷ (reais por unidade do destino). */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, StripButton, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
 import { Flag } from "./flags.jsx";
 
 const STORE = "ns.fx.v1";
+const CALC_STORE = "ns.fxcalc.v1";
+const BRL = { code: "BRL", name: "Real brasileiro", flag: "br", value: 1, region: "" };
 const DEFAULTS = { pins: ["USD", "EUR", "GBP", "AOA"], highlight: [] };
 const FX_REFRESH_MS = 30 * 60 * 1000;
 
@@ -93,11 +97,21 @@ const CoinIcon = () => (
   </svg>
 );
 
+const CalcIcon = () => (
+  <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
+    <rect x="3" y="1.5" width="10" height="13" />
+    <rect x="5" y="3.5" width="6" height="2.5" />
+    <path d="M5.5 8.5h1M9.5 8.5h1M5.5 10.5h1M9.5 10.5h1M5.5 12.5h1M9.5 12.5h1" />
+  </svg>
+);
+
 export function Currencies() {
   const { fx, failed } = useFx();
   const [prefs, setPrefs] = useState(() => loadPrefs(STORE, DEFAULTS));
   const [open, setOpen] = useState(false);
+  const [calc, setCalc] = useState(false);
   const btnRef = useRef(null);
+  const calcRef = useRef(null);
   useEffect(() => savePrefs(STORE, prefs), [prefs]);
 
   const items = fx?.items || [];
@@ -119,6 +133,10 @@ export function Currencies() {
     setOpen(false);
     btnRef.current?.focus();
   }, []);
+  const closeCalc = useCallback(() => {
+    setCalc(false);
+    calcRef.current?.focus();
+  }, []);
 
   let body;
   if (!anyValue)
@@ -127,11 +145,23 @@ export function Currencies() {
 
   return (
     <div className="border-b border-ink/15" role="group" aria-label="Câmbio em reais">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-1.5 px-4 py-1.5 sm:flex-row sm:px-6">
+      {/* celular: faixa em cima e os dois botões lado a lado embaixo; ≥ 640 px: Calculadora | faixa | Moedas */}
+      <div className="mx-auto flex max-w-[1440px] flex-wrap gap-1.5 px-4 py-1.5 sm:flex-nowrap sm:px-6">
+        <StripButton
+          btnRef={calcRef}
+          open={calc}
+          onOpen={() => setCalc(true)}
+          title="Calculadora de câmbio: converter um valor de uma moeda para outra"
+          icon={<CalcIcon />}
+          label="Calculadora"
+          className="flex-1 sm:w-[6.5rem] sm:flex-none"
+        />
         {body ? (
-          <p className="flex flex-1 items-center text-[10.5px] uppercase tracking-[0.12em] text-ink/45">{body}</p>
+          <p className="order-first flex basis-full items-center text-[10.5px] uppercase tracking-[0.12em] text-ink/45 sm:order-none sm:basis-0 sm:flex-1">
+            {body}
+          </p>
         ) : (
-          <div className="grid flex-1 auto-rows-fr grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-1.5">
+          <div className="order-first grid min-w-0 basis-full auto-rows-fr grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-1.5 sm:order-none sm:basis-0 sm:flex-1">
             {strip.map((it) => (
               <FxBox key={it.code} it={it} fx={fx} hl={highlight.has(it.code)} />
             ))}
@@ -144,7 +174,7 @@ export function Currencies() {
           title="Câmbio de todas as moedas em reais: fixar na faixa e escolher o destaque"
           icon={<CoinIcon />}
           label="Moedas"
-          mobileHint="câmbio em reais"
+          className="flex-1 sm:w-[4.75rem] sm:flex-none"
         />
       </div>
       {anyValue && strip.length > 0 && <FxNote fx={fx} className="mx-auto max-w-[1440px] px-4 pb-1.5 sm:px-6" />}
@@ -160,6 +190,7 @@ export function Currencies() {
           onClose={close}
         />
       )}
+      {calc && <Calculator fx={fx} failed={failed} onClose={closeCalc} />}
     </div>
   );
 }
@@ -274,3 +305,163 @@ const CurrencyList = memo(function CurrencyList({ list, fx, pinSet, highlight, o
     </ul>
   );
 });
+
+/* ----------------------------------------------------------- calculadora */
+
+/** "1.234,56", "1234,56", "1.500" (milhar) ou "12.5" ⇒ número; vazio/ inválido/ negativo ⇒ null. */
+function parseAmount(s) {
+  let v = s.trim().replace(/\s/g, "");
+  if (!v) return null;
+  // padrão brasileiro: vírgula decimal; sem vírgula, "1.500" e "1.000.000" são milhares
+  if (v.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "").replace(",", ".");
+  if (!/^\d*\.?\d+$/.test(v) && !/^\d+\.$/.test(v)) return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** Valor convertido: centavos para valores grandes, ≥ 4 algarismos significativos para os pequenos. */
+function fmtAmount(v) {
+  if (v === 0) return "0,00";
+  if (v >= 100) return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return fmtRate(v);
+}
+
+function loadCalc() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CALC_STORE) || "null");
+    if (v && typeof v.from === "string" && typeof v.to === "string" && typeof v.amount === "string") return v;
+  } catch {
+    /* corrompido ⇒ padrão */
+  }
+  return { amount: "1", from: "USD", to: "BRL" };
+}
+
+function CurrencySelect({ id, label, value, onChange, options, regions }) {
+  const it = options.find((o) => o.code === value);
+  return (
+    <div className="min-w-0 flex-1">
+      <label htmlFor={id} className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">
+        {label}
+      </label>
+      <div className="flex items-center gap-2 border border-ink/30 bg-paper px-2.5 py-1.5 focus-within:border-ink">
+        {it && <Flag cc={it.flag} />}
+        <select
+          id={id}
+          value={value}
+          onChange={(ev) => onChange(ev.target.value)}
+          className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+        >
+          <option value="BRL">Real brasileiro (BRL)</option>
+          {regions.map((r) => (
+            <optgroup key={r} label={r}>
+              {options
+                .filter((o) => o.region === r)
+                .map((o) => (
+                  <option key={o.code} value={o.code} disabled={o.value == null}>
+                    {o.name} ({o.code}){o.value == null ? " — indisponível" : ""}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+function Calculator({ fx, failed, onClose }) {
+  const [st, setSt] = useState(loadCalc);
+  useEffect(() => savePrefs(CALC_STORE, st), [st]);
+  const items = fx?.items || [];
+  const all = [BRL, ...items];
+  const regions = (fx?.regions || []).filter((r) => items.some((i) => i.region === r));
+  const find = (c) => all.find((i) => i.code === c);
+  const from = find(st.from);
+  const to = find(st.to);
+  const amount = parseAmount(st.amount);
+  const ok = from?.value != null && to?.value != null;
+  const rate = ok ? from.value / to.value : null; // 1 origem = rate destino
+  const result = ok && amount != null ? amount * rate : null;
+  const used = [from, to].filter((i) => i && i.code !== "BRL" && i.value != null);
+  const set = (k) => (v) => setSt((s) => ({ ...s, [k]: v }));
+
+  return (
+    <Dialog id="fx-calc-title" kicker="Câmbio · cotações oficiais" title="Calculadora" onClose={onClose} size="max-w-xl">
+      {!items.some((i) => i.value != null) ? (
+        <p className="py-8 text-center text-[12.5px] text-ink/55">
+          {failed || fx ? "Cotações indisponíveis no momento (fontes oficiais não responderam)." : "Carregando cotações oficiais…"}
+        </p>
+      ) : (
+        <div className="py-4">
+          <label htmlFor="fx-calc-amount" className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">
+            Valor
+          </label>
+          <input
+            id="fx-calc-amount"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={st.amount}
+            onChange={(ev) => set("amount")(ev.target.value)}
+            aria-invalid={amount == null}
+            className={
+              "w-full border bg-paper px-2.5 py-1.5 text-[18px] font-semibold tabular-nums outline-none " +
+              (amount == null ? "border-down" : "border-ink/30 focus:border-ink")
+            }
+          />
+          {amount == null && <p className="mt-1 text-[11px] text-down">Informe um valor numérico (ex.: 1, 250 ou 1.500,75).</p>}
+
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+            <CurrencySelect id="fx-calc-from" label="De" value={st.from} onChange={set("from")} options={items} regions={regions} />
+            <button
+              type="button"
+              onClick={() => setSt((s) => ({ ...s, from: s.to, to: s.from }))}
+              aria-label="Inverter moedas"
+              title="Inverter moedas"
+              className="self-center border border-ink/30 px-3 py-1.5 text-[15px] leading-none text-ink/70 hover:border-ink hover:text-ink sm:self-auto sm:py-2"
+            >
+              ⇄
+            </button>
+            <CurrencySelect id="fx-calc-to" label="Para" value={st.to} onChange={set("to")} options={items} regions={regions} />
+          </div>
+
+          <div className="mt-5 border-y-2 border-ink py-3" aria-live="polite">
+            {!ok ? (
+              <p className="text-[13px] italic text-ink/50">Cotação indisponível para a moeda escolhida.</p>
+            ) : (
+              <>
+                <div className="text-[11px] uppercase tracking-[0.12em] text-ink/55">
+                  {amount != null ? amount.toLocaleString("pt-BR", { maximumFractionDigits: 8 }) : "—"} {from.code} =
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 font-display">
+                  <span className="text-[30px] font-bold leading-tight tabular-nums">{result != null ? fmtAmount(result) : "—"}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold">
+                    <Flag cc={to.flag} />
+                    {to.code}
+                  </span>
+                </div>
+                <div className="mt-2 space-y-0.5 text-[11.5px] tabular-nums text-ink/65">
+                  <div>
+                    1 {from.code} = {fmtRate(rate)} {to.code}
+                  </div>
+                  <div>
+                    1 {to.code} = {fmtRate(1 / rate)} {from.code}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {ok && (
+            <p className="mt-3 text-[10.5px] leading-snug text-ink/50">
+              {used.length
+                ? used.map((i) => `${i.code}: R$ ${fmtRate(i.value)} em ${fmtDay(i.date)} (${fx.sources[i.source]?.name || i.source})${i.stale ? " — desatualizada" : ""}`).join(" · ")
+                : "Mesma moeda."}
+              {" · "}Conversão cruzada pelas cotações oficiais em reais; valores de referência, sem spread, tarifas ou IOF.
+            </p>
+          )}
+        </div>
+      )}
+    </Dialog>
+  );
+}
