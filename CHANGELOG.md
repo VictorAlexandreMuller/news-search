@@ -2,6 +2,11 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.5
+- Calculadora de câmbio: a bandeira do Brasil agora aparece quando o real brasileiro é escolhido como moeda de origem ou de destino.
+- Informações das cotações resumidas em uma frase, com um botão "i" que mostra as fontes oficiais (com link), as moedas de cada uma e as datas de referência.
+- Resultado da calculadora redesenhado: valor convertido em destaque, símbolo da moeda, taxa e inversa, e números longos sempre numa linha só.
+
 ## 1.0.4
 - Novas editorias "Tecnologia" e "Tecnologia e IA aplicada ao RH", com fontes especializadas gratuitas (Tecnoblog, Olhar Digital, MIT Technology Review Brasil, TechCrunch, HR Executive, Menos Fios, Xataka e RRHHDigital) e classificação revisada para que cada notícia apareça em uma única editoria.
 - Painéis editoriais: previsão do tempo (padrão Itu - SP), agenda de datas da ONU e feriados nacionais, e Google Doodles recentes.

@@ -491,7 +491,7 @@ function loadCalc() {
 }
 
 function CurrencySelect({ id, label, value, onChange, options, regions }) {
-  const it = options.find((o) => o.code === value);
+  const it = value === BRL.code ? BRL : options.find((o) => o.code === value);
   return (
     <div className="min-w-0 flex-1">
       <label htmlFor={id} className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">
