@@ -430,8 +430,8 @@ function Doodles() {
   );
 }
 
-/** Tempo, agenda e Doodles: na coluna direita (≥ 1280 px; `part` "top" = tempo acima do câmbio, "bottom" = agenda
-    e Doodles abaixo dele) ou em grade recolhível nas telas menores. */
+/** Tempo, agenda e Doodles: na coluna direita (≥ 1280 px; `part` "top" = tempo, "bottom" = agenda e Doodles;
+    o câmbio fica na faixa abaixo dos relógios, em Currencies.jsx) ou em grade recolhível nas telas menores. */
 export function AlmanacPanels({ compact = false, part = "bottom" }) {
   // só a variante visível é montada (evita buscas duplicadas entre a coluna direita e a grade compacta)
   const wide = useWide();

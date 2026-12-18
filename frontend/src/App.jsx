@@ -4,6 +4,7 @@ import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
 import { AlmanacPanels } from "./Almanac.jsx";
 import { Clocks } from "./Clocks.jsx";
+import { Currencies } from "./Currencies.jsx";
 import {
   ACCESS_ORDER,
   EMPTY_FILTERS,
@@ -19,7 +20,6 @@ import {
 
 const PAGE = 50;
 const NONE = "__none__";
-const FX_REFRESH_MS = 30 * 60 * 1000;
 const STATE_ORDER = [
   ["parcial", "Parciais"],
   ["sem notícias", "Sem notícias no período"],
@@ -32,7 +32,6 @@ const STATE_ORDER = [
 const fmtDateLong = (d) =>
   d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 const fmtTime = (d) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-const fmtDay = (iso) => (iso ? iso.split("-").reverse().slice(0, 2).join("/") : "");
 const fmtNum = (n) => n.toLocaleString("pt-BR");
 
 function addDays(iso, n) {
@@ -72,153 +71,6 @@ function SectionTitle({ children, aside }) {
   );
 }
 
-/* ---------------------------------------------------------------- câmbio */
-
-function useFx() {
-  const [fx, setFx] = useState(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let t;
-    const load = () =>
-      fetch("/api/fx")
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((d) => {
-          setFx(d);
-          setFailed(false);
-        })
-        .catch(() => setFailed(true))
-        .finally(() => (t = setTimeout(load, FX_REFRESH_MS)));
-    load();
-    return () => clearTimeout(t);
-  }, []);
-  return { fx, failed };
-}
-
-/** Precisão dinâmica: ≥ 4 algarismos significativos (PYG, KRW, COP… nunca aparecem como R$ 0,00). */
-function fmtRate(v) {
-  const digits = v >= 1 ? 4 : Math.min(8, Math.max(4, Math.ceil(-Math.log10(v)) + 3));
-  return v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-const fmtStamp = (iso) =>
-  new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
-
-function fxTitle(it, fx) {
-  if (it.value == null) return `${it.name} (${it.code}) — cotação indisponível nas fontes oficiais consultadas`;
-  return `${it.name}: 1 ${it.code} = R$ ${fmtRate(it.value)} — cotação de ${fmtDay(it.date)} (${fx.sources[it.source]?.name || it.source})${
-    it.prev_date ? `; variação contra ${fmtDay(it.prev_date)}` : "; variação disponível após o próximo dia de coleta"
-  }${it.stale ? "; DESATUALIZADA (fonte sem publicação recente)" : ""}`;
-}
-
-function FxChange({ it }) {
-  const up = it.change_pct != null && it.change_pct > 0.0005;
-  const down = it.change_pct != null && it.change_pct < -0.0005;
-  return (
-    <span className={"whitespace-nowrap text-[11px] font-medium tabular-nums " + (up ? "text-up" : down ? "text-down" : "text-ink/40")}>
-      {it.change_pct == null
-        ? "—"
-        : `${up ? "▲" : down ? "▼" : "■"} ${Math.abs(it.change_pct).toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}%`}
-    </span>
-  );
-}
-
-function FxStatus({ fx, failed }) {
-  return (
-    <div className="px-4 py-2.5 text-xs text-ink/50">
-      {failed || fx ? "Cotações indisponíveis no momento (fontes oficiais não responderam)." : "Carregando cotações oficiais…"}
-    </div>
-  );
-}
-
-function FxNote({ fx, className = "" }) {
-  const items = (fx?.items || []).filter((i) => i.value != null);
-  if (!items.length) return null;
-  const dates = [...new Set(items.map((i) => i.date))].sort();
-  const srcUsed = [...new Set(items.map((i) => i.source))];
-  const down = Object.keys(fx.errors || {}).map((k) => fx.sources[k]?.name.split(" · ")[0] || k);
-  const missing = fx.items.filter((i) => i.value == null).length;
-  const stale = fx.items.filter((i) => i.stale).length;
-  return (
-    <div className={"text-[10px] leading-snug tracking-wide text-ink/45 " + className}>
-      Cotações oficiais reais, 1 unidade em reais · {srcUsed.map((s) => fx.sources[s]?.name).join(" · ")} · referência{" "}
-      {dates.map(fmtDay).join(", ")} · atualizado em {fmtStamp(fx.fetched_at)} (a cada 30 min)
-      {down.length ? ` · fonte indisponível agora: ${down.join(", ")}` : ""}
-      {missing ? ` · ${missing} sem cotação` : ""}
-      {stale ? ` · ${stale} desatualizada${stale > 1 ? "s" : ""}` : ""}
-      {fx.stale ? " · fontes indisponíveis agora: última cotação obtida" : ""}
-    </div>
-  );
-}
-
-function FxRow({ it, fx, compact }) {
-  const off = it.value == null;
-  return (
-    <div data-fx={it.code} className="border-b border-ink/15 py-2 last:border-b-0" title={fxTitle(it, fx)}>
-      <div className="flex items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.1em]">
-        <span className="inline-flex min-w-0 items-center gap-1.5">
-          <Flag cc={it.flag} />
-          <span className="truncate font-semibold text-ink/80">{it.name}</span>
-        </span>
-        <span className="shrink-0 text-ink/45">{compact ? it.code : `${it.code}/BRL`}</span>
-      </div>
-      <div className="mt-0.5 flex items-baseline justify-between gap-2">
-        {off ? (
-          <span className="text-[12px] italic text-ink/40">indisponível</span>
-        ) : (
-          <span className={"whitespace-nowrap text-[14.5px] font-semibold tabular-nums " + (it.stale ? "text-ink/50" : "")}>
-            R$ {fmtRate(it.value)}
-            {it.stale && <span className="ml-1.5 text-[9.5px] font-medium uppercase tracking-[0.1em] text-down">desatualizada</span>}
-          </span>
-        )}
-        {!off && <FxChange it={it} />}
-      </div>
-    </div>
-  );
-}
-
-/** Câmbio em seções regionais: coluna fixa à direita no desktop; grade compacta abaixo do título em telas menores. */
-function FxStack({ fx, failed, compact = false }) {
-  const [all, setAll] = useState(false);
-  const items = fx?.items || [];
-  const regions = (fx?.regions || []).filter((r) => items.some((i) => i.region === r));
-  const shown = compact && !all ? regions.slice(0, 1) : regions;
-  return (
-    <section aria-label="Câmbio em reais" className={compact ? "border-b border-ink pb-3" : "border-y-2 border-ink"}>
-      <div className="flex items-baseline gap-2 border-b border-ink/20 py-2">
-        <span className="font-display text-[17px] font-bold italic">Câmbio</span>
-        <span className="text-[10px] uppercase tracking-[0.15em] text-ink/50">em reais</span>
-        {compact && regions.length > 1 && (
-          <button
-            type="button"
-            onClick={() => setAll(!all)}
-            aria-expanded={all}
-            className="ml-auto text-[11px] font-semibold uppercase tracking-[0.14em]"
-          >
-            {all ? "Principais −" : `Todas as moedas (${items.length}) +`}
-          </button>
-        )}
-      </div>
-      {!items.some((i) => i.value != null) ? (
-        <FxStatus fx={fx} failed={failed} />
-      ) : (
-        shown.map((r) => (
-          <div key={r} data-fx-region={r}>
-            <div className="border-b border-ink/30 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/60">{r}</div>
-            <div className={compact ? "grid grid-cols-2 gap-x-5 sm:grid-cols-4" : ""}>
-              {items
-                .filter((i) => i.region === r)
-                .map((it) => (
-                  <FxRow key={it.code} it={it} fx={fx} compact={compact} />
-                ))}
-            </div>
-          </div>
-        ))
-      )}
-      <FxNote fx={fx} className={compact ? "pt-2" : "border-t border-ink/20 py-2"} />
-    </section>
-  );
-}
-
 /* ------------------------------------------------------------- aplicação */
 
 export default function App() {
@@ -236,7 +88,6 @@ export default function App() {
   const [updatedAt, setUpdatedAt] = useState(null);
   const [now, setNow] = useState(() => new Date());
   const timer = useRef(null);
-  const { fx, failed: fxFailed } = useFx();
   const upd = useUpdate();
 
   useEffect(() => {
@@ -383,6 +234,7 @@ export default function App() {
         </div>
       </div>
       <Clocks />
+      <Currencies />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         {/* masthead */}
@@ -393,9 +245,8 @@ export default function App() {
           </h1>
         </header>
 
-        {/* sem coluna direita (< 1280 px): câmbio em grade compacta abaixo do título */}
+        {/* sem coluna direita (< 1280 px): painéis editoriais abaixo do título */}
         <div className="xl:hidden">
-          <FxStack fx={fx} failed={fxFailed} compact />
           <AlmanacPanels compact />
         </div>
 
@@ -606,7 +457,6 @@ export default function App() {
 
         <aside className="side-scroll hidden min-w-0 xl:sticky xl:top-4 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
           <AlmanacPanels part="top" />
-          <FxStack fx={fx} failed={fxFailed} />
           <AlmanacPanels />
         </aside>
         </div>

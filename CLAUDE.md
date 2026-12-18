@@ -81,10 +81,8 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/App.jsx        layout editorial (jornal): faixa institucional, masthead, pesquisa (mesmo desenho do "Refinar
                      resultados": listas com caixas, todos/limpar), coluna esquerda fixa (status + filtros dinâmicos;
                      recolhível abaixo de 1024 px). Bandeiras sempre coloridas. "Fontes de Busca" agrupadas por país. Filtros pós-pesquisa
-                     separados: "Origem do veículo" e "País do acontecimento". Câmbio (29 moedas em seções regionais,
-                     precisão dinâmica ≥ 4 algarismos significativos) em coluna fixa à direita com rolagem própria
-                     (≥1280 px; abaixo disso, grade compacta sob o título só com as prioritárias + "Todas as moedas"),
-                     editorias (paginação de 50) com cabeçalho fixo por editoria (position: sticky, sem listener de
+                     separados: "Origem do veículo" e "País do acontecimento". Coluna direita (≥1280 px, rolagem
+                     própria): painéis do Almanac.jsx. Editorias (paginação de 50) com cabeçalho fixo por editoria (position: sticky, sem listener de
                      rolagem: título + contador + cabeçalho da tabela; cabeçalho e corpo são tabelas separadas com o
                      mesmo <colgroup> ⇒ colunas alinhadas; no celular, linhas empilhadas e a legenda fica no título).
                      Filtro "Acesso" e opção inicial "Somente notícias gratuitas" (`free_only`, filtrada no servidor).
@@ -97,9 +95,15 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      deslocamento; preferências em localStorage `ns.clocks.v1`, "Restaurar padrão". Intl, 1 s, sem serviço
                      externo. `src/tzcountries.js` é gerado do `zone.tab` do tzdata do venv (Antártida excluída): ao
                      atualizar o tzdata, regerar (script em Python de poucas linhas: código, fuso, comentário).
+  src/Currencies.jsx faixa de câmbio logo abaixo dos relógios, mesmo funcionamento: botão "Moedas" (sempre visível) abre modal
+                     com as 29 moedas de /api/fx por região; caixa = um quadrado por moeda na faixa (sem agrupar, na ordem
+                     em que foi marcada), "Destaque" por moeda; localStorage `ns.fx.v1` (padrão USD, EUR, GBP, AOA).
+                     Precisão dinâmica (≥ 4 algarismos significativos); procedência (fontes, datas, avisos) sob a faixa.
+  src/Dialog.jsx     modal compartilhado (Fusos, Moedas): Esc, clique fora, foco preso, filtro, "Restaurar padrão";
+                     botão da faixa e preferências {pins, highlight} em localStorage
   src/Almanac.jsx    painéis
                      Tempo (padrão Itu - SP; escolha em localStorage `ns.weatherCity.v2`) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e
-                     Doodles abaixo do câmbio (≥1280 px); abaixo disso, bloco recolhível. Só a variante visível é montada
+                     Doodles abaixo (≥1280 px); abaixo disso, bloco recolhível. Só a variante visível é montada
                      (matchMedia), cada painel busca sozinho, com atualização periódica, e falha vira "indisponível"
   src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
   src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)

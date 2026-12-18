@@ -3,6 +3,7 @@
    caixa de seleção fixa aquele país/fuso na faixa principal. O destaque (borda dourada) é escolhido por fuso.
    Tudo local: Intl + fusos IANA (horário de verão automático), preferências em localStorage. */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Dialog, StripButton, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
 import { Flag, Globe } from "./flags.jsx";
 import { COUNTRY_ZONES, TZ_VERSION } from "./tzcountries.js";
 
@@ -38,7 +39,6 @@ const BR_REGIONS = {
 const BR_ORDER = Object.keys(BR_REGIONS);
 
 const dayKey = (d, tz) => d.toLocaleDateString("en-CA", { timeZone: tz });
-const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 let names;
 function countryName(cc) {
@@ -124,19 +124,9 @@ function buildWorld(now) {
 
 const isPinned = (e, pins) => e.zones.some((z) => pins.has(`${e.cc}|${z}`));
 
-function loadPrefs() {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (v && Array.isArray(v.pins) && Array.isArray(v.highlight)) return v;
-  } catch {
-    /* preferências corrompidas ⇒ padrão */
-  }
-  return DEFAULTS;
-}
-
 export function Clocks() {
   const [now, setNow] = useState(() => new Date());
-  const [prefs, setPrefs] = useState(loadPrefs);
+  const [prefs, setPrefs] = useState(() => loadPrefs(STORE, DEFAULTS));
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
 
@@ -149,13 +139,7 @@ export function Clocks() {
     tick();
     return () => clearTimeout(t);
   }, []);
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(prefs));
-    } catch {
-      /* armazenamento indisponível */
-    }
-  }, [prefs]);
+  useEffect(() => savePrefs(STORE, prefs), [prefs]);
 
   const minute = Math.floor(now.getTime() / 60000);
   const world = useMemo(() => buildWorld(new Date(minute * 60000)), [minute]);
@@ -208,19 +192,15 @@ export function Clocks() {
             Nenhum fuso fixado na faixa · escolha os países em “Fusos”
           </p>
         )}
-        <button
-          ref={btnRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={open}
+        <StripButton
+          btnRef={btnRef}
+          open={open}
+          onOpen={() => setOpen(true)}
           title="Fusos horários de todos os países: fixar na faixa e escolher o destaque"
-          className="flex shrink-0 items-center justify-center gap-1.5 border border-ink/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/75 hover:border-ink hover:text-ink sm:w-[4.75rem] sm:flex-col sm:gap-1 sm:px-1"
-        >
-          <Globe className="h-4 w-4" />
-          <span>Fusos</span>
-          <span className="sm:hidden">· todos os países</span>
-        </button>
+          icon={<Globe className="h-4 w-4" />}
+          label="Fusos"
+          mobileHint="todos os países"
+        />
       </div>
       {open && (
         <ZonesModal
@@ -291,116 +271,43 @@ function ClockBox({ g, now, ref0, hl }) {
 
 function ZonesModal({ world, now, ref0, pins, highlight, onPin, onHighlight, onReset, onClose }) {
   const [q, setQ] = useState("");
-  const inputRef = useRef(null);
-  const boxRef = useRef(null);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const key = (ev) => {
-      if (ev.key === "Escape") {
-        ev.preventDefault();
-        onClose();
-      } else if (ev.key === "Tab" && boxRef.current) {
-        // foco preso no diálogo
-        const f = boxRef.current.querySelectorAll("button, input");
-        if (!f.length) return;
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (ev.shiftKey && document.activeElement === first) {
-          ev.preventDefault();
-          last.focus();
-        } else if (!ev.shiftKey && document.activeElement === last) {
-          ev.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener("keydown", key);
-    };
-  }, [onClose]);
-
   const fq = fold(q.trim());
   const shown = fq ? world.map((g) => ({ ...g, entries: g.entries.filter((e) => e.search.includes(fq)) })).filter((g) => g.entries.length) : world;
   const countries = new Set(world.flatMap((g) => g.entries.map((e) => e.cc)).filter((c) => c !== UTC)).size;
   const pinnedCount = world.reduce((n, g) => n + g.entries.filter((e) => isPinned(e, pins)).length, 0);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/55 p-3 sm:items-center sm:p-6"
-      onMouseDown={(ev) => ev.target === ev.currentTarget && onClose()}
+    <Dialog
+      id="tz-title"
+      kicker={`Relógios · ${countries} países e territórios · ${world.length} fusos · tzdata ${TZ_VERSION}`}
+      title="Fusos horários do mundo"
+      onClose={onClose}
+      query={q}
+      onQuery={setQ}
+      placeholder="Filtrar país, território ou estado…"
+      onReset={onReset}
+      help={
+        <>
+          <span className="font-semibold text-ink/80">Caixa marcada</span> fixa o país na faixa de relógios ·{" "}
+          <span className="font-semibold text-ink/80">Destaque</span> aplica a borda dourada ao fuso.
+          <span className="ml-1 whitespace-nowrap">{pinnedCount} fixado{pinnedCount === 1 ? "" : "s"}.</span>
+        </>
+      }
     >
-      <div
-        ref={boxRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tz-title"
-        className="flex max-h-[92vh] w-full max-w-6xl flex-col border border-ink bg-paper shadow-[6px_6px_0_0_rgba(20,20,20,0.85)]"
-      >
-        <div className="flex items-start justify-between gap-4 border-b-[3px] border-double border-ink px-5 pb-3 pt-4 sm:px-6">
-          <div>
-            <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink/55">
-              Relógios · {countries} países e territórios · {world.length} fusos · tzdata {TZ_VERSION}
-            </div>
-            <h2 id="tz-title" className="mt-1 font-display text-[26px] font-bold leading-tight sm:text-[28px]">
-              Fusos horários do mundo
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="mt-1 border border-ink px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-ink hover:text-paper"
-          >
-            Fechar ✕
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/15 px-5 py-2.5 sm:px-6">
-          <input
-            ref={inputRef}
-            type="search"
-            value={q}
-            onChange={(ev) => setQ(ev.target.value)}
-            placeholder="Filtrar país, território ou estado…"
-            aria-label="Filtrar países"
-            className="w-full max-w-xs border border-ink/30 bg-paper px-2.5 py-1.5 text-[12.5px] outline-none focus:border-ink"
-          />
-          <p className="flex-1 text-[11px] leading-snug text-ink/60">
-            <span className="font-semibold text-ink/80">Caixa marcada</span> fixa o país na faixa de relógios ·{" "}
-            <span className="font-semibold text-ink/80">Destaque</span> aplica a borda dourada ao fuso.
-            <span className="ml-1 whitespace-nowrap">{pinnedCount} fixado{pinnedCount === 1 ? "" : "s"}.</span>
-          </p>
-          <button
-            type="button"
-            onClick={onReset}
-            className="border border-ink/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/70 hover:border-ink hover:text-ink"
-          >
-            Restaurar padrão
-          </button>
-        </div>
-
-        <div className="overflow-y-auto px-5 pb-5 sm:px-6">
-          {shown.length === 0 && <p className="py-8 text-center text-[12.5px] text-ink/55">Nenhum país encontrado.</p>}
-          {shown.map((g) => (
-            <ZoneSection
-              key={g.off}
-              g={g}
-              now={now}
-              ref0={ref0}
-              hl={highlight.has(g.off)}
-              pins={pins}
-              onPin={onPin}
-              onHighlight={onHighlight}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+      {shown.length === 0 && <p className="py-8 text-center text-[12.5px] text-ink/55">Nenhum país encontrado.</p>}
+      {shown.map((g) => (
+        <ZoneSection
+          key={g.off}
+          g={g}
+          now={now}
+          ref0={ref0}
+          hl={highlight.has(g.off)}
+          pins={pins}
+          onPin={onPin}
+          onHighlight={onHighlight}
+        />
+      ))}
+    </Dialog>
   );
 }
 
