@@ -98,7 +98,8 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/Currencies.jsx faixa de câmbio logo abaixo dos relógios, mesmo funcionamento: botão "Moedas" (sempre visível) abre modal
                      com as 29 moedas de /api/fx por região; caixa = um quadrado por moeda na faixa (sem agrupar, na ordem
                      em que foi marcada), "Destaque" por moeda; localStorage `ns.fx.v1` (padrão USD, EUR, GBP, AOA).
-                     Precisão dinâmica (≥ 4 algarismos significativos); procedência (fontes, datas, avisos) sob a faixa.
+                     Precisão dinâmica (≥ 4 algarismos significativos). Sob a faixa: frase curta + "i" (balão com as fontes, link
+                     para o site oficial, moedas e datas de referência); avisos de falha/desatualização sempre visíveis.
                      Botão "Calculadora" no lado oposto (modal): valor × reais/unidade da origem ÷ reais/unidade do
                      destino (real incluído; cotação cruzada, sem spread/IOF, procedência de cada cotação); aceita
                      "1.500" (milhar) e "250,75"; última escolha em `ns.fxcalc.v1`.

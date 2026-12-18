@@ -68,24 +68,124 @@ function Rate({ it, className = "" }) {
   return <span className={"whitespace-nowrap font-semibold tabular-nums " + (it.stale ? "text-ink/50 " : "") + className}>R$ {fmtRate(it.value)}</span>;
 }
 
-/** Procedência: fontes, datas de referência e avisos (fonte fora do ar, sem cotação, desatualizada). */
+const REFRESH_TEXT = `a cada ${FX_REFRESH_MS / 60000} minutos`;
+
+/** Procedência em uma linha curta; fontes (com link para o site oficial), datas e detalhes no balão do "i".
+    Avisos (fonte fora do ar, sem cotação, desatualizada) continuam visíveis na linha: nunca ficam escondidos. */
 function FxNote({ fx, className = "" }) {
   const items = (fx?.items || []).filter((i) => i.value != null);
   if (!items.length) return null;
-  const dates = [...new Set(items.map((i) => i.date))].sort();
-  const srcUsed = [...new Set(items.map((i) => i.source))];
   const down = Object.keys(fx.errors || {}).map((k) => fx.sources[k]?.name.split(" · ")[0] || k);
   const missing = fx.items.filter((i) => i.value == null).length;
   const stale = fx.items.filter((i) => i.stale).length;
+  const warn = [
+    fx.stale && "fontes indisponíveis agora: última cotação obtida",
+    down.length && `fonte indisponível agora: ${down.join(", ")}`,
+    missing && `${missing} sem cotação`,
+    stale && `${stale} desatualizada${stale > 1 ? "s" : ""}`,
+  ].filter(Boolean);
   return (
-    <div className={"text-[10px] leading-snug tracking-wide text-ink/45 " + className}>
-      Cotações oficiais reais, 1 unidade em reais · {srcUsed.map((s) => fx.sources[s]?.name).join(" · ")} · referência{" "}
-      {dates.map(fmtDay).join(", ")} · atualizado em {fmtStamp(fx.fetched_at)} (a cada 30 min)
-      {down.length ? ` · fonte indisponível agora: ${down.join(", ")}` : ""}
-      {missing ? ` · ${missing} sem cotação` : ""}
-      {stale ? ` · ${stale} desatualizada${stale > 1 ? "s" : ""}` : ""}
-      {fx.stale ? " · fontes indisponíveis agora: última cotação obtida" : ""}
+    <div className={"flex flex-wrap items-center gap-x-1.5 text-[10px] leading-snug tracking-wide text-ink/45 " + className}>
+      <span>Cotações Oficiais cruzadas com o Real Brasileiro. Atualizado automaticamente {REFRESH_TEXT}.</span>
+      <FxSources fx={fx} items={items} />
+      {warn.length > 0 && <span className="text-down">{warn.join(" · ")}</span>}
     </div>
+  );
+}
+
+/** Balão das fontes: abre ao passar o mouse ou ao clicar/tocar; Esc ou clique fora fecha. */
+function FxSources({ fx, items }) {
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [right, setRight] = useState(false); // abre para a esquerda se não couber à direita do "i"
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const r = ref.current?.getBoundingClientRect();
+    setRight(!!r && r.left + 336 > document.documentElement.clientWidth - 16);
+    const close = () => {
+      setOpen(false);
+      setPinned(false);
+    };
+    const out = (e) => ref.current && !ref.current.contains(e.target) && close();
+    // captura: o Esc fecha só o balão, não o modal "Moedas" em que ele pode estar
+    const esc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close();
+      }
+    };
+    document.addEventListener("pointerdown", out);
+    document.addEventListener("keydown", esc, true);
+    return () => {
+      document.removeEventListener("pointerdown", out);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [open]);
+
+  const bySource = [...new Set(items.map((i) => i.source))].map((s) => {
+    const [name, ...desc] = (fx.sources[s]?.name || s).split(" · ");
+    const list = items.filter((i) => i.source === s);
+    return { s, name, desc: desc.join(" · "), url: fx.sources[s]?.url, codes: list.map((i) => i.code), dates: [...new Set(list.map((i) => i.date))].sort() };
+  });
+
+  return (
+    <span
+      ref={ref}
+      className="relative inline-flex align-middle"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && !pinned && setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label="Fontes das cotações"
+        aria-expanded={open}
+        onClick={() => {
+          setPinned(!pinned || !open);
+          setOpen(!(pinned && open));
+        }}
+        className="inline-flex h-[15px] w-[15px] items-center justify-center border border-ink/45 font-sans text-[10px] font-bold normal-case leading-none tracking-normal text-ink/70 hover:border-ink hover:text-ink"
+      >
+        i
+      </button>
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Fontes das cotações"
+          className={"absolute top-full z-40 mt-2 w-[21rem] " + (right ? "right-0" : "left-0") + " max-w-[calc(100vw-2rem)] border border-ink bg-paper p-3 text-left font-sans normal-case tracking-normal shadow-[4px_4px_0_rgb(20_20_20/0.12)]"}
+        >
+          <div className="mb-2 border-b border-ink pb-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink">
+            Fontes das cotações
+          </div>
+          <ul className="space-y-2">
+            {bySource.map((b) => (
+              <li key={b.s} className="text-[12px] leading-snug text-ink/75">
+                {b.url ? (
+                  <a
+                    href={b.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink"
+                  >
+                    {b.name} ↗
+                  </a>
+                ) : (
+                  <span className="font-semibold text-ink">{b.name}</span>
+                )}
+                {b.desc && <span> · {b.desc}</span>}
+                <div className="mt-0.5 text-[10.5px] text-ink/55">
+                  {b.codes.length} moeda{b.codes.length > 1 ? "s" : ""}: {b.codes.join(", ")} · referência {b.dates.map(fmtDay).join(", ")}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2.5 border-t border-ink/20 pt-2 text-[10.5px] leading-snug text-ink/55">
+            Valor de 1 unidade em reais; moedas de outras fontes são cruzadas com o real. Última atualização em{" "}
+            {fmtStamp(fx.fetched_at)}.
+          </p>
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -319,11 +419,65 @@ function parseAmount(s) {
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-/** Valor convertido: centavos para valores grandes, ≥ 4 algarismos significativos para os pequenos. */
-function fmtAmount(v) {
-  if (v === 0) return "0,00";
-  if (v >= 100) return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return fmtRate(v);
+/** Casas decimais do valor convertido: centavos a partir de 100; abaixo disso, ≥ 4 algarismos significativos. */
+const resultDigits = (v) => (v === 0 || v >= 100 ? 2 : v >= 1 ? 4 : Math.min(8, Math.max(4, Math.ceil(-Math.log10(v)) + 3)));
+
+/** Valor monetário em partes (símbolo, inteiro, decimais) para tipografia de painel financeiro. */
+function moneyParts(v, code, digits) {
+  const opts = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+  let parts;
+  try {
+    parts = new Intl.NumberFormat("pt-BR", { ...opts, style: "currency", currency: code }).formatToParts(v);
+  } catch {
+    parts = new Intl.NumberFormat("pt-BR", opts).formatToParts(v);
+  }
+  let sym = "";
+  let int = "";
+  let frac = "";
+  for (const p of parts) {
+    if (p.type === "currency") sym = p.value;
+    else if (p.type === "integer" || p.type === "group") int += p.value;
+    else if (p.type === "decimal" || p.type === "fraction") frac += p.value;
+  }
+  return { sym: sym === code ? "" : sym, int, frac }; // sem símbolo próprio (ex.: AOA) ⇒ só o código ao lado
+}
+
+function Money({ v, code, digits, big }) {
+  if (v == null) return <span className="text-ink/30">—</span>;
+  const { sym, int, frac } = moneyParts(v, code, digits);
+  return (
+    <>
+      {sym && <span className={"mr-1.5 font-sans font-semibold " + (big ? "text-[0.42em] text-ink/55" : "text-[0.55em] text-ink/45")}>{sym}</span>}
+      {int}
+      <span className={big ? "text-[0.58em] text-ink/55" : "text-[0.7em] text-ink/50"}>{frac}</span>
+    </>
+  );
+}
+
+/** Uma perna da conversão: rótulo e moeda na linha de cima; valor em destaque com a largura toda, numa linha só
+    (fonte ajustada ao comprimento do número pela largura do contêiner, nunca quebra no meio). */
+function Leg({ label, it, v, digits, big }) {
+  const p = v == null ? null : moneyParts(v, it.code, digits);
+  const len = p ? p.sym.length * 0.5 + p.int.length + p.frac.length * 0.6 : 1;
+  const fontSize = `min(${big ? "2.75rem" : "1.6rem"}, ${(150 / Math.max(len, 1)).toFixed(1)}cqi)`;
+  return (
+    <div className={"@container px-4 sm:px-5 " + (big ? "bg-gold/5 pb-4 pt-5" : "pb-5 pt-3.5")}>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={"text-[10px] font-semibold uppercase tracking-[0.18em] " + (big ? "text-gold" : "text-ink/50")}>{label}</span>
+        <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-semibold tracking-[0.08em]">
+          <Flag cc={it.flag} />
+          {it.code}
+          <span className="hidden truncate text-[10px] font-normal uppercase text-ink/50 sm:inline">· {it.name}</span>
+        </span>
+      </div>
+      <div
+        className={"mt-2 whitespace-nowrap font-display font-bold leading-none lining-nums tabular-nums " + (big ? "text-ink" : "text-ink/75")}
+        style={{ fontSize }}
+      >
+        <Money v={v} code={it.code} digits={digits} big={big} />
+      </div>
+    </div>
+  );
 }
 
 function loadCalc() {
@@ -382,6 +536,8 @@ function Calculator({ fx, failed, onClose }) {
   const ok = from?.value != null && to?.value != null;
   const rate = ok ? from.value / to.value : null; // 1 origem = rate destino
   const result = ok && amount != null ? amount * rate : null;
+  // casas do próprio valor digitado (mín. 2, máx. 8): 250,75 ⇒ 2; 0,125 ⇒ 3
+  const amountDigits = amount == null ? 2 : Math.min(8, Math.max(2, /e/.test(String(amount)) ? 8 : (String(amount).split(".")[1] || "").length));
   const used = [from, to].filter((i) => i && i.code !== "BRL" && i.value != null);
   const set = (k) => (v) => setSt((s) => ({ ...s, [k]: v }));
 
@@ -425,40 +581,55 @@ function Calculator({ fx, failed, onClose }) {
             <CurrencySelect id="fx-calc-to" label="Para" value={st.to} onChange={set("to")} options={items} regions={regions} />
           </div>
 
-          <div className="mt-5 border-y-2 border-ink py-3" aria-live="polite">
+          <div className="mt-6" aria-live="polite">
             {!ok ? (
-              <p className="text-[13px] italic text-ink/50">Cotação indisponível para a moeda escolhida.</p>
+              <p className="border-2 border-ink/20 px-4 py-6 text-center text-[13px] italic text-ink/50">
+                Cotação indisponível para a moeda escolhida.
+              </p>
             ) : (
-              <>
-                <div className="text-[11px] uppercase tracking-[0.12em] text-ink/55">
-                  {amount != null ? amount.toLocaleString("pt-BR", { maximumFractionDigits: 8 }) : "—"} {from.code} =
-                </div>
-                <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 font-display">
-                  <span className="text-[30px] font-bold leading-tight tabular-nums">{result != null ? fmtAmount(result) : "—"}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold">
-                    <Flag cc={to.flag} />
-                    {to.code}
+              <div className="border-2 border-ink">
+                <Leg label="Você converte" it={from} v={amount} digits={amountDigits} />
+                <div className="relative border-t border-ink/25" aria-hidden="true">
+                  <span className="absolute left-1/2 top-0 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-ink bg-paper text-[13px] leading-none">
+                    ↓
                   </span>
                 </div>
-                <div className="mt-2 space-y-0.5 text-[11.5px] tabular-nums text-ink/65">
-                  <div>
-                    1 {from.code} = {fmtRate(rate)} {to.code}
+                <Leg label="Valor equivalente" it={to} v={result} digits={result != null ? resultDigits(result) : 2} big />
+                <dl className="grid grid-cols-1 border-t-2 border-ink text-[12px] tabular-nums sm:grid-cols-2">
+                  <div className="border-b border-ink/20 px-4 py-2.5 sm:border-b-0 sm:border-r sm:px-5">
+                    <dt className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-ink/45">Taxa</dt>
+                    <dd className="mt-0.5 text-ink/75">
+                      1 {from.code} = <span className="font-semibold text-ink">{fmtRate(rate)}</span> {to.code}
+                    </dd>
                   </div>
-                  <div>
-                    1 {to.code} = {fmtRate(1 / rate)} {from.code}
+                  <div className="px-4 py-2.5 sm:px-5">
+                    <dt className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-ink/45">Inversa</dt>
+                    <dd className="mt-0.5 text-ink/75">
+                      1 {to.code} = <span className="font-semibold text-ink">{fmtRate(1 / rate)}</span> {from.code}
+                    </dd>
                   </div>
-                </div>
-              </>
+                </dl>
+              </div>
             )}
           </div>
 
           {ok && (
-            <p className="mt-3 text-[10.5px] leading-snug text-ink/50">
-              {used.length
-                ? used.map((i) => `${i.code}: R$ ${fmtRate(i.value)} em ${fmtDay(i.date)} (${fx.sources[i.source]?.name || i.source})${i.stale ? " — desatualizada" : ""}`).join(" · ")
-                : "Mesma moeda."}
-              {" · "}Conversão cruzada pelas cotações oficiais em reais; valores de referência, sem spread, tarifas ou IOF.
-            </p>
+            <div className="mt-3 space-y-1 text-[10.5px] leading-snug text-ink/50">
+              {used.length > 0 && (
+                <p className="tabular-nums">
+                  Cotações usadas:{" "}
+                  {used.map((i, n) => (
+                    <span key={i.code}>
+                      {n > 0 && " · "}
+                      <span className="font-semibold text-ink/65">{i.code}</span> R$ {fmtRate(i.value)} (
+                      {(fx.sources[i.source]?.name || i.source).split(" · ")[0]}, {fmtDay(i.date)})
+                      {i.stale && <span className="text-down"> desatualizada</span>}
+                    </span>
+                  ))}
+                </p>
+              )}
+              <p>Conversão cruzada pelas cotações oficiais em reais. Valores de referência, sem spread, tarifas ou IOF.</p>
+            </div>
           )}
         </div>
       )}
