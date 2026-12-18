@@ -123,7 +123,7 @@ async def search(req: SearchReq):
             except Exception:  # noqa: BLE001  erro já registrado no job
                 pass
 
-        asyncio.create_task(runner())
+        job.task = asyncio.create_task(runner())
     while len(JOBS) > 50:
         JOBS.popitem(last=False)
     return {"job_id": jid}
@@ -138,6 +138,20 @@ def search_status(job_id: str, rev: int | None = None):
     if isinstance(job, dict):
         return {**job, "result": None} if rev == job["rev"] else job
     return job.snapshot(rev)
+
+
+@app.post("/api/search/{job_id}/cancel")
+async def search_cancel(job_id: str, request: Request):
+    """Interrompe a pesquisa em andamento (botão "Cancelar pesquisa"); nada parcial vai para o cache."""
+    _local_ui(request)
+    job = JOBS.get(job_id)
+    if job is None:
+        raise HTTPException(404, "Pesquisa não encontrada.")
+    task = getattr(job, "task", None)
+    if isinstance(job, SearchJob) and job.status == "running" and task:
+        task.cancel()
+        job.status, job.stage = "cancelled", "cancelada"
+    return {"status": job["status"] if isinstance(job, dict) else job.status}
 
 
 @app.get("/api/fx")
@@ -251,11 +265,15 @@ async def _immutable_assets(request, call_next):
     resp = await call_next(request)
     if request.url.path.startswith("/assets/"):
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif request.url.path.startswith("/clima/"):  # paisagens do painel de tempo (nome sem hash): 1 dia
+        resp.headers["Cache-Control"] = "public, max-age=86400"
     return resp
 
 
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    if (DIST / "clima").is_dir():
+        app.mount("/clima", StaticFiles(directory=DIST / "clima"), name="clima")
 
     @app.get("/")
     def index():

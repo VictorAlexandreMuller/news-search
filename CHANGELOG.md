@@ -4,6 +4,10 @@ Cada versão publicada usa a seção correspondente abaixo como texto de "Novida
 
 ## 1.0.5
 - Calculadora de câmbio: a bandeira do Brasil agora aparece quando o real brasileiro é escolhido como moeda de origem ou de destino.
+- Nova tela inicial: tarja com o resumo do sistema acima do título e três painéis lado a lado (horários internacionais, previsão do tempo e cotações), com agenda da semana e Google Doodles mais bem explicados ao lado da "Pauta da busca".
+- Previsão do tempo com paisagem de fundo conforme a condição atual, diferenciando dia e noite pelo nascer e pôr do sol da cidade; os três dias da previsão podem ser escolhidos para ver a condição de cada um.
+- Moedas e Calculadora viraram botões com ícone e dica explicativa.
+- Pesquisa com acompanhamento real: os filtros recolhem, uma barra mostra o percentual e as fontes já processadas, e os resultados abrem numa tela própria quando a busca termina. É possível cancelar a pesquisa em andamento e editá-la depois sem perder as seleções.
 
 ## 1.0.4
 - Novas editorias "Tecnologia" e "Tecnologia e IA aplicada ao RH", com fontes especializadas gratuitas (Tecnoblog, Olhar Digital, MIT Technology Review Brasil, TechCrunch, HR Executive, Menos Fios, Xataka e RRHHDigital) e classificação revisada para que cada notícia apareça em uma única editoria.

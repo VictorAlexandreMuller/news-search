@@ -5,7 +5,7 @@
    "Calculadora" (lado oposto da faixa): conversão entre quaisquer duas moedas (inclusive o real) pela cotação cruzada
    em reais: valor × (reais por unidade da origem) ÷ (reais por unidade do destino). */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dialog, StripButton, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
+import { Dialog, IconButton, Tick, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
 import { Flag } from "./flags.jsx";
 
 const STORE = "ns.fx.v1";
@@ -244,40 +244,38 @@ export function Currencies() {
   else if (!strip.length) body = "Nenhuma moeda fixada na faixa · escolha as moedas em “Moedas”";
 
   return (
-    <div className="border-b border-ink/15" role="group" aria-label="Câmbio em reais">
-      {/* celular: faixa em cima e os dois botões lado a lado embaixo; ≥ 640 px: Calculadora | faixa | Moedas */}
-      <div className="mx-auto flex max-w-[1440px] flex-wrap gap-1.5 px-4 py-1.5 sm:flex-nowrap sm:px-6">
-        <StripButton
-          btnRef={calcRef}
-          open={calc}
-          onOpen={() => setCalc(true)}
-          title="Calculadora de câmbio: converter um valor de uma moeda para outra"
-          icon={<CalcIcon />}
-          label="Calculadora"
-          className="flex-1 sm:w-[6.5rem] sm:flex-none"
-        />
+    <div role="group" aria-label="Câmbio em reais">
+      {/* faixa de moedas e, na borda direita, os dois botões só com ícone, empilhados: Moedas em cima, Calculadora embaixo */}
+      <div className="flex gap-1.5">
         {body ? (
-          <p className="order-first flex basis-full items-center text-[10.5px] uppercase tracking-[0.12em] text-ink/45 sm:order-none sm:basis-0 sm:flex-1">
-            {body}
-          </p>
+          <p className="flex min-w-0 flex-1 items-center text-[10.5px] uppercase tracking-[0.12em] text-ink/45">{body}</p>
         ) : (
-          <div className="order-first grid min-w-0 basis-full auto-rows-fr grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-1.5 sm:order-none sm:basis-0 sm:flex-1">
+          <div className="grid min-w-0 flex-1 auto-rows-fr grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-1.5">
             {strip.map((it) => (
               <FxBox key={it.code} it={it} fx={fx} hl={highlight.has(it.code)} />
             ))}
           </div>
         )}
-        <StripButton
-          btnRef={btnRef}
-          open={open}
-          onOpen={() => setOpen(true)}
-          title="Câmbio de todas as moedas em reais: fixar na faixa e escolher o destaque"
-          icon={<CoinIcon />}
-          label="Moedas"
-          className="flex-1 sm:w-[4.75rem] sm:flex-none"
-        />
+        <div className="flex shrink-0 flex-col gap-1.5">
+          <IconButton
+            btnRef={btnRef}
+            open={open}
+            onOpen={() => setOpen(true)}
+            label="Moedas"
+            tip="Moedas: ver o câmbio de todas as moedas em reais, escolher as que aparecem aqui e o destaque"
+            icon={<CoinIcon />}
+          />
+          <IconButton
+            btnRef={calcRef}
+            open={calc}
+            onOpen={() => setCalc(true)}
+            label="Calculadora"
+            tip="Calculadora: converter um valor de uma moeda para outra pelas cotações oficiais"
+            icon={<CalcIcon />}
+          />
+        </div>
       </div>
-      {anyValue && strip.length > 0 && <FxNote fx={fx} className="mx-auto max-w-[1440px] px-4 pb-1.5 sm:px-6" />}
+      {anyValue && strip.length > 0 && <FxNote fx={fx} className="mt-1.5" />}
       {open && (
         <CurrencyModal
           fx={fx}
@@ -292,6 +290,29 @@ export function Currencies() {
       )}
       {calc && <Calculator fx={fx} failed={failed} onClose={closeCalc} />}
     </div>
+  );
+}
+
+/** Versão de uma linha (tela de resultados): moedas fixadas, valor em reais e variação. */
+export function FxTicker() {
+  const { fx } = useFx();
+  const prefs = useMemo(() => loadPrefs(STORE, DEFAULTS), []);
+  const items = fx?.items || [];
+  const strip = prefs.pins.map((c) => items.find((i) => i.code === c)).filter((i) => i && i.value != null);
+  if (!strip.length) return null;
+  return (
+    <Tick label="Câmbio">
+      <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-0.5">
+        {strip.map((it) => (
+          <span key={it.code} className="inline-flex items-center gap-1" title={fxTitle(it, fx)}>
+            <Flag cc={it.flag} />
+            <span className={"text-[10px] font-semibold tracking-wide " + (prefs.highlight.includes(it.code) ? "text-gold" : "text-ink/55")}>{it.code}</span>
+            <Rate it={it} />
+            <FxChange it={it} />
+          </span>
+        ))}
+      </span>
+    </Tick>
   );
 }
 

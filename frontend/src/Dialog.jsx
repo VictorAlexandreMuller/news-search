@@ -133,3 +133,40 @@ export function savePrefs(key, v) {
     /* armazenamento indisponível */
   }
 }
+
+/** Item compacto das faixas de resumo (tela de resultados): rótulo em versalete + conteúdo numa linha. */
+export function Tick({ label, title, children }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap" title={title}>
+      <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-ink/40">{label}</span>
+      {children}
+    </span>
+  );
+}
+
+/** Botão só com ícone e dica explicativa (aparece ao passar o mouse e no foco pelo teclado, à esquerda do botão). */
+export function IconButton({ btnRef, open, onOpen, label, tip, icon }) {
+  return (
+    <span className="group relative flex flex-1">
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={label}
+        aria-describedby={`tip-${label}`}
+        className="flex min-h-9 w-10 flex-1 items-center justify-center border border-ink/30 text-ink/75 hover:border-ink hover:text-ink"
+      >
+        {icon}
+      </button>
+      <span
+        id={`tip-${label}`}
+        role="tooltip"
+        className="pointer-events-none invisible absolute right-full top-1/2 z-40 mr-2 w-56 -translate-y-1/2 bg-ink px-2.5 py-1.5 text-[11px] normal-case leading-snug tracking-normal text-paper opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100"
+      >
+        {tip}
+      </span>
+    </span>
+  );
+}

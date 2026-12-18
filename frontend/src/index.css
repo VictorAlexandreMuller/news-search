@@ -59,3 +59,83 @@ button,
   scrollbar-width: thin;
   scrollbar-color: rgb(20 20 20 / 0.3) transparent;
 }
+
+/* Tempo: troca de paisagem em 800 ms (a camada nova surge sobre a anterior) */
+.wx-fade {
+  animation: wx-fade 800ms ease both;
+}
+@keyframes wx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tarja acima do título: duas cópias idênticas lado a lado deslizam meia largura ⇒ ciclo sem emenda; pausa ao passar
+   o mouse ou com foco do teclado */
+.marquee-track {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@layer components {
+/* Pauta: grupos 1 a 5 recolhem/abrem suavemente (grid 1fr ↔ 0fr, sem medir alturas) */
+.fold-y {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 450ms ease, opacity 300ms ease;
+}
+.fold-y > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.fold-y[data-collapsed="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+}
+
+/* mensagens do carregamento: troca com fade */
+.msg-fade {
+  transition: opacity 400ms ease;
+}
+
+/* etapa sem percentual: segmento que percorre a barra */
+.bar-indet {
+  animation: bar-indet 1.4s ease-in-out infinite;
+}
+@keyframes bar-indet {
+  from {
+    left: -33%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-indet {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.35;
+  }
+  .wx-fade,
+  .marquee-track {
+    animation: none;
+  }
+  .fold-y,
+  .msg-fade {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

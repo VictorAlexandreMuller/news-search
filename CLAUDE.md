@@ -78,15 +78,24 @@ Ferramentas (em `backend/`, com `PYTHONPATH=.`):
 ```
 frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfair Display/Montserrat via @fontsource —
           tudo local, sem CDN)
-  src/App.jsx        layout editorial (jornal): faixa institucional, masthead, pesquisa (mesmo desenho do "Refinar
-                     resultados": listas com caixas, todos/limpar), coluna esquerda fixa (status + filtros dinâmicos;
-                     recolhível abaixo de 1024 px). Bandeiras sempre coloridas. "Fontes de Busca" agrupadas por país. Filtros pós-pesquisa
-                     separados: "Origem do veículo" e "País do acontecimento". Coluna direita (≥1280 px, rolagem
-                     própria): painéis do Almanac.jsx. Editorias (paginação de 50) com cabeçalho fixo por editoria (position: sticky, sem listener de
-                     rolagem: título + contador + cabeçalho da tabela; cabeçalho e corpo são tabelas separadas com o
-                     mesmo <colgroup> ⇒ colunas alinhadas; no celular, linhas empilhadas e a legenda fica no título).
-                     Filtro "Acesso" e opção inicial "Somente notícias gratuitas" (`free_only`, filtrada no servidor).
-                     Cantos sempre retos (regra global em index.css)
+  src/App.jsx        duas telas (hash `#/resultados`, history.pushState; `scrollRestoration` manual). Inicial: tarja
+                     deslizante (CSS, duas cópias, pausa no hover/foco; contagens do /api/catalog) + título "News Search"
+                     centralizado (Playfair) + PanelTop + PanelExtras ao lado da "Pauta da busca" (coluna fixa,
+                     grupos 01–05). Pesquisar: grupos recolhem (`.fold-y`, seleções preservadas, `inert`), rola até a
+                     área de carregamento: barra com % real (fontes processadas ÷ total) só na etapa "pesquisando
+                     fontes", indeterminada nas demais; mensagens "Aproveite!" 2 s / aviso 6 s com fade; "Cancelar
+                     pesquisa" (POST /api/search/{id}/cancel; respostas antigas ignoradas por `jobId`). Parciais não são
+                     exibidas: só no fim abre #/resultados e rola até o início dos resultados. Erro ou zero notícias ⇒
+                     mensagem + "Editar pesquisa". Resultados: cabeçalho compacto, PanelStrip, coluna esquerda fixa
+                     (status + filtros dinâmicos; recolhível abaixo de 1024 px). Bandeiras sempre coloridas. Filtros
+                     pós-pesquisa: "Origem do veículo" e "País do acontecimento". Editorias (paginação de 50) com
+                     cabeçalho fixo por editoria (position: sticky, sem listener de rolagem: título + contador + cabeçalho
+                     da tabela; cabeçalho e corpo são tabelas separadas com o mesmo <colgroup> ⇒ colunas alinhadas; no
+                     celular, linhas empilhadas e a legenda fica no título). Filtro "Acesso" e opção "Somente notícias
+                     gratuitas" (`free_only`, filtrada no servidor). Cantos sempre retos (regra global em index.css);
+                     prefers-reduced-motion desliga tarja, fades e rolagem suave
+  src/Panel.jsx      PanelTop: três colunas alinhadas (≥ 1280 px; 768–1279: tempo na linha de cima) Horários | Tempo
+                     (mais largo) | Câmbio · PanelExtras: Agenda e Google Doodles · PanelStrip: linha de resumo
   src/Clocks.jsx     faixa de relógios: um quadrado por deslocamento UTC atual (mais cedo → mais tarde), todos do tamanho do
                      maior (grid auto-fit + auto-rows-fr); "UTC±0 (Marco Zero)"; Brasil = título + estados do fuso
                      (`BR_REGIONS`; no fuso de Brasília, resumo "DF e n estados"). Botão "Fusos" (sempre visível) abre modal
@@ -98,7 +107,8 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/Currencies.jsx faixa de câmbio logo abaixo dos relógios, mesmo funcionamento: botão "Moedas" (sempre visível) abre modal
                      com as 29 moedas de /api/fx por região; caixa = um quadrado por moeda na faixa (sem agrupar, na ordem
                      em que foi marcada), "Destaque" por moeda; localStorage `ns.fx.v1` (padrão USD, EUR, GBP, AOA).
-                     Precisão dinâmica (≥ 4 algarismos significativos). Sob a faixa: frase curta + "i" (balão com as fontes, link
+                     Botões só com ícone, empilhados à direita (Moedas em cima, Calculadora embaixo; `IconButton` com
+                     dica no hover/foco). Precisão dinâmica (≥ 4 algarismos significativos). Sob a faixa: frase curta + "i" (balão com as fontes, link
                      para o site oficial, moedas e datas de referência); avisos de falha/desatualização sempre visíveis.
                      Botão "Calculadora" no lado oposto (modal): valor × reais/unidade da origem ÷ reais/unidade do
                      destino (real incluído; cotação cruzada, sem spread/IOF, procedência de cada cotação); aceita
@@ -106,15 +116,21 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/Dialog.jsx     modal compartilhado (Fusos, Moedas, Calculadora): Esc, clique fora, foco preso; barra opcional com
                      filtro e "Restaurar padrão";
                      botão da faixa e preferências {pins, highlight} em localStorage
-  src/Almanac.jsx    painéis
-                     Tempo (padrão Itu - SP; escolha em localStorage `ns.weatherCity.v2`) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e
-                     Doodles abaixo (≥1280 px); abaixo disso, bloco recolhível. Só a variante visível é montada
-                     (matchMedia), cada painel busca sozinho, com atualização periódica, e falha vira "indisponível"
+  src/Almanac.jsx    Weather · Agenda · Doodles · AlmanacTicker; cada painel busca sozinho, com atualização periódica, e
+                     falha vira "indisponível". Tempo (padrão Itu - SP; `ns.weatherCity.v2`): paisagem de fundo
+                     (`public/clima/*.webp` + manifest.json → `/clima/`, servido pelo FastAPI com cache de 1 dia; entra no
+                     build e no pacote de release) escolhida por `weatherArt(código WMO, noite, now|day)`: condição atual
+                     por padrão, os três dias são clicáveis ("Ver agora" volta). Noite = hora local da cidade fora de
+                     nascer/pôr do sol (senão `is_day`). Só há paisagens noturnas de chuva/tempestade: noite com céu
+                     limpo/nuvens/nevoeiro, neve, código ausente ou imagem que falha ⇒ fundo neutro (nunca "céu aberto").
+                     Resumo diário: nublado ⇒ muitas-nuvens, trovoada ⇒ sol-temporal; atual: encoberto/tempestade.
+                     Troca em 800 ms (camada nova só depois de `img.decode()`), gradiente escuro e texto branco
   src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
   src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
-  API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) · GET /api/fx
+  API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) ·
+       POST /api/search/{id}/cancel (anti-CSRF; status "cancelled", nada vai ao cache) · GET /api/fx
        · GET /api/weather?city=ID · GET /api/agenda · GET /api/doodles
 backend/
   config/  settings.yaml countries.yaml categories.yaml sources.yaml glossary.yaml almanac.yaml ← TUDO por configuração
@@ -140,8 +156,9 @@ backend/
                           4 dias ⇒ "desatualizada". Cache de 30 min; falha total mantém a última cotação, sinalizada
   app/almanac.py          painéis editoriais (config/almanac.yaml), sob demanda, cache em memória por painel (`_Panel`:
                           falha mantém o último dado bom com `stale`; sem dado ⇒ erro isolado) + cache HTTP do Fetcher;
-                          hosts entram na allowlist por `almanac.hosts()`. Tempo: Open-Meteo (hoje + 2 dias: código WMO,
-                          mín/máx, probabilidade máx. de chuva; 60 min). Doodles: seção "Latest Doodles from around the
+                          hosts entram na allowlist por `almanac.hosts()`. Tempo: Open-Meteo (atual: temperatura, código
+                          WMO, is_day; hoje + 2 dias: código WMO, mín/máx, probabilidade máx. de chuva, nascer/pôr do
+                          sol em hora local; 60 min). Doodles: seção "Latest Doodles from around the
                           world" de doodles.google + página de cada Doodle (título, "launched", atributo `countries`);
                           status publicado/hoje/anunciado (anunciado só se a página oficial tiver data futura; 3 h).
                           Agenda (hoje + 6, refaz na virada do dia): lista da ONU (data de referência por linha; regras

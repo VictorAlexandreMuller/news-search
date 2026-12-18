@@ -369,7 +369,8 @@ def weather_cities() -> list[dict]:
 async def _build_weather(city: dict) -> dict:
     w = cfg()["weather"]
     url = (f"{w['url']}?latitude={city['lat']}&longitude={city['lon']}&timezone={city['tz']}&forecast_days=3"
-           "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max")
+           "&current=temperature_2m,weather_code,is_day"
+           "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset")
     f = Fetcher()
     try:
         r = await f.get(url, ttl=w["refresh_minutes"] * 60, max_bytes=200_000, robots=False)
@@ -377,13 +378,19 @@ async def _build_weather(city: dict) -> dict:
         await f.aclose()
     if r.status != 200:
         raise RuntimeError(f"Open-Meteo respondeu HTTP {r.status}")
-    d = json.loads(r.text)["daily"]
+    raw = json.loads(r.text)
+    d = raw["daily"]
+    cur = raw.get("current") or {}
+    # condição atual (modelo da Open-Meteo, intervalos de 15 min); ausente ⇒ None, nunca "céu limpo"
+    current = {"time": cur.get("time"), "code": cur.get("weather_code"), "temp": cur.get("temperature_2m"),
+               "is_day": cur.get("is_day")} if cur.get("time") else None
     days = []
     for i, day in enumerate(d["time"][:3]):
         val = lambda k: (d.get(k) or [None] * 3)[i]
         days.append({"date": day, "code": val("weather_code"), "tmax": val("temperature_2m_max"),
-                     "tmin": val("temperature_2m_min"), "rain_pct": val("precipitation_probability_max")})
-    return {"city": {k: city[k] for k in ("id", "name", "country", "tz")}, "days": days,
+                     "tmin": val("temperature_2m_min"), "rain_pct": val("precipitation_probability_max"),
+                     "sunrise": val("sunrise"), "sunset": val("sunset")})
+    return {"city": {k: city[k] for k in ("id", "name", "country", "tz")}, "current": current, "days": days,
             "source": w["attribution"], "source_url": w["attribution_url"], "terms_url": w["terms_url"],
             "fetched_at": _now_iso()}
 

@@ -3,7 +3,7 @@
    caixa de seleção fixa aquele país/fuso na faixa principal. O destaque (borda dourada) é escolhido por fuso.
    Tudo local: Intl + fusos IANA (horário de verão automático), preferências em localStorage. */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Dialog, StripButton, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
+import { Dialog, StripButton, Tick, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
 import { Flag, Globe } from "./flags.jsx";
 import { COUNTRY_ZONES, TZ_VERSION } from "./tzcountries.js";
 
@@ -124,12 +124,20 @@ function buildWorld(now) {
 
 const isPinned = (e, pins) => e.zones.some((z) => pins.has(`${e.cc}|${z}`));
 
-export function Clocks() {
-  const [now, setNow] = useState(() => new Date());
-  const [prefs, setPrefs] = useState(() => loadPrefs(STORE, DEFAULTS));
-  const [open, setOpen] = useState(false);
-  const btnRef = useRef(null);
+/** Só o que está fixado; o Marco Zero ("UTC") só aparece sozinho. */
+function stripOf(world, pins) {
+  return world
+    .map((g) => {
+      let entries = g.entries.filter((e) => isPinned(e, pins));
+      if (entries.some((e) => e.cc !== UTC)) entries = entries.filter((e) => e.cc !== UTC);
+      return { off: g.off, entries };
+    })
+    .filter((g) => g.entries.length);
+}
 
+/** Relógio alinhado ao segundo. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let t;
     const tick = () => {
@@ -139,6 +147,46 @@ export function Clocks() {
     tick();
     return () => clearTimeout(t);
   }, []);
+  return now;
+}
+
+/** Versão de uma linha (tela de resultados): hora de cada fuso fixado, sem segundos; destaque em dourado. */
+export function ClockTicker() {
+  const now = useNow();
+  const prefs = useMemo(() => loadPrefs(STORE, DEFAULTS), []);
+  const minute = Math.floor(now.getTime() / 60000);
+  const strip = useMemo(() => stripOf(buildWorld(new Date(minute * 60000)), new Set(prefs.pins)), [minute, prefs]);
+  if (!strip.length) return null;
+  const ref = dayKey(now, SP);
+  return (
+    <Tick label="Fusos">
+      <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-0.5">
+        {strip.map((g) => {
+          const { time, day } = clockAt(now, g.off);
+          const hl = prefs.highlight.includes(g.off);
+          return (
+            <span
+              key={g.off}
+              className="inline-flex items-center gap-1"
+              title={`${offsetText(g.off)}: ${g.entries.map((e) => (e.cc === "BR" ? `Brasil (${brSummary(e)})` : e.name)).join(", ")}`}
+            >
+              {[...new Set(g.entries.map((e) => e.cc))].map((cc) => (cc === UTC ? <Globe key={cc} className="h-3 w-3" /> : <Flag key={cc} cc={cc} />))}
+              <span className={"font-semibold tabular-nums " + (hl ? "text-gold" : "")}>{time.slice(0, 5)}</span>
+              <DayTag day={day} ref0={ref} />
+            </span>
+          );
+        })}
+      </span>
+    </Tick>
+  );
+}
+
+export function Clocks() {
+  const now = useNow();
+  const [prefs, setPrefs] = useState(() => loadPrefs(STORE, DEFAULTS));
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef(null);
+
   useEffect(() => savePrefs(STORE, prefs), [prefs]);
 
   const minute = Math.floor(now.getTime() / 60000);
@@ -168,21 +216,14 @@ export function Clocks() {
     btnRef.current?.focus();
   }, []);
 
-  // Faixa: só o que está fixado; o Marco Zero ("UTC") só aparece sozinho.
-  const strip = world
-    .map((g) => {
-      let entries = g.entries.filter((e) => isPinned(e, pins));
-      if (entries.some((e) => e.cc !== UTC)) entries = entries.filter((e) => e.cc !== UTC);
-      return { off: g.off, entries };
-    })
-    .filter((g) => g.entries.length);
+  const strip = stripOf(world, pins);
   const ref = dayKey(now, SP);
 
   return (
-    <div className="border-b border-ink/15" role="group" aria-label="Relógios internacionais por fuso horário">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-1.5 px-4 py-1.5 sm:flex-row sm:px-6">
+    <div role="group" aria-label="Relógios internacionais por fuso horário">
+      <div className="flex flex-col gap-1.5 sm:flex-row">
         {strip.length ? (
-          <div className="grid flex-1 auto-rows-fr grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-1.5">
+          <div className="grid flex-1 auto-rows-fr grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-1.5">
             {strip.map((g) => (
               <ClockBox key={g.off} g={g} now={now} ref0={ref} hl={highlight.has(g.off)} />
             ))}

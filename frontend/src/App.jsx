@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
-import { AlmanacPanels } from "./Almanac.jsx";
-import { Clocks } from "./Clocks.jsx";
-import { Currencies } from "./Currencies.jsx";
+import { PanelExtras, PanelStrip, PanelTop } from "./Panel.jsx";
 import {
   ACCESS_ORDER,
   EMPTY_FILTERS,
@@ -33,6 +31,18 @@ const fmtDateLong = (d) =>
   d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 const fmtTime = (d) => d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const fmtNum = (n) => n.toLocaleString("pt-BR");
+const fmtShort = (iso) =>
+  new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "").replace(" de ", " ");
+const fmtRange = (a, b) => (a === b ? fmtShort(a) : `${fmtShort(a)} a ${fmtShort(b)}`) + " de " + b.slice(0, 4);
+const plural = (n, one, many) => `${fmtNum(n)} ${n === 1 ? one : many}`;
+const RESULTS = "#/resultados";
+// atalhos de período: últimos n dias contando hoje
+const RANGES = [
+  [1, "Hoje"],
+  [3, "3 dias"],
+  [7, "7 dias"],
+  [30, "30 dias"],
+];
 
 function addDays(iso, n) {
   const d = new Date(iso + "T12:00:00");
@@ -62,11 +72,98 @@ function Kicker({ children, className = "" }) {
   return <div className={"text-[10.5px] font-semibold uppercase tracking-[0.18em] text-ink/55 " + className}>{children}</div>;
 }
 
-function SectionTitle({ children, aside }) {
+const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const smooth = () => (reduceMotion() ? "auto" : "smooth");
+
+/** Tarja jornalística acima do título: desliza sem parar (duas cópias, ciclo sem emenda) e pausa com o mouse ou o
+ * foco; com movimento reduzido, texto parado. O leitor de tela recebe o texto uma única vez. */
+function Marquee({ items }) {
+  const text = items.join(" • ");
+  const copy = (k) => (
+    <span key={k} className="flex shrink-0 items-center">
+      {[0, 1].map((r) =>
+        items.map((t, i) => (
+          <span key={`${r}-${i}`} className="flex shrink-0 items-center">
+            <span className="whitespace-nowrap px-5">{t}</span>
+            <span className="text-gold">•</span>
+          </span>
+        ))
+      )}
+    </span>
+  );
   return (
-    <div className="mb-4 flex items-end justify-between gap-4 border-b border-ink pb-1.5">
-      <h2 className="font-display text-xl font-bold italic leading-none sm:text-2xl">{children}</h2>
-      {aside}
+    <div className="marquee relative overflow-hidden border-y border-ink py-1.5 text-[10.5px] font-medium uppercase tracking-[0.18em] text-ink/70" tabIndex={0} aria-label="Tarja: sobre o News Search">
+      <span className="sr-only">{text}</span>
+      <div className="marquee-track flex w-max motion-reduce:w-full motion-reduce:justify-center" aria-hidden="true" style={{ "--marquee-duration": `${Math.max(40, text.length * 0.55)}s` }}>
+        <span className="contents motion-reduce:hidden">
+          {copy("a")}
+          {copy("b")}
+        </span>
+        <span className="hidden whitespace-normal px-4 text-center motion-reduce:block">{text}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Mensagens do carregamento: "Aproveite!" (2 s) e o aviso de redirecionamento (6 s), em ciclo de 8 s com fade.
+ * Desmontar o componente (fim da pesquisa) interrompe o ciclo na hora. */
+const MSGS = [
+  ["Aproveite!", 2000],
+  ["Você será redirecionado quando a busca terminar.", 6000],
+];
+function LoadingMessages() {
+  const [i, setI] = useState(0);
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const fade = reduceMotion() ? 0 : 400;
+    const out = setTimeout(() => setOn(false), MSGS[i][1] - fade);
+    const next = setTimeout(() => {
+      setI((i + 1) % MSGS.length);
+      setOn(true);
+    }, MSGS[i][1]);
+    return () => {
+      clearTimeout(out);
+      clearTimeout(next);
+    };
+  }, [i]);
+  return (
+    <p className="msg-fade mt-2 min-h-[2.5em] text-center font-display text-[15px] italic leading-snug" style={{ opacity: on ? 1 : 0 }}>
+      {MSGS[i][0]}
+    </p>
+  );
+}
+
+/** Barra de progresso: percentual real (fontes processadas ÷ total) enquanto as fontes são consultadas; nas etapas
+ * sem medida (modelos, GDELT, deduplicação, tradução, links), barra indeterminada. */
+function SearchProgress({ job }) {
+  const total = job.total || 0;
+  const measurable = job.stage === "pesquisando fontes" && total > 0;
+  const pct = measurable ? Math.round((100 * job.done) / total) : null;
+  return (
+    <div>
+      <div className="mb-1 flex items-baseline justify-between gap-3 text-[11px]">
+        <span className="font-semibold uppercase tracking-[0.14em] first-letter:uppercase">{job.stage || "iniciando"}</span>
+        {pct != null && <span className="font-display text-[1.35rem] font-black tabular-nums leading-none">{pct}%</span>}
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Progresso da pesquisa"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct ?? undefined}
+        aria-valuetext={pct != null ? `${pct}% · ${job.done} de ${total} fontes` : `${job.stage || "iniciando"} (etapa sem medida de progresso)`}
+        className="relative h-1.5 w-full overflow-hidden bg-ink/10"
+      >
+        {pct != null ? (
+          <div className="h-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
+        ) : (
+          <div className="bar-indet absolute inset-y-0 w-1/3 bg-ink" />
+        )}
+      </div>
+      <div className="mt-1 text-[11px] tabular-nums text-ink/60">
+        {total ? `${fmtNum(job.done)} de ${fmtNum(total)} fontes processadas` : "preparando as fontes…"}
+        {pct == null && total > 0 && job.done >= total ? " · etapa final, sem percentual" : ""}
+      </div>
     </div>
   );
 }
@@ -87,8 +184,45 @@ export default function App() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [updatedAt, setUpdatedAt] = useState(null);
   const [now, setNow] = useState(() => new Date());
+  const [view, setView] = useState("home"); // "home" (painel + pauta) | "results" (tela da busca)
+  const [query, setQuery] = useState(null); // parâmetros da última busca enviada (resumo da tela de resultados)
+  const [pautaOpen, setPautaOpen] = useState(true); // grupos 1 a 5 abertos; recolhidos durante o carregamento
   const timer = useRef(null);
+  const jobId = useRef(null); // pesquisa atual: respostas de pesquisas anteriores/canceladas são ignoradas
+  const pending = useRef(null); // rolagem a fazer depois da troca de tela: "results" | "pauta"
+  const pautaRef = useRef(null);
+  const loadRef = useRef(null);
+  const resultsRef = useRef(null);
   const upd = useUpdate();
+
+  // Duas telas com o histórico do navegador: Buscar abre #/resultados; Voltar retorna ao painel.
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // a rolagem entre telas é nossa
+    if (location.hash === RESULTS) history.replaceState(null, "", location.pathname + location.search);
+    const onPop = () => setView(location.hash === RESULTS ? "results" : "home");
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+  // troca de tela: vai ao topo e, se pedido, rola suavemente até o início dos resultados ou até a pauta
+  useEffect(() => {
+    window.scrollTo(0, 0); // em navegadores recentes devolve uma Promise: não pode virar a limpeza do efeito
+    const target = pending.current === "results" ? resultsRef : pending.current === "pauta" ? pautaRef : null;
+    pending.current = null;
+    if (!target) return undefined;
+    const raf = requestAnimationFrame(() => target.current?.scrollIntoView({ behavior: smooth(), block: "start" }));
+    return () => cancelAnimationFrame(raf);
+  }, [view]);
+  const goResults = () => {
+    if (location.hash !== RESULTS) history.pushState({ ns: "results" }, "", RESULTS);
+    setView("results");
+  };
+  const goHome = () => {
+    if (history.state?.ns === "results") history.back();
+    else {
+      history.replaceState(null, "", location.pathname + location.search);
+      setView("home");
+    }
+  };
 
   useEffect(() => {
     fetch("/api/catalog")
@@ -129,22 +263,43 @@ export default function App() {
     try {
       const r = await fetch(`/api/search/${id}${rev != null ? `?rev=${rev}` : ""}`);
       const j = await r.json();
-      // resultado só vem quando muda (rev): mantém o último recebido
-      setJob((prev) => (j.result == null && prev?.result ? { ...j, result: prev.result } : j));
-      if (j.result) setUpdatedAt(new Date());
-      if (j.status === "running") timer.current = setTimeout(() => poll(id, j.result ? j.rev : rev), 900);
-      if (j.status === "error") setError("Falha na pesquisa: " + j.error);
+      if (jobId.current !== id) return; // cancelada ou substituída por outra pesquisa
+      if (j.status === "running") {
+        // parciais não são exibidas (a tela de resultados só abre no fim): guarda só o progresso
+        setJob({ ...j, result: null });
+        timer.current = setTimeout(() => poll(id, j.result ? j.rev : rev), 900);
+        return;
+      }
+      if (j.status === "done" && !j.result) return poll(id); // corrida rara: a revisão final já tinha vindo
+      setJob(j);
+      if (j.status === "done") {
+        setUpdatedAt(new Date());
+        const n = j.result.categories.reduce((a, c) => a + c.items.length, 0);
+        if (n > 0) {
+          setPautaOpen(true); // ao voltar ao painel, a pauta está pronta para editar
+          pending.current = "results";
+          goResults();
+        }
+      } else if (j.status === "error") setError("Falha na pesquisa: " + (j.error || "erro desconhecido"));
     } catch {
-      timer.current = setTimeout(() => poll(id, rev), 1500);
+      if (jobId.current === id) timer.current = setTimeout(() => poll(id, rev), 1500);
     }
   }
+
+  const scrollTo = (ref, block = "start") =>
+    requestAnimationFrame(() => requestAnimationFrame(() => ref.current?.scrollIntoView({ behavior: smooth(), block })));
 
   async function search(e) {
     e.preventDefault();
     clearTimeout(timer.current);
+    const seq = {};
+    jobId.current = seq;
     setError("");
-    setJob({ status: "running", stage: "iniciando", done: 0, total: 0, sources: [] });
+    setJob({ status: "running", stage: "iniciando", done: 0, total: pickedSources, sources: [] });
     setFilters(EMPTY_FILTERS);
+    setQuery({ from, to, countries: countries.length, cats: cats.length, sources: pickedSources, freeOnly });
+    setPautaOpen(false);
+    scrollTo(loadRef, "center");
     const body = {
       date_from: from,
       date_to: to,
@@ -154,18 +309,48 @@ export default function App() {
       sort,
       free_only: freeOnly,
     };
-    const r = await fetch("/api/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const j = await r.json();
-    if (!r.ok) {
-      setJob(null);
-      setError(typeof j.detail === "string" ? j.detail : "Parâmetros inválidos.");
-      return;
+    try {
+      const r = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const j = await r.json();
+      if (jobId.current !== seq) return;
+      if (!r.ok) {
+        setJob({ status: "error", stage: "", done: 0, total: 0, sources: [] });
+        setError(typeof j.detail === "string" ? j.detail : "Parâmetros inválidos.");
+        return;
+      }
+      jobId.current = j.job_id;
+      poll(j.job_id);
+    } catch {
+      if (jobId.current !== seq) return;
+      setJob({ status: "error", stage: "", done: 0, total: 0, sources: [] });
+      setError("Não foi possível iniciar a pesquisa: o servidor local não respondeu.");
     }
-    poll(j.job_id);
+  }
+
+  /** Cancelar: interrompe a pesquisa no servidor, ignora respostas atrasadas e devolve a pauta aberta. */
+  function cancelSearch() {
+    const id = jobId.current;
+    jobId.current = null;
+    clearTimeout(timer.current);
+    if (typeof id === "string")
+      fetch(`/api/search/${id}/cancel`, { method: "POST", headers: { "X-News-Search": "1" } }).catch(() => {});
+    setJob(null);
+    setError("");
+    setPautaOpen(true);
+    scrollTo(pautaRef);
+  }
+
+  /** Editar: reabre os grupos 1 a 5 com as mesmas seleções (de qualquer tela). */
+  function editSearch() {
+    setPautaOpen(true);
+    if (view === "results") {
+      pending.current = "pauta";
+      goHome();
+    } else scrollTo(pautaRef);
   }
 
   const running = job?.status === "running";
@@ -212,6 +397,208 @@ export default function App() {
           ? "Falha na pesquisa"
           : "Motor pronto";
 
+  const canSearch = !!catalog && countries.length > 0 && cats.length > 0 && pickedSources > 0 && !running;
+  const folded = !pautaOpen && !!job; // grupos recolhidos: carregamento, erro ou busca sem resultados
+  const empty = job?.status === "done" && rows.length === 0;
+  const range = (n) => {
+    setTo(catalog.today);
+    setFrom(addDays(catalog.today, 1 - n));
+  };
+
+  /* Pauta da busca: coluna fixa à direita no desktop (rolagem própria, botão sempre à vista). Nada é pesquisado até o
+     clique em Buscar; aí os grupos 1 a 5 recolhem (seleções preservadas) e só a área de carregamento fica à vista. */
+  const pauta = (
+    <form
+      ref={pautaRef}
+      onSubmit={search}
+      aria-label="Pauta da busca"
+      className="min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:flex lg:max-h-[calc(100vh-2rem)] lg:flex-col lg:self-start"
+    >
+      <div className="bg-ink px-4 pb-3.5 pt-3 text-paper">
+        <div className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-gold">Nova busca</div>
+        <h2 className="font-display text-[1.75rem] font-black italic leading-tight">Pauta da busca</h2>
+        <p className="mt-1 text-[11.5px] leading-snug text-paper/70">
+          Defina o período, os países, as editorias e as fontes. Nada é pesquisado até você clicar em Buscar; os
+          resultados abrem numa tela própria.
+        </p>
+      </div>
+      <div className="fold-y min-h-0 lg:flex-1" data-collapsed={folded} inert={folded}>
+      <div className="flex flex-col">
+      <div className="side-scroll min-h-0 flex-1 space-y-4 border-x border-ink/25 px-4 pb-4 pt-3 lg:overflow-y-auto">
+        <PickGroup n="01" title="Período">
+          <div className="mb-2.5 flex flex-wrap gap-1.5">
+            {RANGES.map(([n, label]) => {
+              const on = catalog && to === catalog.today && from === addDays(catalog.today, 1 - n);
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  disabled={!catalog}
+                  onClick={() => range(n)}
+                  aria-pressed={!!on}
+                  className={
+                    "border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] " +
+                    (on ? "border-ink bg-ink text-paper" : "border-ink/30 text-ink/70 hover:border-ink hover:text-ink")
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <label className="block min-w-0">
+              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">De</span>
+              <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} required className="field" />
+            </label>
+            <label className="block min-w-0">
+              <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">Até</span>
+              <input type="date" value={to} min={from || undefined} max={catalog?.today} onChange={(e) => setTo(e.target.value)} required className="field" />
+            </label>
+          </div>
+        </PickGroup>
+        <PickGroup
+          n="02"
+          title="Países de origem"
+          note="onde o veículo está sediado"
+          onAll={() => {
+            setCountries(catalog.countries.map((c) => c.code));
+            setSources([]);
+          }}
+          onNone={() => {
+            setCountries([]);
+            setSources([]);
+          }}
+        >
+          {catalog?.countries.map((c) => (
+            <PickRow
+              key={c.code}
+              on={countries.includes(c.code)}
+              count={catalog.sources.filter((x) => x.country === c.code).length}
+              onClick={() => {
+                toggle(countries, setCountries, c.code);
+                setSources([]);
+              }}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Flag cc={c.code} />
+                {c.name}
+              </span>
+            </PickRow>
+          ))}
+        </PickGroup>
+        <PickGroup n="03" title="Editorias" onAll={() => setCats(catalog.categories.map((c) => c.id))} onNone={() => setCats([])}>
+          {catalog?.categories.map((c) => (
+            <PickRow key={c.id} on={cats.includes(c.id)} onClick={() => toggle(cats, setCats, c.id)}>
+              {c.name}
+            </PickRow>
+          ))}
+        </PickGroup>
+        <PickGroup n="04" title="Fontes de busca" note={`${pickedSources} de ${visibleSources.length}`} scroll onAll={() => setSources([])} onNone={() => setSources([NONE])}>
+          {countries.map((cc, i) => (
+            <div key={cc} className={"mb-1" + (i > 0 ? " mt-3" : "")}>
+              <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">
+                <Flag cc={cc} />
+                {names[cc] || cc}
+              </div>
+              {visibleSources
+                .filter((x) => x.country === cc)
+                .map((x) => (
+                  <PickRow key={x.id} on={!noSources && (sources.length === 0 || sources.includes(x.id))} onClick={() => toggleSource(x.id)}>
+                    {x.name}
+                  </PickRow>
+                ))}
+            </div>
+          ))}
+          {countries.length === 0 && <span className="text-xs text-ink/40">Escolha ao menos um país.</span>}
+        </PickGroup>
+        <PickGroup n="05" title="Preferências">
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={freeOnly}
+            data-testid="free-only"
+            onClick={() => setFreeOnly(!freeOnly)}
+            className={"flex items-center gap-2 text-left text-[12.5px] " + (freeOnly ? "font-semibold text-ink" : "text-ink/75 hover:text-ink")}
+          >
+            <Box on={freeOnly} />
+            <AccessBadge k="gratuita" />
+            Somente notícias gratuitas
+          </button>
+          <p className="mb-2.5 mt-0.5 pl-[1.375rem] text-[10.5px] leading-snug text-ink/45">
+            exclui matérias pagas, limitadas, com cadastro obrigatório ou de acesso indeterminado
+          </p>
+          <label className="flex items-baseline gap-3">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/55">Ordenar por</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="field w-auto flex-1">
+              <option value="relevance">Relevância</option>
+              <option value="date">Publicação</option>
+            </select>
+          </label>
+        </PickGroup>
+      </div>
+      </div>
+      </div>
+      <div ref={loadRef} className="scroll-mt-24 border-2 border-ink bg-paper p-3" data-testid="search-box">
+        <div className="mb-2 text-[11px] leading-snug text-ink/60">
+          {from && to ? <span className="font-semibold text-ink">{fmtRange(from, to)}</span> : "—"} ·{" "}
+          {plural(countries.length, "país", "países")} · {plural(cats.length, "editoria", "editorias")} ·{" "}
+          {plural(pickedSources, "fonte", "fontes")}
+        </div>
+        {running ? (
+          <div aria-live="polite" data-testid="search-loading">
+            <SearchProgress job={job} />
+            <LoadingMessages />
+            <button
+              type="button"
+              onClick={cancelSearch}
+              className="mt-2 w-full border border-ink/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/80 hover:border-ink hover:bg-ink hover:text-paper"
+            >
+              Cancelar pesquisa
+            </button>
+          </div>
+        ) : folded ? (
+          <div role="alert" data-testid="search-problem">
+            <p className={"border-l-2 pl-2 text-[12.5px] leading-snug " + (empty ? "border-gold text-ink" : "border-down text-down")}>
+              {empty
+                ? "Nenhuma notícia encontrada com esses filtros no período. Amplie o período, as editorias ou as fontes."
+                : error || "A pesquisa não pôde ser concluída."}
+            </p>
+            <button
+              type="button"
+              onClick={editSearch}
+              className="mt-2.5 flex w-full items-center justify-between border border-ink bg-ink px-4 py-2 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-paper hover:bg-paper hover:text-ink"
+            >
+              Editar pesquisa <span aria-hidden="true">↺</span>
+            </button>
+            {empty && (
+              <button type="button" onClick={goResults} className="mt-2 w-full text-left text-[11.5px] font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                Ver a situação de cada fonte →
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <button
+              type="submit"
+              disabled={!canSearch}
+              className="group flex w-full items-center justify-between border border-ink bg-ink px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.2em] text-paper hover:bg-paper hover:text-ink disabled:border-ink/25 disabled:bg-transparent disabled:text-ink/30"
+            >
+              Pesquisar
+              <span aria-hidden="true" className="transition-transform group-enabled:group-hover:translate-x-1">→</span>
+            </button>
+            {error && <p className="mt-2 border-l-2 border-down pl-2 text-[12px] text-down">{error}</p>}
+            {job?.status === "done" && rows.length > 0 && (
+              <button type="button" onClick={goResults} className="mt-2 w-full text-left text-[11.5px] font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                Ver os resultados da última busca ({fmtNum(rows.length)}) →
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </form>
+  );
+
   return (
     <div className="min-h-screen bg-paper font-sans text-ink">
       {/* faixa institucional */}
@@ -233,233 +620,143 @@ export default function App() {
           </span>
         </div>
       </div>
-      <Clocks />
-      <Currencies />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
-        {/* masthead */}
-        <header className="border-b-[3px] border-double border-ink pb-4 pt-7 text-center sm:pb-5 sm:pt-10">
-          <Kicker className="mb-2 sm:mb-3">Inteligência jornalística · Busca internacional de notícias</Kicker>
-          <h1 className="font-display text-[clamp(2.4rem,9vw,5.6rem)] font-black leading-[0.95] tracking-[-0.01em]">
-            News Search
-          </h1>
-        </header>
-
-        {/* sem coluna direita (< 1280 px): painéis editoriais abaixo do título */}
-        <div className="xl:hidden">
-          <AlmanacPanels compact />
-        </div>
-
-        <div
-          className={
-            "mt-6 grid grid-cols-1 gap-6 sm:mt-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8 " +
-            "xl:grid-cols-[16.5rem_minmax(0,1fr)_14.5rem]"
-          }
-        >
-        {/* pesquisa principal (mesmo visual do "Refinar resultados") */}
-        <form onSubmit={search} className="min-w-0 border-y-2 border-ink lg:col-start-2 lg:row-start-1" aria-label="Pesquisa">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-            <h2 className="font-display text-lg font-bold italic">Pesquisa</h2>
-            <span className="text-[11px] text-ink/45">
-              {countries.length} {countries.length === 1 ? "país" : "países"} · {cats.length}{" "}
-              {cats.length === 1 ? "editoria" : "editorias"} · {pickedSources} de {visibleSources.length} fontes de busca
-            </span>
-          </div>
-          <div className="grid grid-cols-2 items-end gap-x-5 gap-y-3 border-t border-ink pb-3 pt-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-            <label className="block min-w-0">
-              <span className="mb-1 block font-display text-[15px] font-bold">De</span>
-              <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} required className="field" />
-            </label>
-            <label className="block min-w-0">
-              <span className="mb-1 block font-display text-[15px] font-bold">Até</span>
-              <input
-                type="date"
-                value={to}
-                min={from || undefined}
-                max={catalog?.today}
-                onChange={(e) => setTo(e.target.value)}
-                required
-                className="field"
+        {view === "home" ? (
+          <>
+            {/* tarja + nome centralizado (composição original do masthead), três painéis e, abaixo, agenda/Doodles ao
+                lado da pauta */}
+            <header className="border-b-[3px] border-double border-ink pb-4 pt-4 text-center sm:pb-5 sm:pt-5">
+              <Marquee
+                items={[
+                  "Inteligência jornalística",
+                  catalog
+                    ? `Notícias de ${plural(catalog.sources.length, "veículo", "veículos")} de ${plural(catalog.countries.length, "país", "países")}, organizadas em ${plural(catalog.categories.length, "editoria", "editorias")}`
+                    : "Busca internacional de notícias",
+                  "Títulos e links dos próprios veículos · sem resumos nem conteúdo gerado",
+                ]}
               />
-            </label>
-            <label className="block min-w-0">
-              <span className="mb-1 block font-display text-[15px] font-bold">Ordenar por</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="field">
-                <option value="relevance">Relevância</option>
-                <option value="date">Publicação</option>
-              </select>
-            </label>
-            <button
-              type="submit"
-              disabled={running || !catalog || countries.length === 0 || cats.length === 0 || pickedSources === 0}
-              className="border border-ink bg-ink px-6 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-paper hover:bg-paper hover:text-ink disabled:border-ink/25 disabled:bg-transparent disabled:text-ink/30"
-            >
-              {running ? "Pesquisando…" : "Pesquisar"}
-            </button>
-          </div>
-          <div className="grid gap-4 pb-3 sm:grid-cols-3">
-            <PickGroup
-              title="País de origem"
-              onAll={() => {
-                setCountries(catalog.countries.map((c) => c.code));
-                setSources([]);
-              }}
-              onNone={() => {
-                setCountries([]);
-                setSources([]);
-              }}
-            >
-              {catalog?.countries.map((c) => (
-                <PickRow
-                  key={c.code}
-                  on={countries.includes(c.code)}
-                  count={catalog.sources.filter((x) => x.country === c.code).length}
-                  onClick={() => {
-                    toggle(countries, setCountries, c.code);
-                    setSources([]);
-                  }}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Flag cc={c.code} />
-                    {c.name}
-                  </span>
-                </PickRow>
-              ))}
-            </PickGroup>
-            <PickGroup
-              title="Editoria"
-              onAll={() => setCats(catalog.categories.map((c) => c.id))}
-              onNone={() => setCats([])}
-            >
-              {catalog?.categories.map((c) => (
-                <PickRow key={c.id} on={cats.includes(c.id)} onClick={() => toggle(cats, setCats, c.id)}>
-                  {c.name}
-                </PickRow>
-              ))}
-            </PickGroup>
-            <PickGroup title="Fontes de Busca" onAll={() => setSources([])} onNone={() => setSources([NONE])}>
-              {countries.map((cc, i) => (
-                <div key={cc} className={"mb-1" + (i > 0 ? " mt-3" : "")}>
-                  <div className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/50">
-                    <Flag cc={cc} />
-                    {names[cc] || cc}
-                  </div>
-                  {visibleSources
-                    .filter((x) => x.country === cc)
-                    .map((x) => (
-                      <PickRow key={x.id} on={!noSources && (sources.length === 0 || sources.includes(x.id))} onClick={() => toggleSource(x.id)}>
-                        {x.name}
-                      </PickRow>
-                    ))}
-                </div>
-              ))}
-              {countries.length === 0 && <span className="text-xs text-ink/40">Escolha ao menos um país.</span>}
-            </PickGroup>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink py-2">
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={freeOnly}
-              data-testid="free-only"
-              onClick={() => setFreeOnly(!freeOnly)}
-              className={"flex items-center gap-2 text-[12.5px] " + (freeOnly ? "font-semibold text-ink" : "text-ink/75 hover:text-ink")}
-            >
-              <Box on={freeOnly} />
-              <AccessBadge k="gratuita" />
-              Somente notícias gratuitas
-            </button>
-            <span className="text-[11px] text-ink/45">exclui matérias pagas, limitadas, com cadastro obrigatório ou de acesso indeterminado</span>
-          </div>
-        </form>
-
-        {/* coluna lateral esquerda: status da pesquisa + filtros dinâmicos (fixa no desktop) */}
-        <aside
-          className="side-scroll min-w-0 space-y-4 lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
-          aria-label="Status e filtros dos resultados"
-        >
-          {job && (
-            <div className="space-y-1.5 border-t-2 border-ink pt-2 text-xs text-ink/60" data-testid="search-status">
-              {running && (
-                <div className="mb-2 h-[2px] w-full bg-ink/10">
-                  <div
-                    className="h-full bg-ink transition-all"
-                    style={{ width: job.total ? `${Math.max(5, (100 * job.done) / job.total)}%` : "5%" }}
-                  />
-                </div>
-              )}
-              <div>
-                {running
-                  ? `${job.stage}${job.total ? ` · ${job.done}/${job.total} fontes` : ""}${rows.length ? ` · ${fmtNum(rows.length)} notícias até agora` : ""}`
-                  : job.status === "done"
-                    ? `Concluído em ${result?.stats?.elapsed ?? job.elapsed}s${job.cached ? " (cache)" : ""} · ${okCount} fontes consultadas com sucesso${result?.stats?.free_only ? " · somente notícias gratuitas" : ""}`
-                    : ""}
-              </div>
-              {!running && job.status === "done" && (
-                <div className="flex flex-wrap gap-x-4 gap-y-0.5 lg:flex-col">
-                  {STATE_ORDER.filter(([k]) => states[k]?.length).map(([k, label]) => (
-                    <span
-                      key={k}
-                      className="cursor-help underline decoration-ink/30 decoration-dotted underline-offset-2"
-                      title={states[k].map((s) => `${s.name}: ${sourceDetail(s)}`).join("\n")}
-                    >
-                      {label}: {states[k].length}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <h1 className="mt-5 font-display text-[clamp(2.4rem,9vw,5.6rem)] font-black leading-[0.95] tracking-[-0.01em] sm:mt-7">
+                News Search
+              </h1>
+            </header>
+            <div className="mt-6">
+              <PanelTop />
             </div>
-          )}
+            <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+              {pauta}
+              <main className="min-w-0 lg:col-start-1 lg:row-start-1">
+                <PanelExtras />
+              </main>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* tela da busca: nome no topo, resumo do que foi pedido e o painel reduzido a uma linha */}
+            <header className="flex flex-wrap items-end gap-x-8 gap-y-2 border-b-[3px] border-double border-ink pb-3 pt-5">
+              <button
+                type="button"
+                onClick={goHome}
+                title="Voltar ao painel"
+                className="font-display text-[clamp(2rem,6vw,2.9rem)] font-black leading-[0.9] tracking-[-0.02em] hover:text-ink/70"
+              >
+                News Search
+              </button>
+              {query && (
+                <p className="min-w-0 flex-1 pb-1 text-[12px] leading-snug text-ink/60" data-testid="query-summary">
+                  <span className="mr-1 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-ink/40">Busca</span>
+                  <span className="font-semibold text-ink">{fmtRange(query.from, query.to)}</span> · {plural(query.countries, "país", "países")} ·{" "}
+                  {plural(query.cats, "editoria", "editorias")} · {plural(query.sources, "fonte", "fontes")}
+                  {query.freeOnly && " · somente gratuitas"}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={editSearch}
+                className="mb-1 border border-ink px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-ink hover:text-paper"
+              >
+                ↺ Editar pesquisa
+              </button>
+            </header>
+            <PanelStrip />
 
-          {result ? (
-              <FilterBar
-                rows={rows}
-                shown={shown}
-                filters={filters}
-                setFilters={setFilters}
-                facets={facets}
-                names={names}
-                srcName={srcName}
-                catName={catName}
-                filtered={filtered}
-              />
-          ) : (
-            !job && (
-              <div className="hidden border-t-2 border-ink pt-2 lg:block">
-                <h2 className="font-display text-lg font-bold italic">Refinar resultados</h2>
-                <p className="mt-1 text-xs text-ink/50">Os filtros por origem do veículo, país do acontecimento, fonte, editoria e acesso aparecem aqui depois da pesquisa.</p>
+            {!job ? (
+              <p className="py-16 text-center text-sm text-ink/55">
+                Nenhuma busca nesta sessão.{" "}
+                <button type="button" onClick={goHome} className="font-semibold underline underline-offset-4">
+                  Voltar ao painel
+                </button>
+              </p>
+            ) : (
+              <div ref={resultsRef} className="mt-6 grid scroll-mt-0 grid-cols-1 gap-6 sm:mt-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-x-10" data-testid="results">
+                {/* coluna lateral: status da pesquisa + filtros dinâmicos (fixa no desktop) */}
+                <aside
+                  className="side-scroll min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
+                  aria-label="Status e filtros dos resultados"
+                >
+                  <div className="space-y-1.5 border-t-2 border-ink pt-2 text-xs text-ink/60" data-testid="search-status">
+                    {running && (
+                      <div className="mb-2 h-[2px] w-full bg-ink/10">
+                        <div
+                          className="h-full bg-ink transition-all"
+                          style={{ width: job.total ? `${Math.max(5, (100 * job.done) / job.total)}%` : "5%" }}
+                        />
+                      </div>
+                    )}
+                    <div>
+                      {running
+                        ? `${job.stage}${job.total ? ` · ${job.done}/${job.total} fontes` : ""}${rows.length ? ` · ${fmtNum(rows.length)} notícias até agora` : ""}`
+                        : job.status === "done"
+                          ? `Concluído em ${result?.stats?.elapsed ?? job.elapsed}s${job.cached ? " (cache)" : ""} · ${okCount} fontes consultadas com sucesso${result?.stats?.free_only ? " · somente notícias gratuitas" : ""}`
+                          : ""}
+                    </div>
+                    {!running && job.status === "done" && (
+                      <div className="flex flex-wrap gap-x-4 gap-y-0.5 lg:flex-col">
+                        {STATE_ORDER.filter(([k]) => states[k]?.length).map(([k, label]) => (
+                          <span
+                            key={k}
+                            className="cursor-help underline decoration-ink/30 decoration-dotted underline-offset-2"
+                            title={states[k].map((s) => `${s.name}: ${sourceDetail(s)}`).join("\n")}
+                          >
+                            {label}: {states[k].length}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {result && (
+                    <FilterBar
+                      rows={rows}
+                      shown={shown}
+                      filters={filters}
+                      setFilters={setFilters}
+                      facets={facets}
+                      names={names}
+                      srcName={srcName}
+                      catName={catName}
+                      filtered={filtered}
+                    />
+                  )}
+                </aside>
+
+                <div className="min-w-0">
+                  {error && <p className="mb-6 border-l-2 border-down pl-3 text-sm text-down">{error}</p>}
+                  {result && (
+                    <main className="space-y-12">
+                      {result.categories.map((cat) => {
+                        const list = byCatShown[cat.id] || [];
+                        if (filters.category instanceof Set && !filters.category.has(cat.id)) return null;
+                        return (
+                          <CategoryTable key={cat.id} cat={cat} list={list} total={byCatAll[cat.id] || 0} names={names} filtered={filtered} />
+                        );
+                      })}
+                    </main>
+                  )}
+                </div>
               </div>
-            )
-          )}
-        </aside>
-
-        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
-          {error && <p className="mb-6 border-l-2 border-down pl-3 text-sm text-down">{error}</p>}
-          {result && (
-            <main className="space-y-12">
-              {result.categories.map((cat) => {
-                const list = byCatShown[cat.id] || [];
-                if (filters.category instanceof Set && !filters.category.has(cat.id)) return null;
-                return (
-                  <CategoryTable
-                    key={cat.id}
-                    cat={cat}
-                    list={list}
-                    total={byCatAll[cat.id] || 0}
-                    names={names}
-                    filtered={filtered}
-                  />
-                );
-              })}
-            </main>
-          )}
-        </div>
-
-        <aside className="side-scroll hidden min-w-0 xl:sticky xl:top-4 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:block xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
-          <AlmanacPanels part="top" />
-          <AlmanacPanels />
-        </aside>
-        </div>
+            )}
+          </>
+        )}
 
         <footer className="mt-16 border-t-[3px] border-double border-ink py-4 text-center text-[10.5px] uppercase tracking-[0.16em] text-ink/45">
           News Search · títulos e links dos próprios veículos · sem resumos nem conteúdo gerado
@@ -494,22 +791,27 @@ function sourceDetail(s) {
 /* ------------------------------------------------------ filtros dinâmicos */
 
 /** Grupo de seleção da pesquisa principal: mesmo desenho dos grupos do "Refinar resultados". */
-function PickGroup({ title, onAll, onNone, children }) {
+function PickGroup({ n, title, note, onAll, onNone, scroll, children }) {
   return (
-    <div className="min-w-0 border-t border-ink pt-2">
-      <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <fieldset className="min-w-0 border-t border-ink pt-2">
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1" aria-hidden="true">
+        {n && <span className="font-display text-[13px] font-black text-gold lining-nums">{n}</span>}
         <span className="font-display text-[15px] font-bold">{title}</span>
-        <span className="ml-auto flex gap-3 text-[11px]">
-          <button type="button" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" onClick={onAll}>
-            todos
-          </button>
-          <button type="button" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" onClick={onNone}>
-            limpar
-          </button>
-        </span>
+        {note && <span className="text-[10.5px] text-ink/45">{note}</span>}
+        {onAll && (
+          <span className="ml-auto flex gap-3 text-[11px]">
+            <button type="button" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" onClick={onAll}>
+              todos
+            </button>
+            <button type="button" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" onClick={onNone}>
+              limpar
+            </button>
+          </span>
+        )}
       </div>
-      <div className="side-scroll max-h-52 overflow-y-auto pr-1">{children}</div>
-    </div>
+      <div className={scroll ? "side-scroll max-h-56 overflow-y-auto pr-1" : ""}>{children}</div>
+    </fieldset>
   );
 }
 

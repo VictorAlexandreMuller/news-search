@@ -171,6 +171,9 @@ class SearchJob:
             self.rev += 1
             self.status = "done"
             self.stage = "concluído"
+        except asyncio.CancelledError:
+            self.status, self.stage = "cancelled", "cancelada"
+            raise
         except Exception as e:  # noqa: BLE001
             self.status, self.error = "error", f"{type(e).__name__}: {e}"
             raise
