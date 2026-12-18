@@ -5,11 +5,13 @@ import asyncio
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import certifi
 import httpx
 
 import updater as U
@@ -57,7 +59,7 @@ async def check(force: bool = False) -> dict:
             headers["If-None-Match"] = cache["etag"]
         error = None
         try:
-            async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=False) as c:
+            async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=False, verify=U.ssl_context()) as c:
                 r = await c.get(cfg["latest_url"], headers=headers)
             if r.status_code == 304:
                 pass
@@ -72,8 +74,8 @@ async def check(force: bool = False) -> dict:
                 error = "Limite de consultas do GitHub atingido; tente mais tarde."
             else:
                 error = f"GitHub respondeu HTTP {r.status_code}."
-        except (httpx.HTTPError, ValueError) as e:
-            error = f"Sem conexão com o GitHub ({type(e).__name__})."
+        except (httpx.HTTPError, ValueError, OSError) as e:
+            error = f"Sem conexão com o GitHub: {U.explain_error(e)[0]}."
         cache["checked_at"] = now
         if error:
             cache["error"] = error
@@ -101,6 +103,21 @@ def acknowledge() -> None:
         U.write_json(PROGRESS_FILE, p)
 
 
+def _vendor_tls(dest: Path) -> None:
+    """O atualizador roda com o Python base (-I, fora do .venv): leva cópias do truststore (verificador do Windows) e
+    das raízes do certifi. Sem elas ele ainda valida com o repositório do Windows, mas pode falhar em PC novo."""
+    if dest.exists():
+        shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    shutil.copy2(certifi.where(), dest / "cacert.pem")
+    try:
+        import truststore
+        shutil.copytree(Path(truststore.__file__).parent, dest / "truststore",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+    except ImportError:
+        pass
+
+
 def start(port: int) -> dict:
     """Inicia o atualizador num processo independente (sobrevive ao encerramento deste servidor)."""
     cache = U.read_json(CHECK_FILE) or {}
@@ -114,6 +131,7 @@ def start(port: int) -> dict:
         run.mkdir(parents=True, exist_ok=True)
         script = run / "updater.py"  # cópia: a atualização substitui o original
         script.write_bytes((BASE_DIR / "updater.py").read_bytes())
+        _vendor_tls(run / "vendor")
         job = run / f"job-{secrets.token_hex(6)}.json"
         job.write_text(json.dumps({"root": str(ROOT), "port": port, "token": TOKEN, "pid": os.getpid(),
                                    "db": str(BASE_DIR / get_config().settings["cache"]["path"]), "release": rel}),

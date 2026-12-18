@@ -40,6 +40,8 @@ class Source:
     max_concurrency: int | None = None
     meta_date_regex: str | None = None
     access_check: str | None = None   # página do veículo consultada só para diagnosticar bloqueio de acesso
+    # acesso padrão do veículo: {model: free|paid|hybrid, paywall: registration|metered|hard, marks_paywall: bool}
+    access: dict = field(default_factory=dict)
     # domínios de OUTROS veículos sob os domínios deste (ex.: cincodias.elpais.com sob elpais.com): calculado na carga
     foreign_domains: list[str] = field(default_factory=list)
 
@@ -111,6 +113,17 @@ def _load(name: str) -> dict:
         return yaml.safe_load(f) or {}
 
 
+def _access(s: dict) -> dict:
+    a = dict(s.get("access") or {})
+    if a.get("model") not in ("free", "paid", "hybrid"):
+        raise ValueError(f"Fonte {s['id']}: access.model deve ser free, paid ou hybrid")
+    if a.get("paywall") not in (None, "registration", "metered", "hard"):
+        raise ValueError(f"Fonte {s['id']}: access.paywall inválido")
+    if a["model"] != "free" and not a.get("paywall"):
+        raise ValueError(f"Fonte {s['id']}: veículo {a['model']} precisa de access.paywall")
+    return a
+
+
 def _link_domains(sources: dict[str, Source]):
     """Origem = cadastro: cada domínio pertence a um único veículo. Domínio repetido é erro de cadastro; domínio de um
     veículo dentro do domínio de outro (edição/subsidiária, ex.: Cinco Días em elpais.com) fica excluído do mais amplo."""
@@ -157,6 +170,7 @@ def get_config() -> Config:
             max_concurrency=s.get("max_concurrency"),
             meta_date_regex=s.get("meta_date_regex"),
             access_check=s.get("access_check"),
+            access=_access(s),
         )
     _link_domains(sources)
     cdoc = _load("countries.yaml")

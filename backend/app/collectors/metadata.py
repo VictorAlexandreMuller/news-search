@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import re
 
+from ..engine import access as acc
 from ..net import FetchError, Fetcher
 from ..store import get_store
+from ..textutil import url_key
 from ..textutil import clean_text, parse_dt
 
 LD = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
@@ -59,20 +61,27 @@ def extract(html: str) -> dict:
     return out
 
 
-async def fetch_meta(fetcher: Fetcher, url: str, date_regex: str | None = None) -> dict | None:
+async def fetch_meta(fetcher: Fetcher, url: str, date_regex: str | None = None,
+                     need_access: bool = False) -> dict | None:
     """date_regex (opcional, por fonte): padrão cujo grupo 1 é a data de publicação exibida na página,
-    para sites sem JSON-LD/meta de publicação preenchidos."""
+    para sites sem JSON-LD/meta de publicação preenchidos. A mesma leitura registra o sinal de acesso
+    (tabela article_access); falha de leitura também é registrada, para não repetir a requisição."""
     store = get_store()
     hit = store.meta_get(url)
-    if hit is not None and (hit.get("published") or not date_regex):
+    if hit is not None and (hit.get("published") or not date_regex) and (not need_access or "access" in hit
+                                                                          or hit.get("error")):
         return hit or None
     try:
         r = await fetcher.get(url, max_bytes=1_500_000, retries=1)
     except FetchError as e:
+        store.access_put(url_key(url), "", "", f"página não lida ({type(e).__name__}): {str(e)[:80]}")
         return {"error": str(e)[:120]}
     if r.status != 200:
+        store.access_put(url_key(url), "", "", f"página não lida (HTTP {r.status}; não é paywall)")
         return {"error": f"HTTP {r.status}", "status": r.status}
     m = extract(r.text)
+    sig, ev = acc.detect(r.text)
+    store.access_put(url_key(url), sig, ev, "" if sig else "página sem dados de artigo (possível bloqueio de robôs)")
     if not m["published"] and date_regex:
         mm = re.search(date_regex, r.text)
         if mm:
@@ -82,6 +91,6 @@ async def fetch_meta(fetcher: Fetcher, url: str, date_regex: str | None = None) 
         raw += "T12:00:00"  # só data: meio-dia UTC preserva o dia civil nos fusos das Américas/Europa/África
     dt = parse_dt(raw)
     payload = {"title": m["title"], "published": dt.isoformat() if dt else None, "type": m["type"],
-               "final_url": r.url, "status": r.status}
+               "final_url": r.url, "status": r.status, "access": sig}
     store.meta_put(url, payload)
     return payload

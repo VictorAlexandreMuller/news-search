@@ -10,3 +10,5 @@ pydantic==2.14.4
 fastembed==0.9.1
 ctranslate2==4.9.3
 sentencepiece==0.2.3
+certifi==2026.11.20
+truststore==0.10.5

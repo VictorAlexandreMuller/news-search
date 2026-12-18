@@ -7,6 +7,15 @@ Dois usos:
   backup (arquivos, ambiente Python e SQLite), aplica, reinicia e valida. Qualquer falha depois de parar o motor
   restaura a versão anterior. O progresso fica em backend/data/update/progress.json; com o motor parado, o próprio
   atualizador o serve na mesma porta, de modo que a página continua mostrando a barra.
+- reparo (`python -I updater.py --repair ...`), chamado por reparar.ps1 com pacote já baixado e verificado: mesmo
+  fluxo (validação, dependências, backup, aplicação, reinício e rollback), sem depender do atualizador instalado.
+- diagnóstico (`python -I updater.py --diagnose <raiz>`): Python, ambiente, dependências, modelos e TLS com o GitHub.
+
+TLS: a validação de certificados nunca é desligada. O contexto usa o verificador do próprio Windows (truststore:
+mesma cadeia do navegador, raízes baixadas sob demanda, certificados corporativos e proxy de inspeção) e, se ele não
+fechar a cadeia, o pacote de raízes do certifi. O `ssl` padrão do Python só enxerga as raízes já gravadas no
+repositório do Windows; num Windows recém-instalado as raízes do GitHub (Sectigo E46, ISRG) ainda não estão lá ⇒
+"CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate" (causa da falha corrigida na versão 1.0.3).
 """
 from __future__ import annotations
 
@@ -19,10 +28,12 @@ import re
 import shutil
 import socket
 import sqlite3
+import ssl
 import subprocess
 import sys
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -41,6 +52,8 @@ PRESERVE_IF_EDITED = ("backend/config/",)  # configurações editadas localmente
 MAX_PACKAGE = 300 * 2**20
 MAX_UNPACKED = 600 * 2**20
 UA = "NewsSearch-Updater"
+ARGOS_URL = "https://argos-net.com/v1/translate-{pair}.argosmodel"  # índice oficial Argos (o mesmo do instalador)
+PY_MIN, PY_MAX = (3, 11), (3, 13)
 
 
 # ── versão ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -290,21 +303,96 @@ def extract_verified(zip_path: Path, dest: Path, manifest: dict) -> None:
         raise ValueError(f"pacote incompleto: faltam {len(set(expected) - seen)} arquivos")
 
 
+# ── TLS ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+_TLS: dict = {"vendor": None, "cafile": None}
+
+
+def configure_tls(vendor: str | Path | None = None, cafile: str | Path | None = None) -> None:
+    """Pasta com cópia do truststore e do cacert.pem (certifi): o processo independente roda com -I, fora do .venv."""
+    _TLS.update(vendor=str(vendor) if vendor else None, cafile=str(cafile) if cafile else None)
+
+
+def _cafile() -> str | None:
+    if _TLS["cafile"] and os.path.isfile(_TLS["cafile"]):
+        return _TLS["cafile"]
+    try:
+        import certifi
+        return certifi.where()
+    except ImportError:
+        return None
+
+
+def ssl_context() -> ssl.SSLContext:
+    """Contexto com verificação obrigatória (certificado + nome do host, TLS ≥ 1.2): Windows (truststore) + certifi."""
+    vendor = _TLS["vendor"]
+    if vendor and os.path.isdir(os.path.join(vendor, "truststore")) and vendor not in sys.path:
+        sys.path.insert(0, vendor)
+    try:
+        import truststore
+        ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        kind = "truststore"
+    except Exception:  # noqa: BLE001  sem truststore: repositório do Windows + certifi no ssl padrão
+        ctx = ssl.create_default_context()
+        kind = "ssl"
+    ca = _cafile()
+    if ca:
+        ctx.load_verify_locations(cafile=ca)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.check_hostname = True
+    ctx.verify_mode = ssl.CERT_REQUIRED
+    ctx.news_search_tls = f"{kind}{' + certifi' if ca else ''}"  # para o log
+    return ctx
+
+
+def explain_error(e: BaseException) -> tuple[str, str]:
+    """(causa, como resolver) em linguagem simples, a partir da exceção real."""
+    r = getattr(e, "reason", None)
+    inner = r if isinstance(r, BaseException) else e
+    if isinstance(inner, ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(e):
+        return (f"certificado TLS não verificado ({getattr(inner, 'verify_message', '') or inner})",
+                "A conexão segura não pôde ser confirmada. Verifique data e hora do Windows; em rede corporativa com "
+                "inspeção de HTTPS, o certificado da empresa precisa estar instalado no Windows. Depois rode reparar.cmd.")
+    if isinstance(inner, ssl.SSLError):
+        return f"falha na conexão segura ({inner})", "Verifique proxy/antivírus que inspecionam HTTPS e tente de novo."
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code == 407:
+            return "proxy exige autenticação (HTTP 407)", "Configure o proxy do Windows ou fale com o suporte de TI."
+        if e.code in (403, 429):
+            return f"GitHub recusou temporariamente (HTTP {e.code})", "Limite de acessos: tente de novo mais tarde."
+        return f"servidor respondeu HTTP {e.code}", "Tente de novo mais tarde."
+    if isinstance(inner, socket.gaierror):
+        return "endereço não encontrado (DNS)", "Verifique a conexão com a internet."
+    if isinstance(inner, (TimeoutError, socket.timeout)):
+        return "tempo de conexão esgotado", "Verifique a conexão com a internet ou o proxy."
+    if isinstance(inner, ConnectionError):
+        return f"conexão interrompida ({type(inner).__name__})", "Verifique a conexão com a internet e tente de novo."
+    if isinstance(e, subprocess.CalledProcessError):
+        return f"comando falhou (código {e.returncode})", "Veja o registro da atualização."
+    return f"{type(e).__name__}: {e}", "Veja o registro da atualização; se persistir, rode reparar.cmd."
+
+
 # ── HTTP ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 class _Redirects(urllib.request.HTTPRedirectHandler):
     def __init__(self, test: bool):
         self.test = test
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not allowed_download(newurl, self.test):
+        if not (allowed_download(newurl, self.test) or allowed_model(newurl)):
             raise urllib.error.URLError(f"redirecionamento recusado: {urllib.parse.urlsplit(newurl).hostname}")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def allowed_model(url: str) -> bool:
+    u = urllib.parse.urlsplit(url)
+    return (u.scheme == "https" and u.hostname == "argos-net.com" and u.port in (None, 443)
+            and re.fullmatch(r"/v1/translate-[a-z]{2}_[a-z]{2}-\d+_\d+\.argosmodel", u.path) is not None)
+
+
 def _open(url: str, test: bool, headers: dict | None = None, timeout: float = 30):
-    if not allowed_download(url, test):
+    if not (allowed_download(url, test) or allowed_model(url)):
         raise ValueError(f"endereço de download não oficial: {url}")
-    opener = urllib.request.build_opener(_Redirects(test))
+    # ProxyHandler padrão: variáveis HTTP(S)_PROXY e proxy configurado no Windows
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ssl_context()), _Redirects(test))
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     return opener.open(req, timeout=timeout)
 
@@ -355,6 +443,76 @@ def download(url: str, dest: Path, size: int, sha256: str, test: bool, on_progre
             if attempt == 3 or (isinstance(e, ValueError) and "endereço" in str(e)):
                 raise
             time.sleep(2 * (attempt + 1))
+
+
+# ── ambiente Python e modelos ───────────────────────────────────────────────────────────────────────────────────────
+_REQ = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*==\s*([^\s;#]+)")
+_PROBE = (
+    "import json,sys,struct,importlib.metadata as md\n"
+    "req=json.loads(sys.argv[1]);bad={}\n"
+    "for n,v in req.items():\n"
+    "    try: h=md.version(n)\n"
+    "    except md.PackageNotFoundError: h=None\n"
+    "    if h!=v: bad[n]=h\n"
+    "print(json.dumps({'python':list(sys.version_info[:3]),'bits':struct.calcsize('P')*8,'bad':bad}))\n")
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+
+
+def parse_requirements(path: Path) -> dict[str, str]:
+    """Dependências fixadas (nome normalizado → versão) de um requirements.txt."""
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = _REQ.match(line)
+        if m:
+            out[re.sub(r"[-_.]+", "-", m.group(1)).lower()] = m.group(2)
+    return out
+
+
+def clean_env() -> dict:
+    """Ambiente previsível para os processos Python filhos (sem PYTHONPATH/PYTHONHOME herdados)."""
+    env = {k: v for k, v in os.environ.items() if k.upper() not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP",
+                                                                      "VIRTUAL_ENV", "PIP_REQUIRE_VIRTUALENV")}
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PIP_DISABLE_PIP_VERSION_CHECK="1", PIP_NO_INPUT="1")
+    return env
+
+
+def venv_python(venv: Path) -> Path:
+    return venv / "Scripts" / "python.exe" if os.name == "nt" else venv / "bin" / "python"
+
+
+def probe_env(py: Path, req: dict[str, str]) -> dict | None:
+    """Python do ambiente responde? Versão, 64 bits e dependências ausentes/divergentes ({nome: versão instalada})."""
+    if not py.exists():
+        return None
+    try:
+        r = subprocess.run([str(py), "-I", "-c", _PROBE, json.dumps(req)], capture_output=True, text=True,
+                           timeout=180, env=clean_env(), creationflags=NO_WINDOW)
+        info = json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else None
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return None
+    if info:
+        info["compatible"] = info["bits"] == 64 and PY_MIN <= tuple(info["python"][:2]) <= PY_MAX
+    return info
+
+
+def argos_pairs(settings_yaml: Path) -> list[str]:
+    """Pares de tradução de settings.yaml > models.translation_pairs (leitura simples, sem PyYAML)."""
+    pairs, inside = [], False
+    for line in settings_yaml.read_text(encoding="utf-8").splitlines():
+        if re.match(r"^\s+translation_pairs:\s*$", line):
+            inside, indent = True, len(line) - len(line.lstrip())
+            continue
+        if inside:
+            if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                break
+            m = re.match(r"^\s+[a-z]{2}:\s*([a-z]{2}_[a-z]{2}-\d+_\d+)\s*(#.*)?$", line)
+            if m:
+                pairs.append(m.group(1))
+    return pairs
+
+
+def argos_marker(models: Path, pair: str) -> Path:
+    return models / "argos" / pair / f"translate-{pair}" / "model" / "model.bin"
 
 
 # ── estado em disco ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -429,42 +587,82 @@ def acquire_lock(lock: Path) -> bool:
 
 
 # ── processo independente ───────────────────────────────────────────────────────────────────────────────────────────
-STEPS = {"manifest": (0, 3), "download": (3, 40), "extract": (40, 47), "deps": (47, 65), "drain": (65, 70),
-         "stop": (70, 73), "backup": (73, 80), "apply": (80, 88), "restart": (88, 99)}
+STEPS = {"manifest": (0, 3), "download": (3, 30), "extract": (30, 35), "deps": (35, 60), "models": (60, 65),
+         "drain": (65, 70), "stop": (70, 73), "backup": (73, 80), "apply": (80, 88), "restart": (88, 99)}
 LABELS = {"manifest": "Verificando a autenticidade da atualização", "download": "Baixando o pacote oficial",
           "extract": "Validando e preparando os arquivos", "deps": "Preparando as dependências",
+          "models": "Conferindo os modelos de IA locais",
           "drain": "Aguardando pesquisas em andamento", "stop": "Encerrando o motor",
           "backup": "Fazendo backup da instalação e do banco", "apply": "Aplicando a atualização",
           "restart": "Reiniciando e validando o sistema", "rollback": "Restaurando a versão anterior"}
 
 
+class StepError(Exception):
+    """Falha com etapa, componente, causa e orientação (vai para progress.json e para o registro)."""
+
+    def __init__(self, step: str, component: str, cause: str, hint: str = ""):
+        super().__init__(f"{component}: {cause}")
+        self.step, self.component, self.cause, self.hint = step, component, cause, hint
+
+
 class Progress:
-    def __init__(self, path: Path, base: dict):
-        self.path, self.state = path, {**base, "state": "running", "percent": 0, "step": "manifest",
-                                       "label": LABELS["manifest"], "detail": "", "error": None,
-                                       "started": time.time(), "log": []}
+    def __init__(self, path: Path, base: dict, echo: bool = False):
+        self.path, self.echo = path, echo
+        self.log_path = path.with_name("update.log")
+        self.state = {**base, "state": "running", "percent": 0, "step": "manifest", "label": LABELS["manifest"],
+                      "component": "", "detail": "", "error": None, "cause": None, "hint": None,
+                      "failed_step": None, "log_file": str(self.log_path), "started": time.time(), "log": []}
         self.last_poll = 0.0
+        try:  # registro persistente (o anterior fica como update.log.1)
+            if self.log_path.exists() and self.log_path.stat().st_size > 512 * 1024:
+                os.replace(self.log_path, self.log_path.with_name("update.log.1"))
+        except OSError:
+            pass
         self.save()
+
+    def write_log(self, msg: str):
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
+        if self.echo:
+            try:
+                print(line, flush=True)
+            except (OSError, ValueError):  # console fechado: o registro em arquivo continua
+                self.echo = False
+        try:
+            with open(self.log_path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass
 
     def save(self):
         self.state["updated"] = time.time()
         write_json(self.path, self.state)
 
-    def step(self, name: str, frac: float = 0.0, detail: str = ""):
+    def step(self, name: str, frac: float = 0.0, detail: str = "", component: str | None = None):
         a, b = STEPS.get(name, (self.state["percent"], self.state["percent"]))
         pct = round(a + (b - a) * max(0.0, min(1.0, frac)), 1)
-        if name != self.state["step"]:
+        if name != self.state["step"] or not self.state["log"]:
             self.state["log"].append(f"{time.strftime('%H:%M:%S')} {LABELS.get(name, name)}")
+            self.write_log(f"[{name}] {LABELS.get(name, name)}")
+        if component is not None:
+            self.state["component"] = component
+        if detail and detail != self.state.get("detail") and (frac in (0.0, 1.0) or component is not None):
+            self.write_log(f"[{name}] {self.state['component'] + ': ' if self.state['component'] else ''}{detail}")
         self.state.update(step=name, label=LABELS.get(name, name), detail=detail,
                           percent=max(pct, self.state["percent"]) if name != "rollback" else self.state["percent"])
         self.save()
 
-    def finish(self, state: str, error: str | None = None, detail: str = ""):
+    def finish(self, state: str, error: str | None = None, detail: str = "", failure: StepError | None = None):
+        if failure:
+            self.state.update(failed_step=failure.step, component=failure.component, cause=failure.cause,
+                              hint=failure.hint)
         self.state.update(state=state, error=error, detail=detail, finished=time.time(),
                           percent=100 if state == "success" else self.state["percent"],
                           label={"success": "Atualização concluída", "failed": "A atualização não foi aplicada",
                                  "rolled_back": "Atualização desfeita: versão anterior restaurada"}[state])
         self.state["log"].append(f"{time.strftime('%H:%M:%S')} {self.state['label']}" + (f": {error}" if error else ""))
+        self.write_log(f"[fim] {self.state['label']}" + (f": {error}" if error else "") + (f" | {detail}" if detail else ""))
+        if failure and failure.hint:
+            self.write_log(f"[fim] como resolver: {failure.hint}")
         self.save()
 
 
@@ -514,22 +712,28 @@ def _status_handler(prog: Progress):
 
 
 class Updater:
-    def __init__(self, job: dict):
+    def __init__(self, job: dict, echo: bool = False):
         self.job = job
-        self.root = Path(job["root"])
+        self.root = Path(job["root"]).resolve()
         self.backend = self.root / "backend"
         self.data = self.backend / "data"
         self.work = self.data / "update"
         self.port = int(job["port"])
         self.base = f"http://127.0.0.1:{self.port}"
         self.cfg = settings()
+        self.local = bool(job.get("local"))  # reparo: pacote já baixado por reparar.ps1, motor já parado
         self.current = read_version(self.root)
         self.prog = Progress(self.work / "progress.json", {"from": self.current, "to": job["release"]["version"],
-                                                           "notes": job["release"].get("notes", "")[:4000]})
+                                                           "notes": job["release"].get("notes", "")[:4000],
+                                                           "mode": "repair" if self.local else "update"}, echo)
         self.server = None
         self.backup: Path | None = None
         self.record: dict = {"replaced": [], "created": [], "venv_swapped": False, "db": None}
         self.stopped = False
+        self.base_python = Path(sys.executable)
+        self.prog.write_log(f"[início] {self.prog.state['mode']} {self.current} → {job['release']['version']} | "
+                            f"instalação: {self.root} | Python base: {sys.executable} "
+                            f"({'.'.join(map(str, sys.version_info[:3]))}) | TLS: {ssl_context().news_search_tls}")
 
     # utilitários
     def _api(self, method: str, path: str, timeout: float = 10) -> dict:
@@ -569,15 +773,13 @@ class Updater:
             self.server = None
 
     def _start_backend(self) -> subprocess.Popen:
-        py = self.backend / ".venv" / "Scripts" / ("python.exe" if os.name == "nt" else "python")
-        if not py.exists():
-            py = self.backend / ".venv" / "bin" / "python"
+        py = venv_python(self.backend / ".venv")
         self.data.mkdir(parents=True, exist_ok=True)
         out = open(self.data / "server.log", "ab")
         err = open(self.data / "server-erros.log", "ab")
-        flags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
         p = subprocess.Popen([str(py), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(self.port)],
-                             cwd=self.backend, stdout=out, stderr=err, stdin=subprocess.DEVNULL, creationflags=flags)
+                             cwd=self.backend, stdout=out, stderr=err, stdin=subprocess.DEVNULL, env=clean_env(),
+                             creationflags=NO_WINDOW)
         (self.data / "server.pid").write_text(str(p.pid), encoding="ascii")
         return p
 
@@ -585,6 +787,7 @@ class Updater:
         t0 = time.time()
         while time.time() - t0 < limit:
             if p.poll() is not None:
+                self.prog.write_log(f"[restart] o motor encerrou com código {p.returncode} (ver server-erros.log)")
                 return False
             h = self._health()
             if h and h.get("version") == version and not h.get("updating"):
@@ -592,9 +795,11 @@ class Updater:
                     with urllib.request.urlopen(self.base + "/api/catalog", timeout=10) as r:
                         cat = json.loads(r.read())
                     return r.status == 200 and bool(cat.get("sources"))
-                except (OSError, ValueError):
+                except (OSError, ValueError) as e:
+                    self.prog.write_log(f"[restart] /api/catalog falhou: {e}")
                     return False
             time.sleep(0.5)
+        self.prog.write_log(f"[restart] versão {version} não respondeu em {limit:.0f} s")
         return False
 
     def _kill(self, p: subprocess.Popen):
@@ -605,71 +810,119 @@ class Updater:
             except subprocess.TimeoutExpired:
                 p.kill()
 
+    def _run(self, step: str, component: str, cmd: list, cwd: Path | None = None, timeout: float = 3600) -> str:
+        """Executa um comando, guarda a saída no registro e converte falha em StepError."""
+        self.prog.write_log(f"[{step}] {component}: $ {' '.join(map(str, cmd))}")
+        try:
+            r = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                               errors="replace", timeout=timeout, env=clean_env(), creationflags=NO_WINDOW)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise StepError(step, component, f"{type(e).__name__}: {e}", "Veja o registro da atualização.") from e
+        out = ((r.stdout or "") + (r.stderr or "")).strip()
+        for line in out.splitlines()[-40:]:
+            self.prog.write_log(f"[{step}]   {line}")
+        if r.returncode:
+            last = next((ln for ln in reversed(out.splitlines()) if ln.strip()), "")
+            cause = f"código {r.returncode}: {last[-300:]}"
+            hint = "Verifique a conexão com a internet (e o proxy, se houver) e tente de novo; ou rode reparar.cmd."
+            if "CERTIFICATE_VERIFY_FAILED" in out or "SSLError" in out:
+                hint = explain_error(ssl.SSLCertVerificationError())[1]
+            raise StepError(step, component, cause, hint)
+        return out
+
     # etapas
     def run(self):
-        stage = "preparação"
+        stage = "manifest"
         try:
-            stage = "manifesto"
             m = self.step_manifest()
             stage = "download"
             pkg = self.step_download(m)
-            stage = "validação dos arquivos"
+            stage = "extract"
             staging = self.work / "staging"
-            self.prog.step("extract", 0.2, "Conferindo assinatura e SHA-256 de cada arquivo")
+            self.prog.step("extract", 0.2, "Conferindo assinatura e SHA-256 de cada arquivo", "pacote")
             extract_verified(pkg, staging, m)
-            self.prog.step("extract", 1.0)
-            stage = "dependências"
+            self.prog.step("extract", 1.0, f"{len(m['files'])} arquivos conferidos")
+            stage = "deps"
             new_venv = self.step_deps(staging)
-            stage = "aguardar pesquisas"
+            stage = "models"
+            self.step_models(staging, new_venv)
+            stage = "drain"
             self.step_drain()
-            stage = "encerrar o motor"
+            stage = "stop"
             self.step_stop()
         except Exception as e:  # nada foi alterado na instalação
-            self._abort(f"{stage}: {e}")
+            self._abort(self._failure(stage, e))
             return
         try:
             stage = "backup"
             self.step_backup(m, staging, new_venv)
-            stage = "aplicação"
+            stage = "apply"
             self.step_apply(m, staging, new_venv)
-            stage = "reinício"
-            self.prog.step("restart", 0.1, "Iniciando a nova versão")
+            stage = "restart"
+            self.prog.step("restart", 0.1, "Iniciando a nova versão", "motor")
             self._stop_status()
             p = self._start_backend()
             if not self._wait_backend(p, m["version"]):
                 self._kill(p)
-                raise RuntimeError("a nova versão não respondeu corretamente ao ser iniciada")
+                raise StepError("restart", "motor", "a nova versão não respondeu corretamente ao ser iniciada",
+                                "A versão anterior foi restaurada. Veja backend/data/server-erros.log.")
         except Exception as e:
-            self._rollback(f"{stage}: {e}")
+            self._rollback(self._failure(stage, e))
             return
         self.prog.finish("success", detail=f"Versão {m['version']} instalada.")
         self._cleanup(success=True)
         self._reopen()
 
+    def _failure(self, stage: str, e: BaseException) -> StepError:
+        self.prog.write_log(f"[{stage}] ERRO {type(e).__name__}: {e}\n" + traceback.format_exc().rstrip())
+        if isinstance(e, StepError):
+            return e
+        cause, hint = explain_error(e)
+        return StepError(stage, self.prog.state.get("component") or stage, cause, hint)
+
+    def _fetch(self, kind: str, limit: int) -> bytes:
+        src = self.job["release"]["assets"][kind]
+        if self.local:
+            return Path(src).read_bytes()[: limit + 1]
+        try:
+            return fetch_small(src, self.cfg["test"], limit)
+        except Exception as e:
+            cause, hint = explain_error(e)
+            host = urllib.parse.urlsplit(src).hostname
+            raise StepError("manifest", f"{kind} ({host})", cause, hint) from e
+
     def step_manifest(self) -> dict:
-        self.prog.step("manifest", 0.1)
+        self.prog.step("manifest", 0.1, "Baixando manifesto e assinatura", "manifesto")
         rel = self.job["release"]
-        test = self.cfg["test"]
-        raw = fetch_small(rel["assets"]["manifest"], test)
-        sig = fetch_small(rel["assets"]["signature"], test, 4096)
+        raw = self._fetch("manifest", 2 * 2**20)
+        sig = self._fetch("signature", 4096)
         m = verify_manifest(raw, sig, self.cfg["pubkey"])
         if m["version"] != rel["version"]:
             raise ValueError("manifesto não corresponde ao release")
-        if not is_newer(m["version"], self.current):
+        same = m["version"] == self.current and self.job.get("allow_same")
+        if not (is_newer(m["version"], self.current) or same):
             raise ValueError(f"versão {m['version']} não é mais nova que a instalada ({self.current}): downgrade recusado")
         self.work.mkdir(parents=True, exist_ok=True)
         (self.work / "manifest.json").write_bytes(raw)
-        self.prog.step("manifest", 1.0, "Manifesto assinado conferido")
+        self.prog.step("manifest", 1.0, "Manifesto assinado conferido (Ed25519)")
         return m
 
     def step_download(self, m: dict) -> Path:
+        size, sha = m["package"]["size"], m["package"]["sha256"]
+        if self.local:
+            pkg = Path(self.job["release"]["assets"]["package"])
+            self.prog.step("download", 0.5, "Conferindo o pacote baixado pelo reparo", "pacote")
+            if not pkg.is_file() or pkg.stat().st_size != size or sha256_file(pkg) != sha:
+                raise StepError("download", "pacote", "pacote local diferente do manifesto assinado",
+                                "Rode reparar.cmd de novo para baixar o pacote outra vez.")
+            self.prog.step("download", 1.0, "SHA-256 conferido")
+            return pkg
         dl = self.work / "downloads"
         dl.mkdir(parents=True, exist_ok=True)
         for old in dl.iterdir():  # pacotes de outras versões
             if not old.name.startswith(m["package"]["name"]):
                 old.unlink(missing_ok=True)
         dest = dl / m["package"]["name"]
-        size = m["package"]["size"]
         last = [0.0]
 
         def cb(have, total):
@@ -677,35 +930,126 @@ class Updater:
                 last[0] = time.time()
                 self.prog.step("download", have / total, f"{have / 2**20:.1f} de {total / 2**20:.1f} MB")
         part = dest.with_name(dest.name + ".part")
-        if part.exists() and part.stat().st_size:
-            self.prog.step("download", part.stat().st_size / size, "Retomando download interrompido")
-        download(self.job["release"]["assets"]["package"], dest, size, m["package"]["sha256"], self.cfg["test"], cb)
+        self.prog.step("download", part.stat().st_size / size if part.exists() else 0,
+                       "Retomando download interrompido" if part.exists() else "Iniciando download", "pacote")
+        url = self.job["release"]["assets"]["package"]
+        try:
+            download(url, dest, size, sha, self.cfg["test"], cb)
+        except Exception as e:
+            cause, hint = explain_error(e)
+            raise StepError("download", f"pacote ({urllib.parse.urlsplit(url).hostname})", cause, hint) from e
         self.prog.step("download", 1.0, "SHA-256 conferido")
         return dest
 
     def step_deps(self, staging: Path) -> Path | None:
+        """Ambiente da nova versão, preparado e validado ANTES de tocar na instalação. Reaproveita o atual quando
+        atende; senão copia o atual e instala só o que é novo/ausente/incompatível; ambiente quebrado ⇒ recria."""
         new_req = staging / "backend" / "requirements.txt"
-        cur_req = self.backend / "requirements.txt"
-        if cur_req.exists() and new_req.exists() and sha256_file(cur_req) == sha256_file(new_req):
-            self.prog.step("deps", 1.0, "Nenhuma dependência nova")
+        req = parse_requirements(new_req)
+        cur = self.backend / ".venv"
+        self.prog.step("deps", 0.05, f"Conferindo o ambiente Python atual ({len(req)} dependências)", "ambiente Python")
+        info = probe_env(venv_python(cur), req)
+        if info and info["compatible"] and not info["bad"]:
+            self._smoke(venv_python(cur), staging)
+            self.prog.step("deps", 1.0, "Ambiente atual já atende à nova versão; nada a instalar", "ambiente Python")
             return None
         venv = self.backend / ".venv.new"
         if venv.exists() and not rmtree(venv):
-            raise RuntimeError(f"não foi possível limpar {venv}")
-        self.prog.step("deps", 0.1, "Criando ambiente Python da nova versão")
-        flags = 0x08000000 if os.name == "nt" else 0
-        subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, capture_output=True, creationflags=flags)
-        py = venv / "Scripts" / "python.exe" if os.name == "nt" else venv / "bin" / "python"
-        self.prog.step("deps", 0.3, "Instalando dependências (pode levar alguns minutos)")
-        r = subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check", "-q", "-r", str(new_req)],
-                           capture_output=True, text=True, creationflags=flags)
-        if r.returncode:
+            raise StepError("deps", "ambiente Python", f"não foi possível limpar {venv}", "Feche programas que usem a "
+                            "pasta do News Search e tente de novo.")
+        if info and info["compatible"]:
+            bad = ", ".join(f"{n} {v or 'ausente'}→{req[n]}" for n, v in sorted(info["bad"].items()))
+            self.prog.step("deps", 0.1, f"Necessário: {bad}", "ambiente Python")
+            self.prog.step("deps", 0.15, "Copiando o ambiente atual para preparar a nova versão", "ambiente Python")
+            try:
+                shutil.copytree(cur, venv, symlinks=True)
+            except OSError as e:
+                raise StepError("deps", "ambiente Python", f"cópia do ambiente falhou: {e}",
+                                "Verifique o espaço livre em disco.") from e
+        else:
+            why = "não responde" if not info else f"Python {'.'.join(map(str, info['python']))} incompatível"
+            pyb = probe_env(self.base_python, {})
+            if not pyb or not pyb["compatible"]:
+                raise StepError("deps", "Python base", f"{self.base_python} indisponível ou incompatível",
+                                "Rode instalar.cmd (ou reparar.cmd) para instalar o Python compatível.")
+            self.prog.step("deps", 0.15, f"Ambiente atual {why}: criando um novo", "ambiente Python")
+            self._run("deps", "ambiente Python", [self.base_python, "-m", "venv", venv], timeout=600)
+        py = venv_python(venv)
+        try:
+            self.prog.step("deps", 0.3, "Instalando dependências novas ou ausentes (pode levar alguns minutos)",
+                           "pip")
+            self._run("deps", "pip", [py, "-m", "pip", "install", "--no-input", "--disable-pip-version-check",
+                                      "--progress-bar", "off", "-r", new_req])
+            self.prog.step("deps", 0.85, "Validando o novo ambiente", "ambiente Python")
+            after = probe_env(py, req)
+            if not after or not after["compatible"] or after["bad"]:
+                raise StepError("deps", "ambiente Python", "dependências continuam ausentes após a instalação: "
+                                + ", ".join(sorted((after or {}).get("bad", {}) or ["Python não responde"])),
+                                "Rode reparar.cmd.")
+            self._run("deps", "pip check", [py, "-m", "pip", "check"], timeout=300)
+            self._smoke(py, staging)
+        except Exception:
             rmtree(venv)
-            raise RuntimeError("falha ao instalar dependências: " + (r.stderr or r.stdout).strip()[-300:])
-        self.prog.step("deps", 1.0, "Dependências prontas")
+            raise
+        self.prog.step("deps", 1.0, "Dependências prontas e validadas", "ambiente Python")
         return venv
 
+    def _smoke(self, py: Path, staging: Path):
+        """A nova versão importa com o ambiente escolhido (sem iniciar o servidor)."""
+        self.prog.step("deps", 0.9, "Testando a nova versão com o ambiente escolhido", "nova versão")
+        self._run("deps", "nova versão", [py, "-I", "-c", "import sys; sys.path.insert(0, '.'); import app.main"],
+                  cwd=staging / "backend", timeout=600)
+
+    def step_models(self, staging: Path, new_venv: Path | None):
+        """Modelos de IA locais (área protegida): instala só os ausentes, antes de parar o motor."""
+        models = self.backend / "models"
+        pairs = argos_pairs(staging / "backend" / "config" / "settings.yaml")
+        missing = [p for p in pairs if not argos_marker(models, p).is_file()]
+        self.prog.step("models", 0.05, f"Tradução: {len(pairs) - len(missing)}/{len(pairs)} presentes", "modelos")
+        for i, pair in enumerate(missing):
+            comp = f"modelo de tradução {pair}"
+            zp = self.work / "downloads" / f"translate-{pair}.zip"
+            zp.parent.mkdir(parents=True, exist_ok=True)
+            url = ARGOS_URL.format(pair=pair)
+            self.prog.step("models", 0.1 + 0.6 * i / len(missing), "Baixando (índice oficial Argos)", comp)
+            try:
+                with _open(url, False, timeout=60) as r, open(zp, "wb") as f:
+                    total = 0
+                    while chunk := r.read(1 << 20):
+                        total += len(chunk)
+                        if total > 600 * 2**20:
+                            raise ValueError("modelo maior que o esperado")
+                        f.write(chunk)
+                tmp = models / "argos" / f".tmp-{pair}"
+                rmtree(tmp)
+                with zipfile.ZipFile(zp) as z:
+                    for name in z.namelist():
+                        safe_relpath(name)
+                    z.extractall(tmp)
+                if not (tmp / f"translate-{pair}" / "model" / "model.bin").is_file():
+                    raise ValueError("pacote do modelo em formato inesperado")
+                dest = models / "argos" / pair
+                rmtree(dest)
+                os.replace(tmp, dest)
+            except Exception as e:
+                cause, hint = explain_error(e)
+                raise StepError("models", comp, cause, hint) from e
+            finally:
+                zp.unlink(missing_ok=True)
+        if not any((models / "fastembed").rglob("*.onnx")):
+            py = venv_python(new_venv or self.backend / ".venv")
+            self.prog.step("models", 0.8, "Baixando o modelo de classificação (~240 MB)", "modelo de classificação")
+            self._run("models", "modelo de classificação", [py, "-W", "ignore", "-c",
+                      "from app.engine.nlp import Embedder; Embedder.get().embed(['teste'])"], cwd=self.backend)
+        self.prog.step("models", 1.0, "Modelos presentes", "modelos")
+
     def step_drain(self):
+        if self.local:
+            if self._port_free():
+                self.prog.step("drain", 1.0, "Motor parado pelo reparo")
+                return
+            raise StepError("drain", "motor", f"a porta {self.port} está em uso",
+                            "Feche o News Search com parar.cmd e rode reparar.cmd de novo.")
         t0 = time.time()
         while True:
             try:
@@ -719,11 +1063,14 @@ class Updater:
                 return
             if time.time() - t0 > 20 * 60:
                 raise RuntimeError("pesquisas em andamento não terminaram em 20 minutos")
-            self.prog.step("drain", min(0.9, (time.time() - t0) / 600), f"{running} pesquisa(s) em andamento")
+            self.prog.step("drain", min(0.9, (time.time() - t0) / 600), f"{running} pesquisa(s) em andamento", "motor")
             time.sleep(2)
 
     def step_stop(self):
-        self.prog.step("stop", 0.2)
+        if self.local:
+            self.prog.step("stop", 1.0, "Motor já parado")
+            return
+        self.prog.step("stop", 0.2, "", "motor")
         try:
             self._api("POST", "/api/update/shutdown")
         except (OSError, ValueError):
@@ -734,16 +1081,15 @@ class Updater:
             time.sleep(0.3)
         if pid_alive(pid):
             if os.name == "nt":
-                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=0x08000000)
+                subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=NO_WINDOW)
             time.sleep(2)
         if not self._port_free():
-            raise RuntimeError("o motor não encerrou")
+            raise StepError("stop", "motor", "o motor não encerrou", "Feche o News Search com parar.cmd e tente de novo.")
         self.stopped = True
         self._serve_status()
         self.prog.step("stop", 1.0)
-
     def step_backup(self, m: dict, staging: Path, new_venv: Path | None):
-        self.prog.step("backup", 0.1)
+        self.prog.step("backup", 0.1, "Copiando os arquivos que serão substituídos", "arquivos")
         self.backup = self.work / "backups" / f"{self.current}-{time.strftime('%Y%m%d-%H%M%S')}"
         files = self.backup / "files"
         files.mkdir(parents=True)
@@ -757,7 +1103,7 @@ class Updater:
         for extra in (INSTALLED_MANIFEST,):
             if (self.root / extra).exists():
                 shutil.copy2(self.root / extra, files / extra)
-        self.prog.step("backup", 0.6, "Copiando o banco de dados (SQLite)")
+        self.prog.step("backup", 0.6, "Copiando o banco de dados (SQLite)", "banco de dados")
         db = Path(self.job["db"])
         if db.exists():
             src = sqlite3.connect(db)
@@ -768,12 +1114,12 @@ class Updater:
             dst.close()
             self.record["db"] = str(self.backup / "db.sqlite3")
         write_json(self.backup / "record.json", self.record)
-        self.prog.step("backup", 1.0)
+        self.prog.step("backup", 1.0, f"Backup em {self.backup}")
 
     def step_apply(self, m: dict, staging: Path, new_venv: Path | None):
         rec = self.record
         if new_venv:
-            self.prog.step("apply", 0.05, "Trocando o ambiente Python")
+            self.prog.step("apply", 0.05, "Trocando o ambiente Python", "ambiente Python")
             cur = self.backend / ".venv"
             for i in range(60):  # o executável do motor pode demorar a liberar o arquivo
                 try:
@@ -821,10 +1167,12 @@ class Updater:
                 (self.root / rel).unlink()
         (self.root / INSTALLED_MANIFEST).write_bytes((self.work / "manifest.json").read_bytes())
         self.prog.state["notes_local"] = notes
-        self.prog.step("apply", 1.0)
+        self.prog.step("apply", 1.0, f"{len(rec['replaced'])} substituídos, {len(rec['created'])} novos, "
+                                     f"{len(rec.get('deleted', []))} removidos", "arquivos")
 
     # falhas
-    def _abort(self, err: str):
+    def _abort(self, f: StepError):
+        err = f"{LABELS.get(f.step, f.step)} — {f.component}: {f.cause}"
         try:
             if not self.stopped and self._health():
                 self._api("POST", "/api/update/undrain")
@@ -835,13 +1183,14 @@ class Updater:
             self._stop_status()
             p = self._start_backend()
             self._wait_backend(p, self.current, 120)
-        self.prog.finish("failed", err, "Nada foi alterado na instalação.")
+        self.prog.finish("failed", err, "Nada foi alterado na instalação.", f)
         self._cleanup(success=False)
         if self.stopped:
             self._reopen()
 
-    def _rollback(self, err: str):
-        self.prog.step("rollback", 0, "Restaurando arquivos, ambiente e banco")
+    def _rollback(self, f: StepError):
+        err = f"{LABELS.get(f.step, f.step)} — {f.component}: {f.cause}"
+        self.prog.step("rollback", 0, "Restaurando arquivos, ambiente e banco", "backup")
         if not self.server:
             self._serve_status()
         problems = []
@@ -883,7 +1232,7 @@ class Updater:
         if not self._wait_backend(p, self.current, 180):
             problems.append("a versão anterior não reiniciou; use o atalho para abrir novamente")
         self.prog.finish("rolled_back", err + (" | " + "; ".join(problems) if problems else ""),
-                         f"Versão {self.current} restaurada. Backup em {b}" if b else "")
+                         f"Versão {self.current} restaurada. Backup em {b}" if b else "", f)
         self._cleanup(success=False)
         self._reopen()
 
@@ -904,24 +1253,113 @@ class Updater:
         time.sleep(6)
         if time.time() - self.prog.last_poll > 20 and self.prog.state["state"] in ("success", "rolled_back"):
             seen = read_json(self.work / "progress.json") or {}
-            if not seen.get("seen") and os.name == "nt" and not self.cfg["test"]:
+            if not seen.get("seen") and os.name == "nt" and not self.cfg["test"] and not self.local:
                 os.startfile(self.base + "/")  # noqa: S606
 
 
+
+
+def diagnose(root: Path) -> int:
+    """Verificação somente leitura usada por instalar.ps1/reparar.ps1: Python, ambiente, dependências, modelos e TLS."""
+    backend = root / "backend"
+    ok = True
+
+    def line(good: bool, what: str, info: str):
+        nonlocal ok
+        ok &= good
+        print(f"{'OK ' if good else 'ERRO'} {what}: {info}", flush=True)
+    req = parse_requirements(backend / "requirements.txt")
+    info = probe_env(venv_python(backend / ".venv"), req)
+    if not info:
+        line(False, "ambiente Python", "backend/.venv ausente ou não responde")
+    else:
+        line(info["compatible"], "Python", ".".join(map(str, info["python"])) + f" ({info['bits']} bits)")
+        line(not info["bad"], "dependências", "todas instaladas" if not info["bad"] else ", ".join(
+            f"{n} {v or 'ausente'} (requer {req[n]})" for n, v in sorted(info["bad"].items())))
+    models = backend / "models"
+    miss = [p for p in argos_pairs(backend / "config" / "settings.yaml") if not argos_marker(models, p).is_file()]
+    line(not miss, "modelos de tradução", "presentes" if not miss else "ausentes: " + ", ".join(miss))
+    line(any((models / "fastembed").rglob("*.onnx")), "modelo de classificação", str(models / "fastembed"))
+    ctx = ssl_context()
+    for host in ("api.github.com", "github.com", "release-assets.githubusercontent.com"):
+        try:
+            with socket.create_connection((host, 443), timeout=15) as s, ctx.wrap_socket(s, server_hostname=host):
+                line(True, f"TLS {host}", f"certificado verificado ({ctx.news_search_tls})")
+        except Exception as e:  # noqa: BLE001
+            cause, hint = explain_error(e)
+            line(False, f"TLS {host}", f"{cause}. {hint}")
+    return 0 if ok else 1
+
+
+def _repair_job(a: list[str]) -> dict:
+    import argparse
+    ap = argparse.ArgumentParser(prog="updater.py --repair")
+    for k in ("--root", "--package", "--manifest", "--signature"):
+        ap.add_argument(k, required=True)
+    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--allow-same", action="store_true")
+    o = ap.parse_args(a)
+    root = Path(o.root).resolve()
+    raw = Path(o.manifest).read_bytes()
+    m = verify_manifest(raw, Path(o.signature).read_bytes(), settings()["pubkey"])
+    db = root / "backend" / "data" / "cache.sqlite3"
+    return {"root": str(root), "port": o.port, "token": "", "pid": 0, "db": str(db), "local": True,
+            "allow_same": o.allow_same,
+            "release": {"version": m["version"], "notes": "",
+                        "assets": {"package": o.package, "manifest": o.manifest, "signature": o.signature}}}
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2 or argv[0] != "--run":
-        print("uso: updater.py --run job.json")
+    for stream in (sys.stdout, sys.stderr):  # -I ignora PYTHONIOENCODING; saída redirecionada seria cp1252
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    here = Path(__file__).resolve().parent
+    vendor = here / "vendor"
+    if vendor.is_dir():
+        configure_tls(vendor, vendor / "cacert.pem")
+    if argv[:1] == ["--diagnose"] and len(argv) == 2:
+        return diagnose(Path(argv[1]).resolve())
+    if argv[:1] == ["--repair"]:
+        job, echo = _repair_job(argv[1:]), True
+    elif len(argv) == 2 and argv[0] == "--run":
+        job_path = Path(argv[1])
+        job = json.loads(job_path.read_text(encoding="utf-8"))
+        job_path.unlink(missing_ok=True)  # contém o token de uso único
+        echo = False
+    else:
+        print("uso: updater.py --run job.json | --repair --root R --package Z --manifest M --signature S [--port N]"
+              " | --diagnose R")
         return 2
-    job_path = Path(argv[1])
-    job = json.loads(job_path.read_text(encoding="utf-8"))
-    job_path.unlink(missing_ok=True)  # contém o token de uso único
-    lock = Path(job["root"]) / "backend" / "data" / "update" / "update.lock"
+    if job.get("tls"):
+        configure_tls(job["tls"].get("vendor"), job["tls"].get("cafile"))
+    work = Path(job["root"]) / "backend" / "data" / "update"
+    lock = work / "update.lock"
+    if job.get("local") and not acquire_lock(lock):
+        print("Já existe uma atualização em andamento.")
+        return 1
+    up = None
     try:
         lock.write_text(str(os.getpid()))
-        Updater(job).run()
+        up = Updater(job, echo)
+        up.run()
+        return 0 if up.prog.state["state"] == "success" else 1
+    except Exception as e:  # noqa: BLE001  falha inesperada: registra e informa, nunca some em silêncio
+        cause, hint = explain_error(e)
+        msg = f"{type(e).__name__}: {e}"
+        with open(work / "update.log", "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} [erro inesperado] {msg}\n{traceback.format_exc()}")
+        prog = read_json(work / "progress.json") or {}
+        if not up or prog.get("state") == "running":
+            prog.update(state="failed", error=f"falha inesperada: {cause}", cause=cause, hint=hint,
+                        label="A atualização não foi aplicada", log_file=str(work / "update.log"),
+                        finished=time.time())
+            write_json(work / "progress.json", prog)
+        print(msg)
+        return 1
     finally:
         lock.unlink(missing_ok=True)
-    return 0
 
 
 if __name__ == "__main__":

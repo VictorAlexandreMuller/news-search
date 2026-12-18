@@ -1,8 +1,8 @@
 # News Search — Projeto Piloto (motor "Global News Intelligence")
 
 Motor local de inteligência jornalística: encontra notícias reais publicadas num intervalo de datas
-em 40 veículos (BR, US, AO, ES) e as apresenta por categoria em três colunas: **Notícia** (título clicável) |
-**Origem** (país cadastrado do veículo) | **Fonte**. Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
+em 40 veículos (BR, US, AO, ES) e as apresenta por categoria em quatro colunas: **Notícia** (título clicável) |
+**Origem** (país cadastrado do veículo) | **Fonte** | **Acesso** (gratuita, cadastro, limitado, assinatura, indeterminado). Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
 
 ## Executar
 
@@ -17,12 +17,13 @@ cd ..; .\start.ps1
 .\collect.ps1
 ```
 
-Outro computador (sem pré-requisitos): `instalar.cmd` → `instalar.ps1`, 6 etapas idempotentes e retomáveis (downloads
+Outro computador (sem pré-requisitos): `instalar.cmd` → `instalar.ps1`, 7 etapas idempotentes e retomáveis (downloads
 `.part` com HTTP Range em `%LOCALAPPDATA%\NewsSearch\downloads`). Python: reutiliza 3.11–3.13 x64 (venv, PEP 514,
 `py`, PATH); senão, CPython oficial da PSF no nuget.org (versão e SHA-512 fixados em `instalar.ps1`; Authenticode PSF
 em python.exe/dlls) extraído em `%LOCALAPPDATA%\Programs\NewsSearch\Python313`: sem MSI, PATH ou registro (o
 instalador .exe por usuário sobrescreveria a chave PEP 514 `HKCU\…\PythonCore\3.13` de outro Python, como o da
-Microsoft Store). Depois: venv, pip, modelos Argos (extração em pasta temporária e troca atômica), fastembed, atalho.
+Microsoft Store). Depois: venv, pip, modelos Argos (extração em pasta temporária e troca atômica), fastembed, atalho e verificação
+final (`updater.py --diagnose`: ambiente, dependências, modelos, TLS com o GitHub; TLS só avisa).
 Ao atualizar o Python: trocar `$PyVersion` e `$PySha512` (campo `packageHash` do catálogo nuget.org). O atalho e
 `abrir.cmd` sobem o servidor oculto se `/api/health` não responde (log/PID em `backend/data/`) e abrem o navegador;
 `parar.cmd` encerra. `-ExecutionPolicy Bypass` só no processo (políticas por GPO prevalecem). `frontend/dist` é
@@ -30,12 +31,26 @@ versionado: após mudar a interface, `npm run build` e commitar o `dist`.
 
 Atualização (GitHub Releases): versão em `VERSION` (semver; rodapé e `/api/health`). `app/updates.py` consulta
 `/releases/latest` (sem token; cache 15 min + ETag; 403/429 respeitam `x-ratelimit-reset`; falha nunca bloqueia) e, no
-clique, inicia `backend/updater.py` (só biblioteca padrão, cópia em `data/update/run`, Python base do venv, processo
-destacado). O atualizador: manifesto assinado (Ed25519; chave pública em `updater.PUBLIC_KEY`, privada só no segredo
+clique, inicia `backend/updater.py` (só biblioteca padrão, cópia em `data/update/run` + `vendor/` com truststore e
+`cacert.pem` do certifi, Python base do venv com `-I`, processo destacado). **TLS** (`updater.ssl_context`, usado também
+na consulta via httpx): verificação sempre obrigatória; truststore (cadeia do Windows: raízes baixadas sob demanda,
+certificados corporativos) + raízes do certifi; proxy do sistema via urllib. Causa da falha das versões ≤ 1.0.2: `ssl`
+padrão só lê raízes já gravadas no Windows; em PC novo faltam Sectigo E46/ISRG (GitHub) ⇒ `unable to get local issuer
+certificate`. O atualizador: manifesto assinado (Ed25519; chave pública em `updater.PUBLIC_KEY`, privada só no segredo
 `RELEASE_SIGNING_KEY` do ambiente `release`) → download retomável + SHA-256 → extração validada (Zip Slip, áreas
-protegidas, hash por arquivo) → venv novo só se `requirements.txt` mudou → drain (`/api/update/drain`, token) →
+protegidas, hash por arquivo) → dependências ANTES de parar o motor (`probe_env` compara `requirements.txt` com o venv:
+atende ⇒ mantém; falta/diverge ⇒ copia o venv para `.venv.new` e `pip install -r` instala só o necessário; venv
+quebrado ⇒ recria; valida com nova sondagem + `pip check` + `import app.main` da nova versão) → modelos ausentes
+(pares Argos de `settings.yaml`, fastembed) → drain (`/api/update/drain`, token) →
 shutdown → serve o progresso na mesma porta → backup (arquivos, venv, SQLite via API de backup) → aplica → reinicia e
-valida versão + `/api/catalog`; falha ⇒ rollback. Downgrade recusado; trava `data/update/update.lock`. POSTs exigem
+valida versão + `/api/catalog`; falha ⇒ rollback. Falhas viram `StepError` (etapa, componente, causa, como resolver) em
+`progress.json` (`failed_step`, `component`, `cause`, `hint`, `log_file`) e em `data/update/update.log` (com traceback
+e saída do pip). `reparar.cmd` → `reparar.ps1` (não depende do atualizador instalado): acha a instalação (pasta, atalho
+ou `-Pasta`), recria o venv com `instalar.ps1` só se quebrado, baixa a última release com .NET (TLS do Windows), confere assinatura com o
+`updater.py` JÁ instalado e extrai o novo, para o motor, roda `updater.py --repair` (mesmo fluxo, pacote local) e por fim o `instalar.ps1` NOVO
+(atalho, modelos, `--diagnose`). Caminhos: sentencepiece não abre caminho com acento no Windows ⇒ `model_proto` (bytes);
+`instalar.ps1` recusa pasta > 95 caracteres (MAX_PATH, arquivo mais profundo do fastembed); `updater.py` força UTF-8 na
+saída (`-I` ignora PYTHONIOENCODING). Downgrade recusado; trava `data/update/update.lock`. POSTs exigem
 Host/Origin locais + `X-News-Search: 1` (anti-CSRF). Migrações de banco: acrescentar em `store._MIGRATIONS` (user_version).
 Release: `.github/workflows/release.yml` (workflow_dispatch, só dono + main) usa `tools/release.py`
 (validate/audit/package/sign/verify). Testes: `python -m unittest discover -s tests`. Para testar o fluxo localmente,
@@ -69,8 +84,12 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      separados: "Origem do veículo" e "País do acontecimento". Câmbio (29 moedas em seções regionais,
                      precisão dinâmica ≥ 4 algarismos significativos) em coluna fixa à direita com rolagem própria
                      (≥1280 px; abaixo disso, grade compacta sob o título só com as prioritárias + "Todas as moedas"),
-                     editorias (paginação de 50).
+                     editorias (paginação de 50) com cabeçalho fixo por editoria (position: sticky, sem listener de
+                     rolagem: título + contador + cabeçalho da tabela; cabeçalho e corpo são tabelas separadas com o
+                     mesmo <colgroup> ⇒ colunas alinhadas; no celular, linhas empilhadas e a legenda fica no título).
+                     Filtro "Acesso" e opção inicial "Somente notícias gratuitas" (`free_only`, filtrada no servidor).
                      Cantos sempre retos (regra global em index.css)
+  src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
   API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) · GET /api/fx
@@ -88,6 +107,8 @@ backend/
   app/engine/search.py    job assíncrono: fontes em paralelo e isoladas, publicação parcial a cada 1,2 s, fase GDELT
                           complementar, estados das fontes, dedup/ranking sem truncamento, tradução, links
   app/engine/classify.py  categorias, ruído, anúncios, clickbait, **localização do acontecimento**
+  app/engine/access.py    acesso por matéria: detect(html) lê só metadados públicos (JSON-LD isAccessibleForFree, também em
+                          hasPart; meta content_tier) → resolve(policy, sinal): evidência da matéria > padrão do veículo
   app/engine/nlp.py       embeddings (fastembed ONNX) e tradução (CTranslate2/Argos) com proteção de entidades
   app/fx.py               câmbio em BRL (1 unidade em reais) de fontes oficiais gratuitas, por moeda em ordem de
                           preferência: BCRA (25 moedas, cruzadas via ARS; variação contra o dia útil anterior), BNA/Angola
@@ -128,6 +149,15 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
   domínio cadastrado mais específico (`Source.owns_host`/`Config.source_for_url`): edição/subsidiária com domínio
   próprio sob o de outro veículo (Cinco Días em elpais.com) pertence a ela; domínio repetido entre fontes é erro de
   carga. Na inicialização, `store.archive_reassign` corrige a fonte de artigos antigos do arquivo (resto intacto).
+- **Acesso** (coluna/filtro Acesso): `sources.yaml > access` = padrão do veículo `{model: free|paid|hybrid,
+  paywall: registration|metered|hard, marks_paywall}`; a evidência da própria matéria prevalece. A página é lida
+  junto com os metadados (`fetch_meta`, robots respeitado) e, após a seleção, `_verify_access` lê as exibidas de
+  veículos não gratuitos ainda sem evidência (`settings.access.verify_max*`). Sinal guardado no SQLite
+  (`article_access`: 30 dias; falha de leitura 3 dias). 403/CAPTCHA/robots/página sem dados de artigo = sem evidência,
+  nunca paywall; sem marcação só é "gratuita" se o veículo é gratuito ou `marks_paywall` (marcação confirmada em
+  páginas reais); senão, veículo híbrido ⇒ indeterminado. Nunca contorna paywall/login. Mesmo acontecimento: cópia
+  quase idêntica gratuita substitui a paga se a relevância é equivalente (≤ 0,05; qualquer uma com `free_only`), e a
+  paga aponta `free_alt` (link "Alternativa gratuita"), que passa à frente quando equivalente.
 - **País do acontecimento** (metadado `event_countries`; filtro próprio e dica ao passar o mouse na Origem) ≠ origem: países/regiões citados no título →
   na URL → seção nacional do site (`domestic_sections`); 3+ países ou região/organismo multilateral = Internacional;
   sem evidência = Não identificado. Base da inferência em `event_basis`. Gazetteer de outros países só para isso.

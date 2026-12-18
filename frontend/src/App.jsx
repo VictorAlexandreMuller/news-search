@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
+import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import {
+  ACCESS_ORDER,
   EMPTY_FILTERS,
   SPECIAL,
   applyFilters,
@@ -251,6 +253,7 @@ export default function App() {
   const [sources, setSources] = useState([]); // vazio = todas as fontes dos países
   const [cats, setCats] = useState([]);
   const [sort, setSort] = useState("relevance");
+  const [freeOnly, setFreeOnly] = useState(false);
   const [job, setJob] = useState(null);
   const [error, setError] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -322,6 +325,7 @@ export default function App() {
       sources: sources.filter((id) => visibleSources.some((s) => s.id === id)),
       categories: cats,
       sort,
+      free_only: freeOnly,
     };
     const r = await fetch("/api/search", {
       method: "POST",
@@ -355,6 +359,7 @@ export default function App() {
       event: facet(rows, filters, "event"),
       source: facet(rows, filters, "source"),
       category: facet(rows, filters, "category"),
+      access: facet(rows, filters, "access"),
     }),
     [rows, filters]
   );
@@ -522,6 +527,21 @@ export default function App() {
               {countries.length === 0 && <span className="text-xs text-ink/40">Escolha ao menos um país.</span>}
             </PickGroup>
           </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink py-2">
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={freeOnly}
+              data-testid="free-only"
+              onClick={() => setFreeOnly(!freeOnly)}
+              className={"flex items-center gap-2 text-[12.5px] " + (freeOnly ? "font-semibold text-ink" : "text-ink/75 hover:text-ink")}
+            >
+              <Box on={freeOnly} />
+              <AccessBadge k="gratuita" />
+              Somente notícias gratuitas
+            </button>
+            <span className="text-[11px] text-ink/45">exclui matérias pagas, limitadas, com cadastro obrigatório ou de acesso indeterminado</span>
+          </div>
         </form>
 
         {/* coluna lateral esquerda: status da pesquisa + filtros dinâmicos (fixa no desktop) */}
@@ -543,7 +563,7 @@ export default function App() {
                 {running
                   ? `${job.stage}${job.total ? ` · ${job.done}/${job.total} fontes` : ""}${rows.length ? ` · ${fmtNum(rows.length)} notícias até agora` : ""}`
                   : job.status === "done"
-                    ? `Concluído em ${result?.stats?.elapsed ?? job.elapsed}s${job.cached ? " (cache)" : ""} · ${okCount} fontes consultadas com sucesso`
+                    ? `Concluído em ${result?.stats?.elapsed ?? job.elapsed}s${job.cached ? " (cache)" : ""} · ${okCount} fontes consultadas com sucesso${result?.stats?.free_only ? " · somente notícias gratuitas" : ""}`
                     : ""}
               </div>
               {!running && job.status === "done" && (
@@ -578,7 +598,7 @@ export default function App() {
             !job && (
               <div className="hidden border-t-2 border-ink pt-2 lg:block">
                 <h2 className="font-display text-lg font-bold italic">Refinar resultados</h2>
-                <p className="mt-1 text-xs text-ink/50">Os filtros por origem do veículo, país do acontecimento, fonte e editoria aparecem aqui depois da pesquisa.</p>
+                <p className="mt-1 text-xs text-ink/50">Os filtros por origem do veículo, país do acontecimento, fonte, editoria e acesso aparecem aqui depois da pesquisa.</p>
               </div>
             )
           )}
@@ -679,12 +699,15 @@ function PickRow({ on, onClick, count, children }) {
   );
 }
 
-function FilterGroup({ title, dim, options, sel, setSel, label, text, extra }) {
+function FilterGroup({ title, dim, options, sel, setSel, label, text, extra, hint }) {
   const keys = options.map(([k]) => k);
   return (
     <div className="min-w-0 border-t border-ink pt-2">
       <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-display text-[15px] font-bold">{title}</span>
+        <span className="inline-flex items-center gap-2 font-display text-[15px] font-bold">
+          {title}
+          {hint}
+        </span>
         <span className="ml-auto flex gap-3 text-[11px]">
           <button type="button" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink" onClick={() => setSel("ALL")}>
             todos
@@ -788,6 +811,21 @@ function FilterBar({ rows, shown, filters, setFilters, facets, names, srcName, c
         />
         <FilterGroup title="Fonte" dim="source" options={opts("source")} sel={filters.source} setSel={set("source")} label={(k) => srcName[k] || k} text={(k) => srcName[k] || k} />
         <FilterGroup title="Editoria" dim="category" options={opts("category")} sel={filters.category} setSel={set("category")} label={(k) => catName[k] || k} text={(k) => catName[k] || k} />
+        <FilterGroup
+          title="Acesso"
+          dim="access"
+          options={opts("access").sort((a, b) => ACCESS_ORDER.indexOf(a[0]) - ACCESS_ORDER.indexOf(b[0]))}
+          sel={filters.access}
+          setSel={set("access")}
+          label={(k) => (
+            <span className="inline-flex items-center gap-1.5">
+              <AccessBadge k={k} />
+              {ACCESS[k]?.label || k}
+            </span>
+          )}
+          text={(k) => ACCESS[k]?.label || k}
+          hint={<AccessLegend align="left" />}
+        />
       </div>
     </section>
   );
@@ -817,33 +855,73 @@ function OriginCell({ it, names }) {
   );
 }
 
+// Larguras compartilhadas pelo cabeçalho fixo e pelo corpo (tabelas separadas, mesmas colunas ⇒ alinhamento exato)
+const COLS = (
+  <colgroup>
+    <col />
+    <col className="w-36" />
+    <col className="w-36" />
+    <col className="w-[6.5rem]" />
+  </colgroup>
+);
+const TH = ["Notícia", "Origem", "Fonte"];
+
+/** Editoria com cabeçalho fixo (position: sticky, sem listeners de rolagem): título, contador e cabeçalho da
+ * tabela ficam no topo enquanto a editoria é lida; ao fim da seção, o da próxima assume naturalmente. */
 function CategoryTable({ cat, list, total, names, filtered }) {
   const [limit, setLimit] = useState(PAGE);
   const visible = list.slice(0, limit);
   return (
     <section data-category={cat.id}>
-      <div className="mb-1 flex items-end justify-between gap-4 border-t-[3px] border-ink pt-2">
-        <h2 className="font-display text-[1.65rem] font-black leading-tight sm:text-3xl">{cat.name}</h2>
-        <span className="pb-1 text-[11px] uppercase tracking-[0.14em] text-ink/50" data-testid={`count-${cat.id}`}>
-          {filtered ? `${fmtNum(list.length)} de ${fmtNum(total)}` : fmtNum(total)} {total === 1 ? "notícia" : "notícias"}
-        </span>
+      <div className="sticky top-0 z-20 bg-paper has-[[role=dialog]]:z-30" data-sticky-header={cat.id}>
+        <div className="flex items-end justify-between gap-4 border-t-[3px] border-ink pb-1 pt-2">
+          <h2 className="font-display text-[1.65rem] font-black leading-tight sm:text-3xl">{cat.name}</h2>
+          <span className="flex items-center gap-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-ink/50">
+            <span data-testid={`count-${cat.id}`}>
+              {filtered ? `${fmtNum(list.length)} de ${fmtNum(total)}` : fmtNum(total)} {total === 1 ? "notícia" : "notícias"}
+            </span>
+            {/* celular: sem cabeçalho de colunas (linhas empilhadas); a legenda de acesso fica aqui */}
+            <span className="inline-flex items-center gap-1.5 border-l border-ink/25 pl-3 sm:hidden">
+              Acesso <AccessLegend />
+            </span>
+          </span>
+        </div>
+        <div className="h-px bg-ink" />
+        {list.length > 0 && (
+          <table className="hidden w-full table-fixed border-collapse sm:table" role="presentation">
+            {COLS}
+            <thead>
+              <tr className="border-b border-ink/25 text-left text-[10.5px] uppercase tracking-[0.16em] text-ink/50">
+                <th className="py-2 pr-4 font-semibold">Notícia</th>
+                <th className="py-2 pr-3 font-semibold">Origem</th>
+                <th className="py-2 pr-3 font-semibold">Fonte</th>
+                <th className="py-2 font-semibold">
+                  <span className="inline-flex items-center gap-1.5">
+                    Acesso <AccessLegend />
+                  </span>
+                </th>
+              </tr>
+            </thead>
+          </table>
+        )}
       </div>
-      <div className="mb-1 h-px bg-ink" />
       {list.length === 0 ? (
         <p className="py-4 text-sm italic text-ink/50">
           {total ? "Nenhuma notícia com os filtros atuais." : "Nenhuma notícia relevante encontrada no período."}
         </p>
       ) : (
         <>
-          <table className="w-full table-fixed border-collapse">
-            <thead className="hidden sm:table-header-group">
-              <tr className="border-b border-ink/25 text-left text-[10.5px] uppercase tracking-[0.16em] text-ink/50">
-                <th className="py-2 pr-4 font-semibold">Notícia</th>
-                <th className="w-40 py-2 pr-3 font-semibold">Origem</th>
-                <th className="w-40 py-2 font-semibold">Fonte</th>
+          {/* celular: linhas empilhadas (tabela em bloco, sem larguras de coluna) */}
+          <table className="block w-full border-collapse sm:table sm:table-fixed">
+            {COLS}
+            <thead className="sr-only">
+              <tr>
+                {[...TH, "Acesso"].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {visible.map((it) => (
                 <tr key={it.url} className="block border-b border-ink/15 py-3 align-top sm:table-row sm:py-0">
                   <td className="block sm:table-cell sm:py-3 sm:pr-6">
@@ -856,13 +934,30 @@ function CategoryTable({ cat, list, total, names, filtered }) {
                     >
                       {it.title}
                     </a>
+                    {it.free_alt && (
+                      <div className="mt-1 text-[11.5px] text-ink/55" data-free-alt>
+                        Alternativa gratuita:{" "}
+                        <a
+                          href={it.free_alt.url}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          title={it.free_alt.title}
+                          className="font-semibold text-up underline decoration-up/40 underline-offset-2 hover:decoration-up"
+                        >
+                          {it.free_alt.source}
+                        </a>
+                      </div>
+                    )}
                   </td>
                   <td className="mt-1.5 inline-block pr-4 text-[12px] text-ink/70 sm:mt-0 sm:table-cell sm:py-3.5 sm:pr-3">
                     <OriginCell it={it} names={names} />
                   </td>
-                  <td className="inline-block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/55 sm:table-cell sm:py-3.5">
+                  <td className="inline-block text-[11px] font-semibold uppercase tracking-[0.1em] text-ink/55 sm:table-cell sm:py-3.5 sm:pr-3">
                     <span className="sm:hidden">· </span>
                     {it.source}
+                  </td>
+                  <td className="inline-block pl-2 align-middle sm:table-cell sm:py-3 sm:pl-0 sm:align-top">
+                    <AccessIcon it={it} />
                   </td>
                 </tr>
               ))}

@@ -8,6 +8,7 @@
 #   2. Ambiente virtual (backend\.venv)          3. Dependências (pip)
 #   4. Modelos de tradução (índice oficial Argos) 5. Modelo de classificação (fastembed)
 #   6. Atalho "News Search" na área de trabalho
+#   7. Verificação final: ambiente, dependências, modelos e conexão segura (TLS) usada pelo atualizador
 # Nada aqui altera políticas de segurança do Windows de forma permanente nem exige administrador.
 param(
     [switch]$SemAtalho,
@@ -33,7 +34,7 @@ $root    = $PSScriptRoot
 $backend = Join-Path $root "backend"
 $venv    = Join-Path $backend ".venv"
 $venvPy  = Join-Path $venv "Scripts\python.exe"
-$TOTAL   = 6
+$TOTAL   = 7
 $script:etapa = "início"
 
 function Step([int]$n, [string]$msg) {
@@ -180,6 +181,11 @@ function Install-Python {
 try {
     Write-Host "News Search — instalação" -ForegroundColor White
     Write-Host "Pasta do projeto: $root"
+    # o Windows limita caminhos a 260 caracteres (sem LongPathsEnabled, que exige administrador); o arquivo mais
+    # profundo (modelo de classificação) acrescenta ~160 caracteres à pasta do projeto
+    if ($root.Length -gt 95) {
+        throw "o caminho da pasta é longo demais ($($root.Length) caracteres; máximo 95) e o Windows não conseguiria gravar os modelos. Mova a pasta para um local mais curto (ex.: $([Environment]::GetFolderPath('MyDocuments'))\News Search) e rode instalar.cmd de novo."
+    }
 
     # ---------------------------------------------------------- 1. Python
     Step 1 "Python"
@@ -268,6 +274,18 @@ try {
         $s.Description = "News Search: inicia o motor local e abre a pesquisa no navegador"
         $s.Save()
         Ok "criado: $lnk"
+    }
+
+    # ---------------------------------------------------------- 7. verificação final
+    Step 7 "Verificação final (inclui a conexão segura usada pelas atualizações)"
+    $env:PYTHONIOENCODING = "utf-8"
+    $diag = & $venvPy -I (Join-Path $backend "updater.py") --diagnose $root 2>&1
+    $diagOk = ($LASTEXITCODE -eq 0)
+    $diag | ForEach-Object { if ("$_" -match '^OK') { Ok ("$_" -replace '^OK\s+', '') } else { Write-Host "      $_" -ForegroundColor Yellow } }
+    if (-not $diagOk) {
+        if ($diag -match '^ERRO (Python|dependências|modelos|modelo|ambiente)') { throw "a verificação final encontrou problemas no ambiente (acima)." }
+        Write-Host "      Aviso: sem conexão segura com o GitHub agora; a pesquisa funciona, mas a atualização automática" -ForegroundColor Yellow
+        Write-Host "      depende dela (verifique internet, proxy e data/hora do Windows)." -ForegroundColor Yellow
     }
 
     Write-Host ""

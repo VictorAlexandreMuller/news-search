@@ -4,6 +4,9 @@
 # Campos:
 #   id, name, country (código em countries.yaml), lang (pt|en|es)
 #   domains: hosts aceitos para links de artigos (subdomínios incluídos) — também é a allowlist anti-SSRF
+#   access: acesso padrão {model: free|paid|hybrid, paywall: registration|metered|hard, marks_paywall: true}
+#     (reserva quando a matéria não traz evidência própria; marks_paywall = o veículo marca as matérias fechadas
+#     com isAccessibleForFree/content_tier, então página de artigo sem marcação é gratuita)
 #   site: domínio usado em consultas site: (Google News) e domain: (GDELT)
 #   max_concurrency: limite de conexões simultâneas ao host (opcional)
 #   weight: confiabilidade/qualidade editorial 0..1 (ranking)
@@ -19,6 +22,7 @@ sources:
     name: G1
     country: BR
     lang: pt
+    access: {model: free}
     domains: [g1.globo.com]
     site: g1.globo.com
     weight: 0.85
@@ -33,6 +37,7 @@ sources:
     name: Valor Econômico
     country: BR
     lang: pt
+    access: {model: paid, paywall: hard, marks_paywall: true}
     domains: [valor.globo.com]
     site: valor.globo.com
     weight: 0.9
@@ -47,6 +52,7 @@ sources:
     name: Exame
     country: BR
     lang: pt
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [exame.com]
     site: exame.com
     weight: 0.75
@@ -59,6 +65,7 @@ sources:
     name: CNN Brasil
     country: BR
     lang: pt
+    access: {model: free}
     domains: [cnnbrasil.com.br]
     site: cnnbrasil.com.br
     weight: 0.8
@@ -73,6 +80,7 @@ sources:
     name: Estadão
     country: BR
     lang: pt
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [estadao.com.br]
     site: estadao.com.br
     weight: 0.85
@@ -86,6 +94,7 @@ sources:
     name: Folha de S.Paulo
     country: BR
     lang: pt
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [folha.uol.com.br]
     site: folha.uol.com.br
     weight: 0.85
@@ -101,6 +110,7 @@ sources:
     name: Poder360
     country: BR
     lang: pt
+    access: {model: free}
     domains: [poder360.com.br]
     site: poder360.com.br
     weight: 0.8
@@ -114,6 +124,7 @@ sources:
     name: Você RH
     country: BR
     lang: pt
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [vocerh.abril.com.br]
     site: vocerh.abril.com.br
     weight: 0.8
@@ -129,6 +140,7 @@ sources:
     name: RH Pra Você
     country: BR
     lang: pt
+    access: {model: free}
     domains: [rhpravoce.com.br]
     site: rhpravoce.com.br
     weight: 0.65
@@ -144,6 +156,7 @@ sources:
     name: Só Notícia Boa
     country: BR
     lang: pt
+    access: {model: free}
     domains: [sonoticiaboa.com.br]
     site: sonoticiaboa.com.br
     weight: 0.6
@@ -160,6 +173,7 @@ sources:
     name: CNN
     country: US
     lang: en
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [cnn.com]
     site: cnn.com
     weight: 0.8
@@ -175,6 +189,7 @@ sources:
     name: Bloomberg
     country: US
     lang: en
+    access: {model: paid, paywall: hard}
     domains: [bloomberg.com]
     site: bloomberg.com
     weight: 0.9
@@ -191,6 +206,7 @@ sources:
     name: The Wall Street Journal
     country: US
     lang: en
+    access: {model: paid, paywall: hard}
     domains: [wsj.com]
     site: wsj.com
     weight: 0.9
@@ -205,6 +221,7 @@ sources:
     name: The New York Times
     country: US
     lang: en
+    access: {model: paid, paywall: metered}
     domains: [nytimes.com]
     site: nytimes.com
     weight: 0.9
@@ -220,6 +237,7 @@ sources:
     name: Associated Press
     country: US
     lang: en
+    access: {model: free}
     domains: [apnews.com]
     site: apnews.com
     weight: 0.9
@@ -234,6 +252,7 @@ sources:
     name: CNBC
     country: US
     lang: en
+    access: {model: hybrid, paywall: hard}
     domains: [cnbc.com]
     site: cnbc.com
     weight: 0.8
@@ -252,6 +271,7 @@ sources:
     name: Harvard Business Review
     country: US
     lang: en
+    access: {model: paid, paywall: metered, marks_paywall: true}
     domains: [hbr.org]
     site: hbr.org
     weight: 0.85
@@ -267,6 +287,7 @@ sources:
     name: SHRM
     country: US
     lang: en
+    access: {model: hybrid, paywall: hard, marks_paywall: true}
     domains: [shrm.org]
     site: shrm.org
     weight: 0.8
@@ -283,6 +304,7 @@ sources:
     name: HR Dive
     country: US
     lang: en
+    access: {model: free}
     domains: [hrdive.com]
     site: hrdive.com
     weight: 0.8
@@ -297,6 +319,7 @@ sources:
     name: Good News Network
     country: US
     lang: en
+    access: {model: free}
     domains: [goodnewsnetwork.org]
     site: goodnewsnetwork.org
     weight: 0.6
@@ -313,6 +336,7 @@ sources:
     name: Jornal de Angola
     country: AO
     lang: pt
+    access: {model: free}
     domains: [jornaldeangola.ao]
     site: jornaldeangola.ao
     weight: 0.75
@@ -327,6 +351,7 @@ sources:
     name: ANGOP
     country: AO
     lang: pt
+    access: {model: free}
     domains: [angop.ao]
     site: angop.ao
     weight: 0.75
@@ -341,6 +366,7 @@ sources:
     name: Novo Jornal
     country: AO
     lang: pt
+    access: {model: hybrid, paywall: hard}
     domains: [novojornal.co.ao]
     site: novojornal.co.ao
     weight: 0.75
@@ -354,6 +380,7 @@ sources:
     name: O País
     country: AO
     lang: pt
+    access: {model: free}
     domains: [opais.ao, opais.co.ao]
     site: opais.ao
     weight: 0.7
@@ -365,6 +392,7 @@ sources:
     name: Expansão
     country: AO
     lang: pt
+    access: {model: hybrid, paywall: hard}
     domains: [expansao.co.ao]
     site: expansao.co.ao
     weight: 0.8
@@ -380,6 +408,7 @@ sources:
     name: Valor Económico
     country: AO
     lang: pt
+    access: {model: hybrid, paywall: hard}
     domains: [valoreconomico.co.ao]
     site: valoreconomico.co.ao
     weight: 0.7
@@ -396,6 +425,7 @@ sources:
     name: Mercado
     country: AO
     lang: pt
+    access: {model: free}
     domains: [mercado.co.ao]
     site: mercado.co.ao
     weight: 0.7
@@ -408,6 +438,7 @@ sources:
     name: VerAngola
     country: AO
     lang: pt
+    access: {model: free}
     domains: [verangola.net]
     site: verangola.net
     weight: 0.65
@@ -422,6 +453,7 @@ sources:
     name: Correio da Kianda
     country: AO
     lang: pt
+    access: {model: free}
     domains: [correiokianda.info]
     site: correiokianda.info
     weight: 0.6
@@ -433,6 +465,7 @@ sources:
     name: Hold On Angola
     country: AO
     lang: pt
+    access: {model: free}
     domains: [holdonangola.com]
     site: holdonangola.com
     weight: 0.55
@@ -445,6 +478,7 @@ sources:
     name: El País
     country: ES
     lang: es
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [elpais.com]
     site: elpais.com
     weight: 0.9
@@ -459,6 +493,7 @@ sources:
     name: El Mundo
     country: ES
     lang: es
+    access: {model: hybrid, paywall: hard, marks_paywall: true}
     domains: [elmundo.es]
     site: elmundo.es
     weight: 0.8
@@ -474,6 +509,7 @@ sources:
     name: ABC
     country: ES
     lang: es
+    access: {model: hybrid, paywall: hard, marks_paywall: true}
     domains: [abc.es]
     site: abc.es
     weight: 0.8
@@ -489,6 +525,7 @@ sources:
     name: La Vanguardia
     country: ES
     lang: es
+    access: {model: hybrid, paywall: hard, marks_paywall: true}
     domains: [lavanguardia.com]
     site: lavanguardia.com
     weight: 0.8
@@ -503,6 +540,7 @@ sources:
     name: Expansión
     country: ES
     lang: es
+    access: {model: hybrid, paywall: hard, marks_paywall: true}
     domains: [www.expansion.com]
     site: expansion.com
     weight: 0.85
@@ -520,6 +558,7 @@ sources:
     name: Cinco Días
     country: ES
     lang: es
+    access: {model: hybrid, paywall: metered, marks_paywall: true}
     domains: [cincodias.elpais.com]
     site: cincodias.elpais.com
     weight: 0.85
@@ -534,6 +573,7 @@ sources:
     name: elEconomista
     country: ES
     lang: es
+    access: {model: hybrid, paywall: hard}
     domains: [eleconomista.es]
     site: eleconomista.es
     weight: 0.75
@@ -550,6 +590,7 @@ sources:
     name: RTVE
     country: ES
     lang: es
+    access: {model: free}
     domains: [rtve.es]
     site: rtve.es
     weight: 0.8
@@ -564,6 +605,7 @@ sources:
     name: Equipos & Talento
     country: ES
     lang: es
+    access: {model: free}
     domains: [equiposytalento.com]
     site: equiposytalento.com
     weight: 0.7
@@ -579,6 +621,7 @@ sources:
     name: Corresponsables
     country: ES
     lang: es
+    access: {model: free}
     domains: [corresponsables.com]
     site: corresponsables.com
     weight: 0.65

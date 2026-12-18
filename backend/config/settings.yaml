@@ -53,6 +53,13 @@ engine:
   validate_links_max: 600
   publish_interval_seconds: 1.2   # resultados parciais publicados enquanto as fontes são consultadas
 
+access:
+  # Indicador de acesso por matéria (engine/access.py). Após selecionar, lê a página das notícias exibidas de
+  # veículos não gratuitos ainda sem evidência (JSON-LD isAccessibleForFree / content_tier), uma única vez:
+  # o resultado fica no SQLite (article_access; 30 dias, falhas de leitura 3 dias).
+  verify_max: 400
+  verify_max_per_source: 60
+
 archive:
   # Arquivo local (SQLite, tabela article): toda notícia com título e data de publicação vista numa pesquisa ou
   # coleta incremental (python -m tools.collect) é guardada e passa a ser consultada como fonte de histórico.

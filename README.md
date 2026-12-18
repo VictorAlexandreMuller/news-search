@@ -2,7 +2,8 @@
 
 Motor local de inteligência jornalística (projeto piloto): encontra notícias reais publicadas num intervalo de datas
 em 40 veículos do Brasil, Estados Unidos, Angola e Espanha e as apresenta por editoria (Mundo Corporativo, Recursos
-Humanos, Economia, Notícias Positivas, Política e Geopolítica) em três colunas: **Notícia | País | Fonte**.
+Humanos, Economia, Notícias Positivas, Política e Geopolítica) em quatro colunas: **Notícia | Origem | Fonte |
+Acesso**.
 
 - Só títulos e links dos próprios veículos: sem resumos, sem IA generativa, sem serviços pagos.
 - Respeita robots.txt (RFC 9309), paywalls e bloqueios de acesso; nada é inventado ou simulado.
@@ -16,7 +17,7 @@ Não é preciso instalar nada antes: nem Python, nem Node.js, nem ferramentas de
 1. No GitHub, abra **Releases** e baixe `news-search-X.Y.Z.zip` (ou use **Code → Download ZIP**). Extraia a
    pasta onde quiser manter o programa (ex.: Documentos).
 2. Dê dois cliques em **`instalar.cmd`**. Se o Windows avisar que o arquivo veio da internet, confirme em
-   "Executar". O instalador mostra o progresso em 6 etapas:
+   "Executar". O instalador mostra o progresso em 7 etapas:
    1. **Python**: usa um Python 3.11–3.13 (64 bits) que já exista. Se não houver, baixa a distribuição oficial do
       CPython 3.13 publicada pela Python Software Foundation (nuget.org), confere o SHA-512 oficial e a assinatura
       digital da PSF e a coloca em `%LOCALAPPDATA%\Programs\NewsSearch\Python313`. Não precisa de
@@ -24,6 +25,7 @@ Não é preciso instalar nada antes: nem Python, nem Node.js, nem ferramentas de
    2. ambiente virtual · 3. dependências · 4. modelos de tradução · 5. modelo de classificação
       (~400 MB no total, só na primeira vez)
    6. **atalho "News Search"** na área de trabalho.
+   7. **verificação final**: ambiente, dependências, modelos e a conexão segura com o GitHub usada nas atualizações.
 3. Use o atalho: ele liga o motor em segundo plano (sem janela) e abre a pesquisa no navegador
    (http://127.0.0.1:8000). Para desligar o motor: `parar.cmd`.
 
@@ -47,7 +49,37 @@ próxima abertura. No rodapé ficam a versão instalada e **Verificar atualizaç
 normalmente. Histórico, cache, modelos, configurações editadas e o atalho são preservados. Os backups ficam em
 `backend/data/update/backups` (os dois mais recentes).
 
+Antes de mexer na instalação, o atualizador confere Python, ambiente, dependências (`requirements.txt`) e modelos de
+IA: instala só o que é novo, ausente ou incompatível (numa cópia do ambiente) e testa a nova versão com ele. Se algo
+falhar, a janela mostra a etapa, o componente, a causa e como resolver; o registro completo fica em
+`backend/data/update/update.log`. A conexão com o GitHub é sempre verificada (TLS): usa o verificador de certificados
+do Windows (o mesmo do navegador, inclusive certificados corporativos e proxy do sistema) e, se preciso, as raízes
+públicas do certifi. Nada desliga essa verificação.
+
 Instalações feitas com `git clone` também são atualizadas (os arquivos rastreados ficam alterados no Git).
+
+### Reparar uma instalação (`reparar.cmd`)
+
+Use quando a atualização automática falhar ou a instalação estiver danificada. **Instalações 1.0.0 a 1.0.2** podem
+falhar ao atualizar em Windows recém-instalado com `SSL: CERTIFICATE_VERIFY_FAILED — unable to get local issuer
+certificate`: o atualizador dessas versões só enxergava os certificados raiz já gravados no Windows, e as raízes do
+GitHub ainda não estavam lá. Para corrigir esse computador:
+
+1. Na página **Releases** do GitHub, baixe `news-search-X.Y.Z.zip` da versão mais recente e extraia em qualquer pasta
+   (ex.: Downloads). Não é preciso apagar nem mover a instalação atual.
+2. Dê dois cliques em **`reparar.cmd`** dessa pasta. Ele encontra a instalação pelo atalho "News Search" da área de
+   trabalho (ou use `reparar.cmd -Pasta "C:\caminho\do\News Search"`).
+3. O reparo confere o ambiente Python (recria só se estiver quebrado); baixa a versão oficial mais recente, confere a
+   assinatura digital com a chave já instalada e o SHA-256; prepara dependências e modelos, encerra o motor e aplica
+   com o atualizador novo (backup, validação e restauração automática em caso de falha); por fim roda a verificação
+   da nova versão (atalho, modelos, dependências, TLS). Dados, histórico, configurações e modelos são mantidos.
+   Registro: `backend/data/update/reparar.log` e `update.log`.
+
+Pastas com espaços e acentos funcionam. Instale numa pasta de até 95 caracteres (ex.: `Documentos\News Search`): o
+Windows limita caminhos a 260 caracteres e os modelos ficam em subpastas profundas; o instalador avisa se passar disso.
+
+Depois disso, as próximas atualizações voltam a ser feitas pelo botão **Atualizar agora**. O `reparar.cmd` também fica
+na pasta da instalação para uso futuro (pode ser repetido: retoma downloads e não refaz o que já está correto).
 
 ### Publicar uma versão (mantenedor)
 

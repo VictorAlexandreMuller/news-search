@@ -105,6 +105,48 @@ class T(unittest.TestCase):
             self.assertTrue(U.acquire_lock(lock))
             self.assertFalse(U.acquire_lock(lock))
 
+    def test_tls_context_always_verifies(self):
+        ctx = U.ssl_context()
+        import ssl
+        self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(ctx.check_hostname)
+        self.assertGreaterEqual(ctx.minimum_version, ssl.TLSVersion.TLSv1_2)
+        self.assertIn("certifi", ctx.news_search_tls)  # raízes públicas além das já gravadas no Windows
+        cause, hint = U.explain_error(ssl.SSLCertVerificationError(1, "[SSL: CERTIFICATE_VERIFY_FAILED] unable to get "
+                                                                       "local issuer certificate"))
+        self.assertIn("certificado", cause)
+        self.assertTrue(hint)
+
+    def test_tls_vendor_copy_is_used(self):
+        import certifi
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "cacert.pem").write_bytes(Path(certifi.where()).read_bytes())
+            U.configure_tls(d, Path(d) / "cacert.pem")
+            try:
+                self.assertEqual(U._cafile(), str(Path(d) / "cacert.pem"))
+            finally:
+                U.configure_tls(None, None)
+
+    def test_requirements_and_models_parsing(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = Path(d) / "requirements.txt"
+            r.write_text("# c\nuvicorn[standard]==0.56.0\nPyYAML==6.0.4  # x\npython_dateutil==4.0.0\n\n", "utf-8")
+            self.assertEqual(U.parse_requirements(r), {"uvicorn": "0.56.0", "pyyaml": "6.0.4",
+                                                       "python-dateutil": "4.0.0"})
+        cfg = Path(__file__).resolve().parents[1] / "config" / "settings.yaml"
+        self.assertEqual(U.argos_pairs(cfg), ["en_pb-1_9", "es_pt-1_0"])
+        self.assertTrue(U.allowed_model("https://argos-net.com/v1/translate-en_pb-1_9.argosmodel"))
+        self.assertFalse(U.allowed_model("https://argos-net.com.evil.io/v1/translate-en_pb-1_9.argosmodel"))
+        self.assertFalse(U.allowed_model("http://argos-net.com/v1/translate-en_pb-1_9.argosmodel"))
+
+    def test_probe_reports_missing_dependency(self):
+        info = U.probe_env(Path(sys.executable), {"certifi": "0.0.0", "pacote-inexistente-xyz": "1.0"})
+        self.assertIsNotNone(info)
+        self.assertTrue(info["compatible"])
+        self.assertIn("pacote-inexistente-xyz", info["bad"])
+        self.assertIsNone(info["bad"]["pacote-inexistente-xyz"])
+        self.assertIsNone(U.probe_env(Path("C:/nao/existe/python.exe"), {}))
+
 
 if __name__ == "__main__":
     unittest.main()

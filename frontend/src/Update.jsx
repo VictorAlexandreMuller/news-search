@@ -165,6 +165,8 @@ export function UpdateLayer({ u }) {
             <>
               <p>{u.done.state === "rolled_back" ? "Houve uma falha e a instalação foi restaurada automaticamente." : "A atualização foi interrompida antes de alterar a instalação."} Você pode continuar usando o sistema normalmente.</p>
               {u.done.error && <p className="break-words text-[11.5px] text-ink/65">Motivo: {u.done.error}</p>}
+              {u.done.hint && <p className="break-words text-[11.5px] text-ink/65">Como resolver: {u.done.hint}</p>}
+              {u.done.log_file && <p className="break-all text-[10.5px] text-ink/50">Registro detalhado: {u.done.log_file}</p>}
             </>
           )}
           {(u.done.notes_local || []).map((n) => (

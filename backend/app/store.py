@@ -23,12 +23,17 @@ CREATE TABLE IF NOT EXISTS article (url_key TEXT PRIMARY KEY, url TEXT, source_i
 CREATE INDEX IF NOT EXISTS article_src_day ON article(source_id, pub_day);
 CREATE TABLE IF NOT EXISTS robots (origin TEXT PRIMARY KEY, status INTEGER, body TEXT, fetched_at REAL);
 CREATE TABLE IF NOT EXISTS fx (code TEXT, day TEXT, value REAL, source TEXT, PRIMARY KEY (code, day));
+CREATE TABLE IF NOT EXISTS article_access (url_key TEXT PRIMARY KEY, signal TEXT, evidence TEXT, note TEXT,
+  checked_at REAL);
 """
 
 # Migrações: acrescente ao fim (nunca altere as já publicadas). Ex.: "ALTER TABLE article ADD COLUMN x TEXT"
 _MIGRATIONS: list[str] = [
     # 1: origem = país cadastrado do veículo; resultados em cache anteriores à regra são descartados (o arquivo
     #    `article` é preservado e tem a fonte corrigida por `archive_reassign` na inicialização)
+    "DELETE FROM search",
+    # 2: indicador de acesso (gratuita/cadastro/limitado/assinatura/indeterminado) em cada notícia; resultados em
+    #    cache anteriores não o têm
     "DELETE FROM search",
 ]
 
@@ -132,6 +137,22 @@ class Store:
         with self._lock:
             return self._db.execute("SELECT source_id, COUNT(*), MIN(pub_day), MAX(pub_day) FROM article "
                                     "GROUP BY source_id ORDER BY source_id").fetchall()
+
+    # Acesso por matéria: sinal público lido da página (ver engine/access.py). Sinal vazio = página não lida ou
+    # sem dados de artigo (403, CAPTCHA, robots): reaproveitado por menos tempo, nunca tratado como paywall.
+    def access_put(self, key: str, signal: str, evidence: str, note: str = ""):
+        self._x("INSERT OR REPLACE INTO article_access VALUES (?,?,?,?,?)", (key, signal, evidence, note, time.time()))
+
+    def access_get_many(self, keys: list[str], ttl: float = 30 * 86400, ttl_fail: float = 3 * 86400) -> dict:
+        out, now = {}, time.time()
+        with self._lock:
+            for i in range(0, len(keys), 500):
+                part = keys[i:i + 500]
+                q = "SELECT url_key, signal, evidence, note, checked_at FROM article_access WHERE url_key IN (%s)"
+                for k, sig, ev, note, at in self._db.execute(q % ",".join("?" * len(part)), part):
+                    if now - at < (ttl if sig else ttl_fail):
+                        out[k] = (sig, ev, note)
+        return out
 
     # Metadados de página (JSON-LD/OG)
     def meta_get(self, url: str, ttl: float = 30 * 86400):

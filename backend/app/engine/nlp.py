@@ -65,7 +65,8 @@ class Translator:
             if (d / "model").exists():
                 self.models[lang] = (
                     ctranslate2.Translator(str(d / "model"), device="cpu", compute_type="int8", intra_threads=4),
-                    spm.SentencePieceProcessor(model_file=str(d / "sentencepiece.model")),
+                    # bytes: o sentencepiece não abre caminhos com acentos no Windows (ex.: C:\Users\João)
+                    spm.SentencePieceProcessor(model_proto=(d / "sentencepiece.model").read_bytes()),
                 )
         self._tlock = threading.Lock()
         import yaml

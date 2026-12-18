@@ -2,6 +2,14 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.3
+- Correção da atualização automática: em computadores com Windows recém-instalado o download do manifesto falhava com "CERTIFICATE_VERIFY_FAILED". A conexão segura agora usa o verificador de certificados do próprio Windows e, se necessário, as raízes públicas do certifi; a validação TLS continua sempre ativa.
+- Antes de substituir a instalação, o atualizador confere Python, ambiente, dependências e modelos de IA e instala apenas o que é novo, ausente ou incompatível; a nova versão é testada com o ambiente escolhido.
+- Caminhos com acentos (ex.: C:\Users\João) não impedem mais o carregamento dos modelos de tradução; o instalador avisa quando a pasta é longa demais para o Windows.
+- Mensagens de falha com etapa, componente, causa e como resolver, e registro detalhado em backend/data/update/update.log.
+- Novo reparar.cmd: atualiza ou recupera uma instalação sem depender do atualizador instalado (mantém dados, histórico, configurações, modelos e atalho).
+- Coluna "Acesso" (gratuita, cadastro, limitado, assinatura, indeterminado), filtro por acesso, opção "Somente notícias gratuitas" e cabeçalhos fixos por editoria.
+
 ## 1.0.2
 - Câmbio ampliado para 29 moedas em seções regionais (prioritárias, América do Sul, Europa, Ásia e outras), com bandeira, código ISO, valor de 1 unidade em reais e variação diária; precisão dinâmica (nada aparece como R$ 0,00).
 - Nova fonte oficial: Banco Central do Brasil (fechamento diário), para won, zlóti, dirham e riyal e como reserva das demais. Cotações indisponíveis ou desatualizadas são sinalizadas.

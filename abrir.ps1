@@ -7,6 +7,8 @@ $backend = Join-Path $root "backend"
 $venvPy = Join-Path $backend ".venv\Scripts\python.exe"
 $data = Join-Path $backend "data"
 $url = "http://127.0.0.1:$Porta"
+# ambiente previsível: variáveis de outro Python não interferem no motor
+foreach ($v in @("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV")) { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
 
 function Aviso($msg) {
     (New-Object -ComObject WScript.Shell).Popup($msg, 0, "News Search", 48) | Out-Null

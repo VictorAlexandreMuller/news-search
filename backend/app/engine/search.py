@@ -17,6 +17,7 @@ from ..config import Config, Source, get_config
 from ..net import Blocked, FetchError, Fetcher, status_kind
 from ..store import get_store
 from ..textutil import canonical_url, fold, jaccard, key_tokens, parse_dt, strip_source_suffix, url_key
+from . import access as acc
 from .classify import Classifier
 from .nlp import Embedder, Translator
 
@@ -45,6 +46,8 @@ class Item:
     title_pt: str = ""
     link_status: str = ""
     event: dict | None = None
+    access: dict | None = None      # engine/access.resolve: status, basis, evidence
+    free_alt: dict | None = None    # mesmo acontecimento em veículo gratuito (quando esta exige assinatura)
 
     @classmethod
     def from_cand(cls, c: Candidate, src: Source) -> "Item":
@@ -68,6 +71,9 @@ class Item:
         return self.title or self.slug
 
 
+RESTRICTED = {"assinatura", "limitado"}  # exigem (ou podem exigir) assinatura paga
+FREE_EQUIV = 0.05  # diferença máxima de relevância para a alternativa gratuita ser considerada equivalente
+
 LIVE_RANGE_TYPES = {"wp_api", "sitemap_archive", "html_links", "gdelt", "google_news"}  # consultam por período
 STATE_LABELS = {
     "operacional": "consultada com sucesso",
@@ -89,6 +95,7 @@ class SearchJob:
         self.categories: list[str] = req["categories"]
         self.sources: list[Source] = [self.cfg.sources[s] for s in req["sources"]]
         self.sort = req.get("sort", "relevance")
+        self.free_only = bool(req.get("free_only"))
         self.status = "running"
         self.stage = "iniciando"
         self.done_sources = 0
@@ -146,6 +153,11 @@ class SearchJob:
             t2 = time.time()
             selected = await asyncio.to_thread(self._dedup_rank_select, list(self.items))
             self.timings["dedup+ranking"] = round(time.time() - t2, 1)
+            self.stage = "verificando acesso às matérias"
+            t5 = time.time()
+            if await self._verify_access(selected):  # evidência nova pode trocar a cópia/ordem preferida
+                selected = await asyncio.to_thread(self._dedup_rank_select, list(self.items))
+            self.timings["acesso"] = round(time.time() - t5, 1)
             self.stage = "traduzindo títulos"
             t3 = time.time()
             await asyncio.to_thread(self._translate, [it for lst in selected.values() for it in lst])
@@ -475,6 +487,68 @@ class SearchJob:
                    and it.cls["score"] >= thr]
         return upd
 
+    # ------------------------------------------------------------------ acesso (paywall)
+    @staticmethod
+    def _is_free(it: Item) -> bool:
+        return bool(it.access) and it.access["status"] == "gratuita"
+
+    @staticmethod
+    def _restricted(it: Item) -> bool:
+        return bool(it.access) and it.access["status"] in RESTRICTED
+
+    def _resolve_access(self, items: list[Item]):
+        """Evidência da matéria guardada no SQLite (article_access) + padrão do veículo. Sem requisições."""
+        todo = [it for it in items if it.access is None or it.access["basis"] != "matéria"]
+        keys = {id(it): url_key(it.url) for it in todo if it.original and acc.needs_page(it.source.access)}
+        got = self.store.access_get_many(list(set(keys.values()))) if keys else {}
+        for it in todo:
+            sig, ev, note = got.get(keys.get(id(it)), ("", "", ""))
+            if not it.original:
+                note = "link de índice externo; matéria não verificada"
+            it.access = acc.resolve(it.source.access, sig, ev, note)
+
+    def _prefer_free(self, kept: list[Item]):
+        """Mesmo acontecimento entre veículos: a notícia que exige assinatura aponta a alternativa gratuita, e esta
+        passa à frente quando a relevância é equivalente."""
+        groups = defaultdict(list)
+        for it in kept:
+            it.free_alt = None
+            if it.cluster_key:
+                groups[it.cluster_key].append(it)
+        for g in groups.values():
+            free = [x for x in g if self._is_free(x)]
+            if not free:
+                continue
+            best = max(free, key=lambda x: x.rel)
+            for x in g:
+                if self._restricted(x):
+                    x.free_alt = {"url": best.url, "source": best.source.name, "title": best.title_pt or best.title}
+                    if best.rel < x.rel and x.rel - best.rel <= FREE_EQUIV:
+                        best.rel = x.rel + 1e-4
+
+    async def _verify_access(self, selected: dict[str, list[Item]]) -> bool:
+        """Lê (uma vez; cache no SQLite) a página das matérias exibidas de veículos não gratuitos ainda sem
+        evidência própria. Respeita robots.txt; nunca contorna paywall/autenticação."""
+        cfg = self.cfg.settings.get("access", {})
+        per_src, total = cfg.get("verify_max_per_source", 40), cfg.get("verify_max", 300)
+        cand = [it for lst in selected.values() for it in lst
+                if it.original and acc.needs_page(it.source.access) and it.access and it.access["basis"] != "matéria"]
+        known = self.store.access_get_many([url_key(it.url) for it in cand])
+        n_src, todo = Counter(), []
+        for it in cand:
+            if url_key(it.url) in known or n_src[it.source.id] >= per_src or len(todo) >= total:
+                continue
+            n_src[it.source.id] += 1
+            todo.append(it)
+        if not todo:
+            return False
+        await asyncio.gather(*(fetch_meta(self.fetcher, it.url, it.source.meta_date_regex, need_access=True)
+                               for it in todo), return_exceptions=True)
+        for it in todo:
+            it.access = None
+        self._resolve_access(todo)
+        return any(it.access["basis"] == "matéria" for it in todo)
+
     # ------------------------------------------------------------------ GDELT (global, complementar)
     async def _gdelt(self, srcs: list[Source], budget: list[int]) -> tuple[list[Candidate], str, str]:
         ctx = Ctx(self.cfg, self.fetcher, None, self.date_from, self.date_to, self.categories)
@@ -531,6 +605,7 @@ class SearchJob:
             else:
                 uniq[k] = it
         items = list(uniq.values())
+        self._resolve_access(items)
         # 2) relevância + país do acontecimento
         for it in items:
             if it.event is None:
@@ -556,6 +631,16 @@ class SearchJob:
                 if s >= 0.80:
                     cid = cluster_of[kept_idx[j]]
                     if it.source.id in cluster_srcs[cid] or s >= 0.93 or cluster_size[cid] >= 3:
+                        # cópia descartada: se a mantida exige assinatura e esta é gratuita com relevância
+                        # equivalente (ou o usuário pediu só gratuitas), a gratuita fica no lugar
+                        old = items[kept_idx[j]]
+                        if (it.source.id not in cluster_srcs[cid] and self._is_free(it) and self._restricted(old)
+                                and (self.free_only or old.rel - it.rel <= FREE_EQUIV)):
+                            kept[j], kept_idx[j] = it, i
+                            cluster_of[i] = cid
+                            it.cluster = cid
+                            cluster_srcs[cid].discard(old.source.id)
+                            cluster_srcs[cid].add(it.source.id)
                         continue
                     cluster_of[i] = cid
                     cluster_size[cid] += 1
@@ -573,6 +658,7 @@ class SearchJob:
         cl_key = {i: url_key(items[i].url)[:16] for i in cluster_size}
         for it in kept:
             it.cluster_key = cl_key[it.cluster] if cluster_size[it.cluster] > 1 else ""
+        self._prefer_free(kept)
         # 4) todas as notícias aprovadas, por categoria (sem limite). Ordem por relevância com leve
         #    penalidade à n-ésima notícia da mesma fonte (diversidade) ou por data de publicação.
         for it in kept:
@@ -632,10 +718,13 @@ class SearchJob:
     def _payload(self, selected: dict[str, list[Item]], final: bool) -> dict:
         tz = self.cfg.tz
         names = self.cfg.geo["names"]
-        cats, by_src, by_cat, by_sc, by_ev = [], Counter(), Counter(), Counter(), Counter()
+        cats, by_src, by_cat, by_sc, by_ev, by_acc = [], Counter(), Counter(), Counter(), Counter(), Counter()
         for cid in self.categories:
             rows = []
             for it in selected.get(cid, []):
+                a = it.access or acc.resolve(it.source.access, "")
+                if self.free_only and a["status"] != "gratuita":
+                    continue
                 ev = it.event or {"codes": [], "label": "nd", "basis": ""}
                 rows.append({
                     "title": it.title_pt or it.title,
@@ -656,7 +745,12 @@ class SearchJob:
                     "cluster": getattr(it, "cluster_key", ""),
                     "via": sorted(it.vias),
                     "link_status": it.link_status or ("google_news" if not it.original else ""),
+                    "access": a["status"],                    # gratuita|cadastro|limitado|assinatura|indeterminado
+                    "access_basis": a["basis"],               # matéria | veículo
+                    "access_evidence": a["evidence"],
+                    "free_alt": it.free_alt,
                 })
+                by_acc[a["status"]] += 1
                 by_src[it.source.id] += 1
                 by_cat[cid] += 1
                 by_sc[it.source.country] += 1
@@ -668,5 +762,6 @@ class SearchJob:
         return {"categories": cats, "final": final, "country_names": names,
                 "stats": {"total": sum(by_cat.values()), "by_category": dict(by_cat), "by_source": dict(by_src),
                           "by_source_country": dict(by_sc), "by_event_country": dict(by_ev),
+                          "by_access": dict(by_acc), "free_only": self.free_only,
                           "candidates": len(self.items), "elapsed": round(time.time() - self.started, 1),
                           "timings": self.timings}}

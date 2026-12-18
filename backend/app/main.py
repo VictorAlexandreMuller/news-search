@@ -35,6 +35,7 @@ class SearchReq(BaseModel):
     sources: list[str] = Field(default_factory=list, max_length=500)
     categories: list[str] = Field(default_factory=list, max_length=20)
     sort: str = "relevance"
+    free_only: bool = False  # "Somente notícias gratuitas"
     refresh: bool = False
 
 
@@ -87,7 +88,7 @@ def _normalize(req: SearchReq) -> dict:
         raise HTTPException(400, "Nenhuma fonte selecionada.")
     cats = [c for c in cfg.categories if c in req.categories] or list(cfg.categories)
     return {"date_from": req.date_from, "date_to": date_to, "sources": sorted(set(srcs)), "categories": cats,
-            "sort": "date" if req.sort == "date" else "relevance"}
+            "sort": "date" if req.sort == "date" else "relevance", "free_only": req.free_only}
 
 
 def _key(n: dict) -> str:

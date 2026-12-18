@@ -5,7 +5,9 @@
 
 export const SPECIAL = { INTL: "Internacional", ND: "Não identificado" };
 // origin = país de origem do veículo (cadastro da fonte, sempre um); event = país(es) do acontecimento (metadado)
-export const DIMS = ["origin", "event", "source", "category"];
+// access = indicador de acesso da matéria (gratuita | cadastro | limitado | assinatura | indeterminado)
+export const DIMS = ["origin", "event", "source", "category", "access"];
+export const ACCESS_ORDER = ["gratuita", "cadastro", "limitado", "assinatura", "indeterminado"];
 
 export function eventKeys(row) {
   if (row.event_label === "intl") return ["INTL"];
@@ -17,6 +19,7 @@ function keysOf(row, dim) {
   if (dim === "origin") return [row.source_country];
   if (dim === "event") return eventKeys(row);
   if (dim === "source") return [row.source_id];
+  if (dim === "access") return [row.access || "indeterminado"];
   return [row.cat];
 }
 
@@ -68,5 +71,5 @@ export function sortRows(rows, sort) {
   return out;
 }
 
-export const EMPTY_FILTERS = { origin: null, event: null, source: null, category: null };
+export const EMPTY_FILTERS = { origin: null, event: null, source: null, category: null, access: null };
 export const isFiltered = (f) => DIMS.some((d) => f[d] !== null);
