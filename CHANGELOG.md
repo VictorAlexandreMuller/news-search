@@ -2,7 +2,10 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
-## 1.0.3
+## 1.0.4
+- Novas editorias "Tecnologia" e "Tecnologia e IA aplicada ao RH", com fontes especializadas gratuitas (Tecnoblog, Olhar Digital, MIT Technology Review Brasil, TechCrunch, HR Executive, Menos Fios, Xataka e RRHHDigital) e classificação revisada para que cada notícia apareça em uma única editoria.
+- Painéis editoriais: previsão do tempo (padrão Itu - SP), agenda de datas da ONU e feriados nacionais, e Google Doodles recentes.
+- Relógios por fuso: um quadro por horário (do mais cedo ao mais tarde), todos do mesmo tamanho, com os estados do Brasil em cada fuso; botão "Fusos" com todos os países e territórios, para fixar ou remover relógios da faixa e escolher quais fusos ficam em destaque.
 - Correção da atualização automática: em computadores com Windows recém-instalado o download do manifesto falhava com "CERTIFICATE_VERIFY_FAILED". A conexão segura agora usa o verificador de certificados do próprio Windows e, se necessário, as raízes públicas do certifi; a validação TLS continua sempre ativa.
 - Antes de substituir a instalação, o atualizador confere Python, ambiente, dependências e modelos de IA e instala apenas o que é novo, ausente ou incompatível; a nova versão é testada com o ambiente escolhido.
 - Caminhos com acentos (ex.: C:\Users\João) não impedem mais o carregamento dos modelos de tradução; o instalador avisa quando a pasta é longa demais para o Windows.
