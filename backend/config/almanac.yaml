@@ -11,8 +11,9 @@ weather:
   attribution_url: https://open-meteo.com/
   terms_url: https://open-meteo.com/en/terms
   refresh_minutes: 60          # ~24 chamadas/dia por cidade consultada
-  default_city: brasilia
+  default_city: itu
   cities:
+    - {id: itu, name: Itu - SP, country: BR, lat: -23.2642, lon: -47.2992, tz: America/Sao_Paulo}   # GeoNames 3460535
     - {id: brasilia, name: Brasília, country: BR, lat: -15.7939, lon: -47.8828, tz: America/Sao_Paulo}
     - {id: cuiaba, name: Cuiabá, country: BR, lat: -15.6014, lon: -56.0979, tz: America/Cuiaba}
     - {id: sao-paulo, name: São Paulo, country: BR, lat: -23.5505, lon: -46.6333, tz: America/Sao_Paulo}

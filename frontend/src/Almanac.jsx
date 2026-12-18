@@ -1,19 +1,13 @@
-/* Painéis editoriais: relógios internacionais, previsão do tempo, agenda de datas comemorativas e Google Doodles.
+/* Painéis editoriais: previsão do tempo, agenda de datas comemorativas e Google Doodles.
    Os dados externos vêm só do servidor local (/api/weather, /api/agenda, /api/doodles), carregados depois da
    interface, com atualização periódica; falha de um painel não afeta os demais nem a pesquisa. */
 import { useEffect, useState } from "react";
 import { Flag, Globe } from "./flags.jsx";
 
 const SP = "America/Sao_Paulo";
-const CLOCKS = [
-  { label: "Brasília", tz: "America/Sao_Paulo", cc: "br" },
-  { label: "Mato Grosso", sub: "Cuiabá", tz: "America/Cuiaba", cc: "br" },
-  { label: "UTC", tz: "UTC" },
-  { label: "Angola", sub: "Luanda", tz: "Africa/Luanda", cc: "ao" },
-  { label: "Espanha", sub: "Madri", tz: "Europe/Madrid", cc: "es" },
-];
 const LINK = { target: "_blank", rel: "noopener noreferrer nofollow" };
-const WEATHER_CITY_KEY = "ns.weatherCity";
+// v2: padrão passou a Itu - SP; escolhas salvas antes (padrão Brasília) são descartadas uma vez
+const WEATHER_CITY_KEY = "ns.weatherCity.v2";
 
 const dayKey = (d, tz) => d.toLocaleDateString("en-CA", { timeZone: tz }); // AAAA-MM-DD no fuso
 const fmtDM = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
@@ -64,64 +58,6 @@ function usePanel(url, everyMs) {
     };
   }, [url, everyMs]);
   return state;
-}
-
-/* ---------------------------------------------------------------- relógios */
-
-function offsetLabel(now, tz) {
-  if (tz === "UTC") return "UTC±0";
-  const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" })
-    .formatToParts(now)
-    .find((p) => p.type === "timeZoneName");
-  return (part?.value || "GMT").replace("GMT", "UTC").replace("-", "−").replace(/^UTC$/, "UTC±0");
-}
-
-/** Faixa de relógios digitais (fusos IANA via Intl: horário de verão automático, sem serviço externo). */
-export function Clocks() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    let t;
-    const tick = () => {
-      setNow(new Date());
-      t = setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
-    };
-    tick();
-    return () => clearTimeout(t);
-  }, []);
-  const ref = dayKey(now, SP);
-  return (
-    <div className="border-b border-ink/15" role="group" aria-label="Relógios internacionais">
-      <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-4 px-4 sm:gap-x-6 sm:px-6 md:grid-cols-3 xl:grid-cols-5 xl:gap-x-0">
-        {CLOCKS.map((c, i) => {
-          const time = now.toLocaleTimeString("pt-BR", { timeZone: c.tz, hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          const day = dayKey(now, c.tz);
-          return (
-            <div
-              key={c.label}
-              data-clock={c.tz}
-              className={"flex items-center justify-between gap-2 border-ink/15 py-1.5 xl:px-3 " + (i ? "xl:border-l" : "xl:pl-0")}
-              title={`${c.label}${c.sub ? ` (${c.sub})` : ""} · ${c.tz} · ${offsetLabel(now, c.tz)}`}
-            >
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-ink/60">
-                {c.cc ? <Flag cc={c.cc} /> : <Globe className="h-3 w-3" />}
-                <span className="truncate">
-                  <span className="font-semibold text-ink/80">{c.label}</span>
-                  {c.sub && <span className="hidden xl:inline"> · {c.sub}</span>}
-                </span>
-              </span>
-              <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                <span className="text-[13px] font-semibold tabular-nums">{time}</span>
-                <span className="hidden text-[9.5px] tracking-wide text-ink/45 sm:inline">
-                  {offsetLabel(now, c.tz)}
-                  {day !== ref ? ` · ${day > ref ? "+1 dia" : "−1 dia"}` : ""}
-                </span>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 /* ---------------------------------------------------------------- tempo */

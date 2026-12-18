@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
-import { AlmanacPanels, Clocks } from "./Almanac.jsx";
+import { AlmanacPanels } from "./Almanac.jsx";
+import { Clocks } from "./Clocks.jsx";
 import {
   ACCESS_ORDER,
   EMPTY_FILTERS,

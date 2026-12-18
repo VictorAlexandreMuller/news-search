@@ -89,8 +89,16 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      mesmo <colgroup> ⇒ colunas alinhadas; no celular, linhas empilhadas e a legenda fica no título).
                      Filtro "Acesso" e opção inicial "Somente notícias gratuitas" (`free_only`, filtrada no servidor).
                      Cantos sempre retos (regra global em index.css)
-  src/Almanac.jsx    faixa de relógios (Intl + fusos IANA, 1 s, horário de verão automático, sem serviço externo) e painéis
-                     Tempo (cidade em localStorage) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e
+  src/Clocks.jsx     faixa de relógios: um quadrado por deslocamento UTC atual (mais cedo → mais tarde), todos do tamanho do
+                     maior (grid auto-fit + auto-rows-fr); "UTC±0 (Marco Zero)"; Brasil = título + estados do fuso
+                     (`BR_REGIONS`; no fuso de Brasília, resumo "DF e n estados"). Botão "Fusos" (sempre visível) abre modal
+                     com todos os países/territórios por fuso (país repetido em cada fuso que tem; filtro; foco preso, Esc):
+                     caixa = fixar na faixa (`cc|fuso IANA`, segue o horário de verão), "Destaque" = borda dourada por
+                     deslocamento; preferências em localStorage `ns.clocks.v1`, "Restaurar padrão". Intl, 1 s, sem serviço
+                     externo. `src/tzcountries.js` é gerado do `zone.tab` do tzdata do venv (Antártida excluída): ao
+                     atualizar o tzdata, regerar (script em Python de poucas linhas: código, fuso, comentário).
+  src/Almanac.jsx    painéis
+                     Tempo (padrão Itu - SP; escolha em localStorage `ns.weatherCity.v2`) · Agenda · Google Doodles: tempo no topo da coluna direita, agenda e
                      Doodles abaixo do câmbio (≥1280 px); abaixo disso, bloco recolhível. Só a variante visível é montada
                      (matchMedia), cada painel busca sozinho, com atualização periódica, e falha vira "indisponível"
   src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
