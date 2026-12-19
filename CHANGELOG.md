@@ -2,6 +2,13 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.6
+- Novo layout "Tempo em destaque": previsão do tempo ocupando dois terços da tela, horários internacionais à direita e as cotações das moedas correndo na tarja do topo. O layout atual continua disponível como "Clássico"; a escolha fica na barra do topo e é lembrada.
+- A barra do topo (data, status, layout e Configurações) fica fixa ao rolar a página.
+- A área de trabalho pode se estender até 2000 px de largura em telas grandes.
+- Ao clicar em "Pesquisar", a página vai direto ao título "Pauta da busca", onde aparece o andamento.
+- Os Google Doodles foram retirados do painel, da linha de resumo e do widget.
+
 ## 1.0.5
 - Calculadora de câmbio: a bandeira do Brasil agora aparece quando o real brasileiro é escolhido como moeda de origem ou de destino.
 - Nova tela inicial: tarja com o resumo do sistema acima do título e três painéis lado a lado (horários internacionais, previsão do tempo e cotações), com agenda da semana e Google Doodles mais bem explicados ao lado da "Pauta da busca".

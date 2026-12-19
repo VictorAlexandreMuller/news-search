@@ -9,7 +9,8 @@ Acesso**.
 - Respeita robots.txt (RFC 9309), paywalls e bloqueios de acesso; nada é inventado ou simulado.
 - Modelos locais (fastembed/ONNX para classificação, CTranslate2/Argos para tradução).
 - Interface em estilo editorial (React + Vite + Tailwind), filtros locais pós-pesquisa, câmbio oficial (BCRA/BNA/BCB), relógios internacionais, previsão do tempo
-  (Open-Meteo), agenda de datas comemorativas (ONU/UNRIC e leis nacionais) e Google Doodles oficiais recentes.
+  (Open-Meteo), agenda de datas comemorativas (ONU/UNRIC e leis nacionais). Dois layouts da tela
+  inicial ("Clássico" e "Tempo em destaque", com as moedas correndo na tarja), escolhidos na barra do topo, que fica fixa.
 
 ## Aplicativo para Windows 10/11 (`NewsSearch-Setup.exe`)
 
@@ -30,7 +31,7 @@ com o Windows, iniciar minimizado, fechar para a bandeja, ativar o widget, inici
 "Restaurar padrão". Na bandeja: abrir, widget, verificar/instalar atualização e **Sair** (encerra tudo).
 
 **Widget**: janela leve sem moldura com módulos ligáveis (tempo, horários, câmbio, manchetes da última pesquisa,
-agenda/Doodles), posição, tamanho, transparência, monitor, trava, "sempre visível" e frequência de atualização. Clicar
+agenda do dia), posição, tamanho, transparência, monitor, trava, "sempre visível" e frequência de atualização. Clicar
 numa manchete abre o aplicativo nos resultados. O widget sozinho não carrega os modelos de IA (≈ 110 MB de memória por
 janela); o motor de pesquisa carrega os modelos só quando a janela principal abre e os libera quando fica ocioso.
 

@@ -3,7 +3,9 @@ import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import { Settings } from "./Settings.jsx";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
-import { PanelExtras, PanelStrip, PanelTop } from "./Panel.jsx";
+import { LAYOUTS, PanelExtras, PanelStrip, PanelTop } from "./Panel.jsx";
+import { Marquee } from "./Marquee.jsx";
+import { FxMarquee } from "./Currencies.jsx";
 import {
   ACCESS_ORDER,
   EMPTY_FILTERS,
@@ -75,36 +77,7 @@ function Kicker({ children, className = "" }) {
 
 const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const smooth = () => (reduceMotion() ? "auto" : "smooth");
-
-/** Tarja jornalística acima do título: desliza sem parar (duas cópias, ciclo sem emenda) e pausa com o mouse ou o
- * foco; com movimento reduzido, texto parado. O leitor de tela recebe o texto uma única vez. */
-function Marquee({ items }) {
-  const text = items.join(" • ");
-  const copy = (k) => (
-    <span key={k} className="flex shrink-0 items-center">
-      {[0, 1].map((r) =>
-        items.map((t, i) => (
-          <span key={`${r}-${i}`} className="flex shrink-0 items-center">
-            <span className="whitespace-nowrap px-5">{t}</span>
-            <span className="text-gold">•</span>
-          </span>
-        ))
-      )}
-    </span>
-  );
-  return (
-    <div className="marquee relative overflow-hidden border-y border-ink py-1.5 text-[10.5px] font-medium uppercase tracking-[0.18em] text-ink/70" tabIndex={0} aria-label="Tarja: sobre o News Search">
-      <span className="sr-only">{text}</span>
-      <div className="marquee-track flex w-max motion-reduce:w-full motion-reduce:justify-center" aria-hidden="true" style={{ "--marquee-duration": `${Math.max(40, text.length * 0.55)}s` }}>
-        <span className="contents motion-reduce:hidden">
-          {copy("a")}
-          {copy("b")}
-        </span>
-        <span className="hidden whitespace-normal px-4 text-center motion-reduce:block">{text}</span>
-      </div>
-    </div>
-  );
-}
+const LAYOUT_KEY = "ns.layout.v1";
 
 /** Mensagens do carregamento: "Aproveite!" (2 s) e o aviso de redirecionamento (6 s), em ciclo de 8 s com fade.
  * Desmontar o componente (fim da pesquisa) interrompe o ciclo na hora. */
@@ -196,6 +169,34 @@ export default function App() {
   const resultsRef = useRef(null);
   const upd = useUpdate();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const navRef = useRef(null);
+  // layout da tela inicial: "classico" (três colunas) | "tempo" (tempo em destaque, moedas na tarja)
+  const [layout, setLayout] = useState(() => {
+    try {
+      const v = localStorage.getItem(LAYOUT_KEY);
+      return LAYOUTS.some(([id]) => id === v) ? v : "classico";
+    } catch {
+      return "classico";
+    }
+  });
+  const pickLayout = (v) => {
+    setLayout(v);
+    try {
+      localStorage.setItem(LAYOUT_KEY, v);
+    } catch {
+      /* armazenamento indisponível: vale só nesta sessão */
+    }
+  };
+  // barra do topo fixa: a altura real (quebra em telas estreitas) vira --nav-h para os elementos fixos e a rolagem
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el || typeof ResizeObserver !== "function") return;
+    const set = () => document.documentElement.style.setProperty("--nav-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const wantLast = useRef(false); // #/noticias (aplicativo desktop): abrir a última pesquisa quando o catálogo chegar
 
   // Duas telas com o histórico do navegador: Buscar abre #/resultados; Voltar retorna ao painel.
@@ -346,7 +347,7 @@ export default function App() {
     setFilters(EMPTY_FILTERS);
     setQuery({ from, to, countries: countries.length, cats: cats.length, sources: pickedSources, freeOnly });
     setPautaOpen(false);
-    scrollTo(loadRef, "center");
+    scrollTo(pautaRef); // leva ao título "Pauta da busca" (o andamento aparece logo abaixo dele)
     const body = {
       date_from: from,
       date_to: to,
@@ -459,7 +460,7 @@ export default function App() {
       ref={pautaRef}
       onSubmit={search}
       aria-label="Pauta da busca"
-      className="min-w-0 scroll-mt-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:flex lg:max-h-[calc(100vh-2rem)] lg:flex-col lg:self-start"
+      className="min-w-0 scroll-mt-4 lg:sticky lg:top-[calc(var(--nav-h,0px)+1rem)] lg:col-start-2 lg:row-start-1 lg:flex lg:max-h-[calc(100vh-var(--nav-h,0px)-2rem)] lg:flex-col lg:self-start"
     >
       <div className="bg-ink px-4 pb-3.5 pt-3 text-paper">
         <div className="text-[9.5px] font-semibold uppercase tracking-[0.24em] text-gold">Nova busca</div>
@@ -648,9 +649,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-paper font-sans text-ink">
-      {/* faixa institucional */}
-      <div className="border-b border-ink/15">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1.5 text-[10.5px] uppercase tracking-[0.14em] text-ink/60 sm:px-6">
+      {/* faixa institucional: fixa no topo */}
+      <div ref={navRef} className="sticky top-0 z-[45] border-b border-ink/15 bg-paper" data-testid="topbar">
+        <div className="mx-auto flex max-w-[2000px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-1.5 text-[10.5px] uppercase tracking-[0.14em] text-ink/60 sm:px-6">
           <span className="first-letter:uppercase">{fmtDateLong(now)}</span>
           <span className="flex flex-wrap gap-x-5 gap-y-1">
             <span>Atualizado {updatedAt ? `às ${fmtTime(updatedAt)}` : "—"}</span>
@@ -664,6 +665,22 @@ export default function App() {
               />
               {engine}
             </span>
+            {view === "home" && (
+              <span className="inline-flex items-center gap-1.5" role="group" aria-label="Layout do painel">
+                <span className="text-ink/40">Layout</span>
+                {LAYOUTS.map(([id, name]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={layout === id}
+                    onClick={() => pickLayout(id)}
+                    className={"px-1.5 uppercase tracking-[0.14em] " + (layout === id ? "bg-ink text-paper" : "hover:text-ink hover:underline")}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </span>
+            )}
             <button type="button" onClick={() => setSettingsOpen(true)} className="uppercase tracking-[0.14em] underline-offset-2 hover:text-ink hover:underline">
               Configurações
             </button>
@@ -671,27 +688,31 @@ export default function App() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[2000px] px-4 sm:px-6">
         {view === "home" ? (
           <>
-            {/* tarja + nome centralizado (composição original do masthead), três painéis e, abaixo, agenda/Doodles ao
-                lado da pauta */}
+            {/* tarja (sobre o News Search ou, no layout "tempo", as moedas) + nome centralizado, painéis do layout
+                escolhido e, abaixo, a agenda ao lado da pauta */}
             <header className="border-b-[3px] border-double border-ink pb-4 pt-4 text-center sm:pb-5 sm:pt-5">
-              <Marquee
-                items={[
-                  "Inteligência jornalística",
-                  catalog
-                    ? `Notícias de ${plural(catalog.sources.length, "veículo", "veículos")} de ${plural(catalog.countries.length, "país", "países")}, organizadas em ${plural(catalog.categories.length, "editoria", "editorias")}`
-                    : "Busca internacional de notícias",
-                  "Títulos e links dos próprios veículos · sem resumos nem conteúdo gerado",
-                ]}
-              />
+              {layout === "tempo" ? (
+                <FxMarquee />
+              ) : (
+                <Marquee
+                  items={[
+                    "Inteligência jornalística",
+                    catalog
+                      ? `Notícias de ${plural(catalog.sources.length, "veículo", "veículos")} de ${plural(catalog.countries.length, "país", "países")}, organizadas em ${plural(catalog.categories.length, "editoria", "editorias")}`
+                      : "Busca internacional de notícias",
+                    "Títulos e links dos próprios veículos · sem resumos nem conteúdo gerado",
+                  ]}
+                />
+              )}
               <h1 className="mt-5 font-display text-[clamp(2.4rem,9vw,5.6rem)] font-black leading-[0.95] tracking-[-0.01em] sm:mt-7">
                 News Search
               </h1>
             </header>
             <div className="mt-6">
-              <PanelTop />
+              <PanelTop layout={layout} />
             </div>
             <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
               {pauta}
@@ -741,7 +762,7 @@ export default function App() {
               <div ref={resultsRef} className="mt-6 grid scroll-mt-0 grid-cols-1 gap-6 sm:mt-8 lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-x-10" data-testid="results">
                 {/* coluna lateral: status da pesquisa + filtros dinâmicos (fixa no desktop) */}
                 <aside
-                  className="side-scroll min-w-0 space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
+                  className="side-scroll min-w-0 space-y-4 lg:sticky lg:top-[calc(var(--nav-h,0px)+1rem)] lg:max-h-[calc(100vh-var(--nav-h,0px)-2rem)] lg:self-start lg:overflow-y-auto"
                   aria-label="Status e filtros dos resultados"
                 >
                   <div className="space-y-1.5 border-t-2 border-ink pt-2 text-xs text-ink/60" data-testid="search-status">
@@ -1056,7 +1077,7 @@ function CategoryTable({ cat, list, total, names, filtered }) {
   const visible = list.slice(0, limit);
   return (
     <section data-category={cat.id}>
-      <div className="sticky top-0 z-20 bg-paper has-[[role=dialog]]:z-30" data-sticky-header={cat.id}>
+      <div className="sticky top-[var(--nav-h,0px)] z-20 bg-paper has-[[role=dialog]]:z-30" data-sticky-header={cat.id}>
         <div className="flex items-end justify-between gap-4 border-t-[3px] border-ink pb-1 pt-2">
           <h2 className="font-display text-[1.65rem] font-black leading-tight sm:text-3xl">{cat.name}</h2>
           <span className="flex items-center gap-3 pb-1 text-[11px] uppercase tracking-[0.14em] text-ink/50">

@@ -91,28 +91,9 @@ class UnTest(unittest.TestCase):
         self.assertEqual((week[0]["date"], week[0]["start"], week[0]["end"]), ("2026-11-20", "2026-11-18", "2026-11-24"))
 
 
-DOODLE_HOME = """<h2>Latest Doodles from around the world </h2>
-<a class="doodle-card-cta" href="/doodle/hari-nusantara/"><p class="doodle-card-content__date">Dec 13, 2026</p>
-<p class="doodle-card-content__event">Hari Nusantara</p></a>
-<a class="doodle-card-cta" href="/doodle/year-in-search-2026/"><p class="doodle-card-content__date">Dec 11, 2026</p>
-<p class="doodle-card-content__event">Year in Search 2026</p></a><h2>Find your Doodle</h2>
-<a href="/doodle/outra/"><p class="doodle-card-content__date">Jan 01, 2020</p><p class="doodle-card-content__event">X</p></a>"""
-DOODLE_PAGE = """<h1 class="title">Year in Search 2026</h1>
-<div countries="[{&#34;country_code&#34;: &#34;BR&#34;, &#34;id&#34;: &#34;Brazil&#34;}, {&#34;country_code&#34;: &#34;AO&#34;}]">
-Where this Doodle appeared</div><p>The Doodle Year in Search 2026 launched Dec 11, 2026</p>"""
-
-
-class DoodleTest(unittest.TestCase):
-    def test_home_and_page(self):
-        cards = A.parse_doodle_home(DOODLE_HOME, "https://doodles.google/")
-        self.assertEqual([(c["date"], c["title"]) for c in cards],
-                         [("2026-12-13", "Hari Nusantara"), ("2026-12-11", "Year in Search 2026")])
-        self.assertEqual(cards[0]["url"], "https://doodles.google/doodle/hari-nusantara/")
-        self.assertEqual(A.parse_doodle_page(DOODLE_PAGE),
-                         {"title": "Year in Search 2026", "date": "2026-12-11", "countries": ["AO", "BR"]})
-
+class HostsTest(unittest.TestCase):
     def test_allowlist_includes_panel_hosts(self):
-        self.assertTrue({"api.open-meteo.com", "doodles.google", "www.un.org", "unric.org"} <= A.hosts())
+        self.assertTrue({"api.open-meteo.com", "www.un.org", "unric.org"} <= A.hosts())
 
 
 class PanelTest(unittest.TestCase):

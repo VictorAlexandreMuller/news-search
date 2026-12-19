@@ -137,7 +137,7 @@ class Config:
                     m = re.match(r"https?://([^/:?]+)", u or "")
                     if m:
                         hosts.add(m.group(1).lower())
-        from .almanac import hosts as almanac_hosts  # painéis de tempo, Doodles e agenda
+        from .almanac import hosts as almanac_hosts  # painéis de tempo e agenda
         hosts |= almanac_hosts()
         return hosts
 

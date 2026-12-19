@@ -7,6 +7,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, IconButton, Tick, fold, loadPrefs, savePrefs } from "./Dialog.jsx";
 import { Flag } from "./flags.jsx";
+import { Marquee } from "./Marquee.jsx";
 
 const STORE = "ns.fx.v1";
 const CALC_STORE = "ns.fxcalc.v1";
@@ -313,6 +314,33 @@ export function FxTicker() {
         ))}
       </span>
     </Tick>
+  );
+}
+
+/** Layout "Tempo em destaque": as moedas da faixa (mesmas preferências do modal "Moedas") correndo na tarja do topo. */
+export function FxMarquee() {
+  const { fx, failed } = useFx();
+  const prefs = useMemo(() => loadPrefs(STORE, DEFAULTS), []);
+  const items = fx?.items || [];
+  const strip = prefs.pins.map((c) => items.find((i) => i.code === c)).filter(Boolean);
+  if (!strip.length)
+    return <Marquee label="Tarja: cotações monetárias" items={[failed ? "Cotações indisponíveis no momento" : "Carregando cotações…"]} />;
+  return (
+    <Marquee
+      label="Tarja: cotações monetárias (1 unidade em reais)"
+      items={strip.map((it) => ({
+        key: it.code,
+        text: it.value == null ? `${it.name}: indisponível` : `${it.name}: R$ ${fmtRate(it.value)}`,
+        node: (
+          <span className="inline-flex items-center gap-1.5 normal-case tracking-normal" data-fx-tick={it.code} title={fxTitle(it, fx)}>
+            <Flag cc={it.flag} />
+            <span className={"text-[10px] font-semibold uppercase tracking-wide " + (prefs.highlight.includes(it.code) ? "text-gold" : "text-ink/55")}>{it.code}</span>
+            <Rate it={it} className="text-[11px] text-ink" />
+            {it.value != null && <FxChange it={it} />}
+          </span>
+        ),
+      }))}
+    />
   );
 }
 

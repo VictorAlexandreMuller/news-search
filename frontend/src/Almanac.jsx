@@ -1,5 +1,5 @@
-/* Painéis editoriais da tela inicial (Tempo, Agenda, Google Doodles) e o resumo de uma linha da tela de resultados.
-   Os dados externos vêm só do servidor local (/api/weather, /api/agenda, /api/doodles), carregados depois da
+/* Painéis editoriais da tela inicial (Tempo e Agenda) e o resumo de uma linha da tela de resultados.
+   Os dados externos vêm só do servidor local (/api/weather e /api/agenda), carregados depois da
    interface, com atualização periódica; falha de um painel não afeta os demais nem a pesquisa. */
 import { useEffect, useRef, useState } from "react";
 import { Tick } from "./Dialog.jsx";
@@ -21,15 +21,6 @@ const stamp = (iso) =>
   iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: SP }) : "—";
 const todaySP = () => new Date().toLocaleDateString("en-CA", { timeZone: SP });
 const daysBetween = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
-let countryNames;
-const countryName = (cc) => {
-  try {
-    countryNames ||= new Intl.DisplayNames(["pt-BR"], { type: "region" });
-    return countryNames.of(cc) || cc;
-  } catch {
-    return cc;
-  }
-};
 
 /** Busca periódica de um painel; mantém o último dado válido se a atualização falhar. */
 function usePanel(url, everyMs) {
@@ -576,146 +567,16 @@ export function Agenda() {
   );
 }
 
-/* ---------------------------------------------------------------- Doodles */
-
-const PRIORITY = ["BR", "AO", "ES", "US"];
-const byPriority = (a, b) => {
-  const pa = PRIORITY.indexOf(a), pb = PRIORITY.indexOf(b);
-  return (pa < 0 ? 9 : pa) - (pb < 0 ? 9 : pb) || countryName(a).localeCompare(countryName(b), "pt-BR");
-};
-
-/** Onde o Doodle apareceu: até 4 países por extenso; acima disso, total + os países cobertos pela busca. */
-function Where({ list }) {
-  if (!list.length) return <span className="italic text-ink/40">países não informados pela página oficial</span>;
-  const sorted = [...list].sort(byPriority);
-  if (list.length <= 4)
-    return (
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        {sorted.map((c) => (
-          <span key={c} className="inline-flex items-center gap-1">
-            <Flag cc={c} /> {countryName(c)}
-          </span>
-        ))}
-      </span>
-    );
-  const ours = sorted.filter((c) => PRIORITY.includes(c));
-  return (
-    <span title={sorted.map(countryName).join(", ")} className="cursor-help">
-      <span className="font-semibold text-ink/75">{list.length} países</span>
-      {ours.length > 0 && (
-        <>
-          , entre eles{" "}
-          <span className="inline-flex flex-wrap items-center gap-x-2">
-            {ours.map((c) => (
-              <span key={c} className="inline-flex items-center gap-1">
-                <Flag cc={c} /> {countryName(c)}
-              </span>
-            ))}
-          </span>
-        </>
-      )}
-    </span>
-  );
-}
-
-function DoodleItem({ d, today }) {
-  const ago = d.date ? daysBetween(d.date, today) : null;
-  const when = ago == null ? "data não informada" : ago === 0 ? "hoje" : ago === 1 ? "ontem" : ago > 0 ? `há ${ago} dias` : `em ${-ago} dias`;
-  return (
-    <li data-doodle={d.status} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-3 border-t border-ink/15 py-2.5 first:border-t-0">
-      <div className="text-center">
-        {d.date ? (
-          <>
-            <div className="font-display text-[1.55rem] font-black leading-none lining-nums">{d.date.slice(8, 10)}</div>
-            <div className="text-[9.5px] uppercase tracking-[0.14em] text-ink/50">{monthShort(d.date)}</div>
-          </>
-        ) : (
-          <div className="text-[10px] text-ink/40">—</div>
-        )}
-      </div>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-ink/50">
-          {d.status !== "publicado" && <Tag strong>{d.status === "anunciado" ? "Anunciado" : "No ar hoje"}</Tag>}
-          <span>lançado {when}</span>
-        </div>
-        <a href={d.url} {...LINK} className="mt-0.5 block font-display text-[15px] font-bold leading-snug hover:underline" title="Abrir a página oficial do Doodle">
-          {d.title} <span className="font-sans text-[11px] font-normal text-ink/40">↗</span>
-        </a>
-        <div className="mt-0.5 text-[11px] leading-snug text-ink/60">
-          <span className="text-ink/45">Exibido em: </span>
-          <Where list={d.countries} />
-        </div>
-      </div>
-    </li>
-  );
-}
-
-/** Google Doodles: explicação curta, os mais recentes do arquivo oficial e os futuros só se anunciados oficialmente. */
-export function Doodles() {
-  const { data, failed } = usePanel("/api/doodles", 3 * 60 * 60 * 1000);
-  const items = (data?.items || []).filter((d) => d.status !== "anunciado");
-  const upcoming = data?.upcoming || [];
-  const today = todaySP();
-  return (
-    <div data-panel="doodles">
-      <p className="max-w-prose text-[12px] leading-relaxed text-ink/70">
-        Doodles são as versões comemorativas do logotipo que o Google exibe na página de busca em datas especiais, às
-        vezes no mundo todo, às vezes em poucos países. Abaixo, os mais recentes do arquivo oficial, com a data de
-        lançamento e onde cada um apareceu (títulos oficiais, em inglês).
-      </p>
-      {!data?.items ? (
-        <p className="py-3 text-xs text-ink/50">{failed || data?.error ? "Doodles indisponíveis no momento." : "Carregando Doodles…"}</p>
-      ) : (
-        <>
-          <ul className="mt-3 border-t border-ink">
-            {items.map((d) => (
-              <DoodleItem key={d.url} d={d} today={today} />
-            ))}
-          </ul>
-          <div className="mt-2 border-t border-ink pt-2">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/60">Próximos</div>
-            {upcoming.length ? (
-              <ul>
-                {upcoming.map((d) => (
-                  <DoodleItem key={d.url} d={d} today={today} />
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-0.5 text-[11px] leading-snug text-ink/50">
-                Nenhum anunciado. O Google não divulga calendário de Doodles: um futuro só aparece aqui se a página oficial
-                já trouxer a data.
-              </p>
-            )}
-          </div>
-        </>
-      )}
-      {data?.items && (
-        <Note>
-          Fonte:{" "}
-          <a href={data.source} {...LINK} className={linkCls}>
-            doodles.google
-          </a>{" "}
-          (título, data de lançamento e países de cada Doodle). As imagens não são reproduzidas: abra o link oficial para vê-las.
-          Atualizado em {stamp(data.fetched_at)}
-          {data.stale ? " · fonte indisponível agora: última lista obtida" : ""}
-        </Note>
-      )}
-    </div>
-  );
-}
-
 /* ------------------------------------------------- resumo de uma linha */
 
-/** Tela de resultados: tempo de hoje, a primeira data oficial do dia e o Doodle mais recente, numa linha. */
+/** Tela de resultados: tempo de hoje, e a primeira data oficial do dia, numa linha. */
 export function AlmanacTicker({ weather = true }) {
   const { data: w } = useWeather();
   const { data: a } = usePanel("/api/agenda", 60 * 60 * 1000);
-  const { data: g } = usePanel("/api/doodles", 3 * 60 * 60 * 1000);
   const d0 = w?.days?.[0];
   const cur = w?.current?.code != null ? w.current : null;
   const desc = wmo(cur ? cur.code : d0?.code)[0];
   const todays = (a?.events || []).filter((e) => e.date === a.start);
-  const doodle = (g?.items || []).find((d) => d.status !== "anunciado");
   return (
     <>
       {weather && d0 && (
@@ -736,14 +597,6 @@ export function AlmanacTicker({ weather = true }) {
             {todays[0].name}
           </a>
           {todays.length > 1 && <span className="text-ink/45">+{todays.length - 1}</span>}
-        </Tick>
-      )}
-      {doodle && (
-        <Tick label="Doodle">
-          <a href={doodle.url} {...LINK} className="max-w-[16rem] truncate hover:underline">
-            {doodle.title}
-          </a>
-          {doodle.date && <span className="text-ink/45">{fmtDM(doodle.date)}</span>}
         </Tick>
       )}
     </>

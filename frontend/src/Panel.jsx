@@ -1,6 +1,7 @@
-/* Tela inicial, logo abaixo do título: três colunas alinhadas (horários | tempo, mais largo e com paisagem | câmbio);
-   abaixo delas, agenda e Google Doodles ao lado da Pauta da busca. Na tela de resultados, tudo vira uma linha. */
-import { Agenda, AlmanacTicker, Doodles, Weather } from "./Almanac.jsx";
+/* Tela inicial, logo abaixo do título. Layout "clássico": três colunas alinhadas (horários | tempo, mais largo e com
+   paisagem | câmbio). Layout "tempo": previsão do tempo nos 2/3 da esquerda e horários à direita (as moedas correm na
+   tarja do topo). Abaixo, a agenda ao lado da Pauta da busca. Na tela de resultados, tudo vira uma linha. */
+import { Agenda, AlmanacTicker, Weather } from "./Almanac.jsx";
 import { ClockTicker, Clocks } from "./Clocks.jsx";
 import { Currencies, FxTicker } from "./Currencies.jsx";
 
@@ -16,10 +17,27 @@ function Column({ kicker, title, children, className = "" }) {
   );
 }
 
-/** Horários (esquerda) · Tempo (centro, maior) · Câmbio (direita). Entre 768 e 1279 px o tempo ocupa a linha de cima. */
-export function PanelTop() {
+export const LAYOUTS = [
+  ["classico", "Clássico"],
+  ["tempo", "Tempo em destaque"],
+];
+
+/** Clássico: Horários (esquerda) · Tempo (centro, maior) · Câmbio (direita); entre 768 e 1279 px o tempo ocupa a linha
+ * de cima. Tempo em destaque: Tempo (2/3) · Horários (1/3); abaixo de 1280 px, um embaixo do outro. */
+export function PanelTop({ layout = "classico" }) {
+  if (layout === "tempo")
+    return (
+      <div className="grid grid-cols-1 gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" aria-label="Painel do dia" data-layout="tempo">
+        <Column kicker="Clima" title="Previsão do tempo">
+          <Weather />
+        </Column>
+        <Column kicker="Agora" title="Horários internacionais">
+          <Clocks />
+        </Column>
+      </div>
+    );
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.42fr)_minmax(0,1fr)]" aria-label="Painel do dia">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.42fr)_minmax(0,1fr)]" aria-label="Painel do dia" data-layout="classico">
       <Column kicker="Agora" title="Horários internacionais">
         <Clocks />
       </Column>
@@ -53,21 +71,16 @@ function PanelSection({ rubric, title, desc, children }) {
   );
 }
 
-/** Agenda e Doodles, lado a lado a partir de 1280 px (larguras diferentes). */
+/** Agenda da semana (ao lado da Pauta da busca). */
 export function PanelExtras() {
   return (
-    <div className="grid grid-cols-1 gap-x-10 gap-y-10 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <PanelSection rubric="Calendário" title="Agenda da semana" desc="O que o mundo e os países cobertos celebram ou param">
-        <Agenda />
-      </PanelSection>
-      <PanelSection rubric="Cultura" title="Google Doodles" desc="O que o Google comemorou na página de busca">
-        <Doodles />
-      </PanelSection>
-    </div>
+    <PanelSection rubric="Calendário" title="Agenda da semana" desc="O que o mundo e os países cobertos celebram ou param">
+      <Agenda />
+    </PanelSection>
   );
 }
 
-/** Tela de resultados: o painel inteiro reduzido a uma linha (fusos, câmbio, tempo, data do dia e Doodle). */
+/** Tela de resultados: o painel inteiro reduzido a uma linha (fusos, câmbio, tempo e data do dia). */
 export function PanelStrip() {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 border-b border-ink/15 py-2 text-[11px] text-ink/75" aria-label="Resumo do painel do dia">

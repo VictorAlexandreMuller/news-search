@@ -139,3 +139,8 @@ button,
     scroll-behavior: auto;
   }
 }
+
+/* barra do topo fixa: âncoras e scrollIntoView param logo abaixo dela (--nav-h medido em App.jsx) */
+html {
+  scroll-padding-top: var(--nav-h, 0px);
+}

@@ -179,12 +179,6 @@ async def weather(city: str | None = None):
     return await almanac.get_weather(city)
 
 
-@app.get("/api/doodles")
-async def doodles():
-    """Doodles recentes da página oficial (título, data, países, link); nunca inventa futuros."""
-    return await almanac.get_doodles()
-
-
 @app.get("/api/agenda")
 async def agenda():
     """Datas internacionais (ONU) e nacionais (BR, AO, ES, US) de hoje e dos próximos 6 dias."""

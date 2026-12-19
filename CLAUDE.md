@@ -122,9 +122,13 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      da tabela; cabeçalho e corpo são tabelas separadas com o mesmo <colgroup> ⇒ colunas alinhadas; no
                      celular, linhas empilhadas e a legenda fica no título). Filtro "Acesso" e opção "Somente notícias
                      gratuitas" (`free_only`, filtrada no servidor). Cantos sempre retos (regra global em index.css);
-                     prefers-reduced-motion desliga tarja, fades e rolagem suave
-  src/Panel.jsx      PanelTop: três colunas alinhadas (≥ 1280 px; 768–1279: tempo na linha de cima) Horários | Tempo
-                     (mais largo) | Câmbio · PanelExtras: Agenda e Google Doodles · PanelStrip: linha de resumo
+                     prefers-reduced-motion desliga tarja, fades e rolagem suave. Barra do topo (data, status, Layout,
+                     Configurações) fixa: altura medida vira `--nav-h` (tops dos sticky e `scroll-padding-top`). Largura
+                     máxima 2000 px. Pesquisar rola até o título "Pauta da busca". Layout em `ns.layout.v1`
+  src/Panel.jsx      PanelTop por layout: "classico" = três colunas (≥ 1280 px; 768–1279: tempo na linha de cima)
+                     Horários | Tempo (mais largo) | Câmbio; "tempo" = Tempo (2/3) | Horários (1/3) e moedas na tarja
+                     (`FxMarquee`, mesmas preferências do modal Moedas; `Marquee.jsx`) · PanelExtras: Agenda ·
+                     PanelStrip: linha de resumo
   src/Clocks.jsx     faixa de relógios: um quadrado por deslocamento UTC atual (mais cedo → mais tarde), todos do tamanho do
                      maior (grid auto-fit + auto-rows-fr); "UTC±0 (Marco Zero)"; Brasil = título + estados do fuso
                      (`BR_REGIONS`; no fuso de Brasília, resumo "DF e n estados"). Botão "Fusos" (sempre visível) abre modal
@@ -145,7 +149,7 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/Dialog.jsx     modal compartilhado (Fusos, Moedas, Calculadora): Esc, clique fora, foco preso; barra opcional com
                      filtro e "Restaurar padrão";
                      botão da faixa e preferências {pins, highlight} em localStorage
-  src/Almanac.jsx    Weather · Agenda · Doodles · AlmanacTicker; cada painel busca sozinho, com atualização periódica, e
+  src/Almanac.jsx    Weather · Agenda · AlmanacTicker; cada painel busca sozinho, com atualização periódica, e
                      falha vira "indisponível". Tempo (padrão Itu - SP; `ns.weatherCity.v2`): paisagem de fundo
                      (`public/clima/*.webp` + manifest.json → `/clima/`, servido pelo FastAPI com cache de 1 dia; entra no
                      build e no pacote de release) escolhida por `weatherArt(código WMO, noite, now|day)`: condição atual
@@ -161,7 +165,7 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
   API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) ·
        POST /api/search/{id}/cancel (anti-CSRF; status "cancelled", nada vai ao cache) · GET /api/fx
-       · GET /api/weather?city=ID · GET /api/agenda · GET /api/doodles
+       · GET /api/weather?city=ID · GET /api/agenda
 backend/
   config/  settings.yaml countries.yaml categories.yaml sources.yaml glossary.yaml almanac.yaml ← TUDO por configuração
   app/net.py       HTTP seguro: allowlist + bloqueio de IP não público (anti-SSRF, a cada redirecionamento), robots.txt,
@@ -188,9 +192,7 @@ backend/
                           falha mantém o último dado bom com `stale`; sem dado ⇒ erro isolado) + cache HTTP do Fetcher;
                           hosts entram na allowlist por `almanac.hosts()`. Tempo: Open-Meteo (atual: temperatura, código
                           WMO, is_day; hoje + 2 dias: código WMO, mín/máx, probabilidade máx. de chuva, nascer/pôr do
-                          sol em hora local; 60 min). Doodles: seção "Latest Doodles from around the
-                          world" de doodles.google + página de cada Doodle (título, "launched", atributo `countries`);
-                          status publicado/hoje/anunciado (anunciado só se a página oficial tiver data futura; 3 h).
+                          sol em hora local; 60 min).
                           Agenda (hoje + 6, refaz na virada do dia): lista da ONU (data de referência por linha; regras
                           `movable`/`year_only` para datas móveis; semanas = 7 dias; organismo pelo sufixo [WHO]…) com nome
                           em português da UNRIC ligado pelo link oficial (ou pela data, se único) e ajustes `pt_br`; sem
@@ -263,13 +265,12 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
   próprio veículo já foram verificados na origem. A bateria de testes valida todos.
 - **Modelos locais**: fastembed/ONNX (~3 ms/título em lote) e CTranslate2 int8 (~0,03 s/título em lote); sem PyTorch.
   XML/HTML lidos por regex sobre texto (sem entidades externas → imune a XXE); só campos estruturados e `href`.
-- **Painéis editoriais** (tempo, agenda, Doodles): nunca bloqueiam a abertura nem a pesquisa (nada na inicialização;
+- **Painéis editoriais** (tempo, agenda): nunca bloqueiam a abertura nem a pesquisa (nada na inicialização;
   cada painel tem endpoint, cache e falha próprios). Climatempo descartada: API (Advisor) é produto B2B contratado com
   token, sem plano gratuito público. Open-Meteo: gratuita só para uso **não comercial** (< 10 000 chamadas/dia),
   atribuição CC BY 4.0 obrigatória (exibida); uso comercial exige plano pago. O robots.txt de api.open-meteo.com é
   `Disallow: /` para rastreadores em geral; a chamada à API documentada usa `robots=False` (única exceção do sistema),
-  amparada nos termos de uso da API. Doodles: a busca de doodles.google exige reCAPTCHA (não usada), não há calendário
-  oficial de futuros (nunca inventar) e não há permissão encontrada para reexibir as imagens (`show_images: false`).
+  amparada nos termos de uso da API. Google Doodles removidos na 1.0.6 (decisão do usuário).
   Agenda: só ONU/UNRIC (inclui dias de UNESCO, OMS, FAO…) e leis nacionais citadas em `almanac.yaml` (BR: Lei
   662/1949, 6.802/1980, 14.759/2023 e portaria anual do MGI para pontos facultativos; AO: Lei 11/18; ES: BOE; US:
   5 U.S.C. 6103). Feriados regionais/municipais não entram.
@@ -315,8 +316,7 @@ Detalhes e números em `docs/RELATORIO_VALIDACAO.md`.
 - Links de WSJ/NYT/Bloomberg respondem 403 a robôs (abrem no navegador).
 - Tradução local: boa na maioria; títulos em Maiúsculas Iniciais ainda geram construções literais. O original aparece
   ao passar o mouse.
-- Painéis: Open-Meteo só para uso não comercial (rever se o Belon for comercial); Doodles = só a lista oficial de
-  recentes (sem imagens, sem futuros, páginas em inglês); dias da ONU recém-criados podem aparecer em inglês até a UNRIC
+- Painéis: Open-Meteo só para uso não comercial (rever se o Belon for comercial); dias da ONU recém-criados podem aparecer em inglês até a UNRIC
   publicar o nome em português; pontos facultativos federais do Brasil mudam por portaria anual (conferir `almanac.yaml`).
 - País do acontecimento: só por título/URL/seção; notícias sem citação geográfica ficam "Não identificado".
 - Aplicativo executável: sem certificado de assinatura de código (pago) ⇒ o SmartScreen avisa na 1ª execução ("Mais

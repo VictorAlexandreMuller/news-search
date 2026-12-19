@@ -1,4 +1,4 @@
-# Painéis editoriais: previsão do tempo, Google Doodles e agenda de datas comemorativas.
+# Painéis editoriais: previsão do tempo e agenda de datas comemorativas.
 # Só fontes oficiais ou autorizadas; nenhum dado é estimado ou inventado. Hosts entram na allowlist anti-SSRF.
 
 weather:
@@ -24,18 +24,6 @@ weather:
     - {id: barcelona, name: Barcelona, country: ES, lat: 41.3874, lon: 2.1686, tz: Europe/Madrid}
     - {id: nova-york, name: Nova York, country: US, lat: 40.7128, lon: -74.0060, tz: America/New_York}
     - {id: washington, name: Washington, country: US, lat: 38.9072, lon: -77.0369, tz: America/New_York}
-
-doodles:
-  # Página oficial (doodles.google, robots.txt permite tudo). A API de busca do site exige reCAPTCHA (bloqueio de robôs)
-  # e NÃO é usada; a lista vem da seção pública "Latest Doodles from around the world" + página de cada Doodle (data
-  # de lançamento e países de exibição). O Google não publica calendário de Doodles futuros: só aparecem como
-  # "anunciados" se a própria página oficial trouxer data posterior a hoje.
-  home: https://doodles.google/
-  refresh_hours: 3
-  max_pages: 12
-  # Sem autorização expressa do Google para reexibir as imagens dos Doodles: a interface mostra só título, data,
-  # países e o link oficial. Só mude para true com permissão documentada.
-  show_images: false
 
 agenda:
   days: 7                      # hoje + 6

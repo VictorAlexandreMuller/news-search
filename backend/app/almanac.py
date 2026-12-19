@@ -1,4 +1,4 @@
-"""Painéis editoriais: previsão do tempo, Google Doodles e agenda de datas comemorativas (config/almanac.yaml).
+"""Painéis editoriais: previsão do tempo e agenda de datas comemorativas (config/almanac.yaml).
 
 Cada painel tem cache em memória, atualização periódica e isolamento de falhas: erro de uma fonte nunca derruba as
 outras nem a pesquisa; falha total mantém o último resultado bom, sinalizado (`stale`). Tudo passa pelo cliente
@@ -7,8 +7,6 @@ seguro (allowlist, robots.txt, limite de bytes) e é carregado sob demanda (nada
 - Tempo: Open-Meteo (API gratuita, uso não comercial, CC BY 4.0). O robots.txt de api.open-meteo.com proíbe
   rastreadores em geral; a API documentada é licenciada para consumo programático pelos termos de uso
   (open-meteo.com/en/terms), por isso esta única chamada dispensa a consulta ao robots (o resto do sistema não).
-- Doodles: seção pública "Latest Doodles from around the world" de doodles.google + página oficial de cada Doodle
-  (data de lançamento e países). A busca do site exige reCAPTCHA e não é usada. Imagens não são exibidas.
 - Agenda: lista oficial de dias internacionais da ONU (+ nomes em português da UNRIC, ligados pelo link oficial) e
   feriados/datas nacionais calculados das leis citadas na configuração. Data sem nome oficial em português (ainda
   ausente na UNRIC) aparece com o nome oficial em inglês, sinalizado.
@@ -30,7 +28,6 @@ from .net import Fetcher
 
 TZ = ZoneInfo("America/Sao_Paulo")
 _WD = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
-_MON = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
 _cfg: dict | None = None
 
 
@@ -45,7 +42,7 @@ def cfg() -> dict:
 def hosts() -> set[str]:
     """Hosts dos painéis para a allowlist anti-SSRF."""
     c = cfg()
-    urls = [c["weather"]["url"], c["doodles"]["home"], c["agenda"]["un_list"], c["agenda"]["unric_list"]]
+    urls = [c["weather"]["url"], c["agenda"]["un_list"], c["agenda"]["unric_list"]]
     return {re.match(r"https?://([^/:?]+)", u).group(1).lower() for u in urls}
 
 
@@ -290,76 +287,6 @@ async def _build_agenda() -> dict:
             "sources": {"onu": a["un_list"], "unric": a["unric_list"]}, "fetched_at": _now_iso()}
 
 
-# ------------------------------------------------------------------------------------------------------ Doodles
-
-def parse_doodle_home(page: str, base: str) -> list[dict]:
-    i = page.find("Latest Doodles from around the world")
-    if i < 0:
-        return []
-    seg = page[i: page.find("<h2", i + 10) if page.find("<h2", i + 10) > 0 else None]
-    out = []
-    for m in re.finditer(r'href="(/doodle/[^"]+)".*?doodle-card-content__date">([^<]*)<.*?doodle-card-content__event">'
-                         r'([^<]*)<', seg, re.S):
-        out.append({"url": base.rstrip("/") + m.group(1), "date": _us_date(m.group(2)), "title": _text(m.group(3))})
-    return out
-
-
-def _us_date(s: str) -> str | None:
-    m = re.match(r"\s*([A-Z][a-z]{2})\w* (\d{1,2}), (\d{4})", s or "")
-    if not m or m.group(1) not in _MON:
-        return None
-    return date(int(m.group(3)), _MON[m.group(1)], int(m.group(2))).isoformat()
-
-
-def parse_doodle_page(page: str) -> dict:
-    title = re.search(r'<h1 class="title">([^<]*)', page)
-    t = _text(re.sub(r"<(script|style).*?</\1>", " ", page, flags=re.S))
-    launched = re.search(r"launched ([A-Z][a-z]{2} \d{1,2}, \d{4})", t)
-    countries = []
-    cm = re.search(r'countries="([^"]*)"', page)
-    if cm:
-        try:
-            countries = sorted({c["country_code"].upper() for c in json.loads(html.unescape(cm.group(1)))
-                                if c.get("country_code")})
-        except (ValueError, TypeError, KeyError):
-            countries = []
-    return {"title": _text(title.group(1)) if title else None, "date": _us_date(launched.group(1)) if launched else None,
-            "countries": countries}
-
-
-async def _build_doodles() -> dict:
-    c = cfg()["doodles"]
-    f = Fetcher()
-    try:
-        home = await f.get(c["home"], ttl=c["refresh_hours"] * 3600, max_bytes=3_000_000)
-        if home.status != 200:
-            raise RuntimeError(f"doodles.google respondeu HTTP {home.status}")
-        cards = parse_doodle_home(home.text, c["home"])[: int(c["max_pages"])]
-        if not cards:
-            raise RuntimeError("seção de Doodles recentes não encontrada na página oficial")
-
-        async def detail(card):
-            try:
-                r = await f.get(card["url"], ttl=86400, max_bytes=3_000_000)
-                return parse_doodle_page(r.text) if r.status == 200 else {}
-            except Exception:
-                return {}
-
-        details = await asyncio.gather(*(detail(x) for x in cards))
-    finally:
-        await f.aclose()
-    t = today().isoformat()
-    items = []
-    for card, d in zip(cards, details):
-        day = d.get("date") or card["date"]
-        items.append({"title": d.get("title") or card["title"], "date": day, "url": card["url"],
-                      "countries": d.get("countries") or [], "countries_known": bool(d.get("countries")),
-                      "status": "anunciado" if day and day > t else ("hoje" if day == t else "publicado")})
-    items.sort(key=lambda x: x["date"] or "", reverse=True)
-    return {"items": items, "upcoming": [x for x in items if x["status"] == "anunciado"],
-            "show_images": bool(c.get("show_images")), "source": c["home"], "fetched_at": _now_iso()}
-
-
 # ------------------------------------------------------------------------------------------------------ tempo
 
 def weather_cities() -> list[dict]:
@@ -398,7 +325,6 @@ async def _build_weather(city: dict) -> dict:
 # ------------------------------------------------------------------------------------------------------ API
 
 _agenda = _Panel(6 * 3600)
-_doodles = _Panel(3 * 3600)
 _weather: dict[str, _Panel] = {}
 
 
@@ -407,10 +333,6 @@ async def get_agenda() -> dict:
     if _agenda.data and _agenda.data.get("start") != today().isoformat():
         return await _agenda.get(_build_agenda, force=True)
     return await _agenda.get(_build_agenda)
-
-
-async def get_doodles() -> dict:
-    return await _doodles.get(_build_doodles)
 
 
 async def get_weather(city_id: str | None) -> dict:

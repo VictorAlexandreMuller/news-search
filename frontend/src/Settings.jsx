@@ -11,7 +11,7 @@ const MODULES = [
   ["clocks", "Relógios internacionais"],
   ["fx", "Câmbio"],
   ["headlines", "Principais manchetes"],
-  ["almanac", "Agenda e Google Doodles"],
+  ["almanac", "Agenda do dia"],
 ];
 
 function Toggle({ on, onChange, label, hint, disabled }) {
