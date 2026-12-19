@@ -170,14 +170,23 @@ jobs:
           path: ${{ runner.temp }}/release
           retention-days: 3
 
+      # upload-artifact exige um diretório-raiz comum: junta os diagnósticos dentro do workspace
+      - name: Diagnósticos do teste em uma pasta
+        if: always()
+        run: |
+          $d = Join-Path $env:GITHUB_WORKSPACE "e2e-diagnostics"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          $data = Join-Path $env:LOCALAPPDATA "NewsSearch\data"
+          foreach ($src in @((Join-Path $env:RUNNER_TEMP "e2e.json"), (Join-Path $data "update\update.log"), (Join-Path $data "logs"))) {
+            if (Test-Path $src) { Copy-Item $src $d -Recurse -Force -ErrorAction SilentlyContinue }
+          }
+          exit 0
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: e2e-report
-          path: |
-            ${{ runner.temp }}/e2e.json
-            ~/AppData/Local/NewsSearch/data/update/update.log
-            ~/AppData/Local/NewsSearch/data/logs/
+          path: ${{ github.workspace }}/e2e-diagnostics
           retention-days: 7
           if-no-files-found: ignore
 
