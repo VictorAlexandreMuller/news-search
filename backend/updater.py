@@ -50,7 +50,7 @@ INSTALLED_MANIFEST = "release-manifest.json"
 PROTECTED = ("backend/data/", "backend/models/", "backend/.venv", ".git/", "frontend/node_modules/", ".github/")
 PRESERVE_IF_EDITED = ("backend/config/",)  # configurações editadas localmente
 MAX_PACKAGE = 300 * 2**20
-MAX_UNPACKED = 600 * 2**20
+MAX_UNPACKED = 900 * 2**20
 UA = "NewsSearch-Updater"
 ARGOS_URL = "https://argos-net.com/v1/translate-{pair}.argosmodel"  # índice oficial Argos (o mesmo do instalador)
 PY_MIN, PY_MAX = (3, 11), (3, 13)
@@ -203,8 +203,11 @@ def allowed_download(url: str, test: bool = False) -> bool:
     return host.endswith(".githubusercontent.com")
 
 
-def release_info(data: dict) -> dict | None:
-    """Release estável e completo (zip + manifesto + assinatura) ou None."""
+DESKTOP_PACKAGE = "news-search-desktop"  # aplicativo executável (PyInstaller), no mesmo manifesto assinado
+
+
+def release_info(data: dict, desktop: bool = False) -> dict | None:
+    """Release estável e completo (zip + manifesto + assinatura) ou None. desktop: exige o pacote do executável."""
     if not isinstance(data, dict) or data.get("draft") or data.get("prerelease"):
         return None
     tag = str(data.get("tag_name", ""))
@@ -212,7 +215,7 @@ def release_info(data: dict) -> dict | None:
         return None
     version = tag[1:]
     assets = {a.get("name"): a.get("browser_download_url") for a in data.get("assets") or [] if isinstance(a, dict)}
-    pkg = f"{PACKAGE_NAME}-{version}.zip"
+    pkg = f"{DESKTOP_PACKAGE if desktop else PACKAGE_NAME}-{version}.zip"
     if not all(isinstance(assets.get(n), str) for n in (pkg, "manifest.json", "manifest.json.sig")):
         return None
     return {"version": version, "tag": tag, "notes": str(data.get("body") or "")[:20000],
@@ -264,6 +267,24 @@ def verify_manifest(raw: bytes, sig_text: bytes | str, pubkey: bytes) -> dict:
         if not re.fullmatch(r"[0-9a-f]{64}", str(h)):
             raise ValueError("manifesto com hash inválido")
     return m
+
+
+def verify_desktop(m: dict) -> dict:
+    """Seção "desktop" do manifesto (já verificado): pacote do executável e hash de cada arquivo."""
+    d = m.get("desktop")
+    v = m.get("version")
+    ok = (isinstance(d, dict) and isinstance(d.get("package"), dict) and isinstance(d.get("files"), dict) and d["files"]
+          and d["package"].get("name") == f"{DESKTOP_PACKAGE}-{v}.zip"
+          and re.fullmatch(r"[0-9a-f]{64}", str(d["package"].get("sha256")))
+          and isinstance(d["package"].get("size"), int) and 0 < d["package"]["size"] <= MAX_PACKAGE
+          and isinstance(d.get("min_from", "0.0.0"), str))
+    if not ok:
+        raise ValueError("manifesto sem o pacote do aplicativo executável")
+    for p, h in d["files"].items():
+        safe_relpath(p)
+        if not re.fullmatch(r"[0-9a-f]{64}", str(h)):
+            raise ValueError("manifesto com hash inválido")
+    return d
 
 
 def extract_verified(zip_path: Path, dest: Path, manifest: dict) -> None:
@@ -362,13 +383,17 @@ def explain_error(e: BaseException) -> tuple[str, str]:
         return f"servidor respondeu HTTP {e.code}", "Tente de novo mais tarde."
     if isinstance(inner, socket.gaierror):
         return "endereço não encontrado (DNS)", "Verifique a conexão com a internet."
-    if isinstance(inner, (TimeoutError, socket.timeout)):
+    name = type(inner).__name__  # httpx (consulta do aplicativo) sem importar httpx aqui: só biblioteca padrão
+    if isinstance(inner, (TimeoutError, socket.timeout)) or name.endswith("Timeout"):
         return "tempo de conexão esgotado", "Verifique a conexão com a internet ou o proxy."
+    if name in ("ConnectError", "NetworkError", "RemoteProtocolError", "ReadError"):
+        return f"não foi possível conectar ({name})", "Verifique a conexão com a internet e tente de novo."
     if isinstance(inner, ConnectionError):
         return f"conexão interrompida ({type(inner).__name__})", "Verifique a conexão com a internet e tente de novo."
     if isinstance(e, subprocess.CalledProcessError):
         return f"comando falhou (código {e.returncode})", "Veja o registro da atualização."
-    return f"{type(e).__name__}: {e}", "Veja o registro da atualização; se persistir, rode reparar.cmd."
+    return (f"{type(e).__name__}: {e}" if str(e) else type(e).__name__,
+            "Veja o registro da atualização; se persistir, rode reparar.cmd.")
 
 
 # ── HTTP ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -434,7 +459,10 @@ def download(url: str, dest: Path, size: int, sha256: str, test: bool, on_progre
                             f.write(chunk)
                             if on_progress:
                                 on_progress(have, size)
-            if part.stat().st_size == size and sha256_file(part) == sha256:
+            got = part.stat().st_size
+            if got < size:  # conexão encerrada antes do fim sem erro: mantém o .part e retoma com Range
+                raise ConnectionError(f"download interrompido em {got} de {size} bytes")
+            if sha256_file(part) == sha256:
                 os.replace(part, dest)
                 return
             part.unlink()
@@ -516,6 +544,33 @@ def argos_marker(models: Path, pair: str) -> Path:
 
 
 # ── estado em disco ─────────────────────────────────────────────────────────────────────────────────────────────────
+def install_argos(models: Path, pair: str, downloads: Path) -> None:
+    """Modelo de tradução do índice oficial Argos: download, extração validada em pasta temporária e troca atômica."""
+    downloads.mkdir(parents=True, exist_ok=True)
+    zp = downloads / f"translate-{pair}.zip"
+    try:
+        with _open(ARGOS_URL.format(pair=pair), False, timeout=60) as r, open(zp, "wb") as f:
+            total = 0
+            while chunk := r.read(1 << 20):
+                total += len(chunk)
+                if total > 600 * 2**20:
+                    raise ValueError("modelo maior que o esperado")
+                f.write(chunk)
+        tmp = models / "argos" / f".tmp-{pair}"
+        rmtree(tmp)
+        with zipfile.ZipFile(zp) as z:
+            for name in z.namelist():
+                safe_relpath(name)
+            z.extractall(tmp)
+        if not (tmp / f"translate-{pair}" / "model" / "model.bin").is_file():
+            raise ValueError("pacote do modelo em formato inesperado")
+        dest = models / "argos" / pair
+        rmtree(dest)
+        os.replace(tmp, dest)
+    finally:
+        zp.unlink(missing_ok=True)
+
+
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
@@ -606,10 +661,13 @@ class StepError(Exception):
 
 
 class Progress:
-    def __init__(self, path: Path, base: dict, echo: bool = False):
+    def __init__(self, path: Path, base: dict, echo: bool = False, steps: dict | None = None,
+                 labels: dict | None = None):
         self.path, self.echo = path, echo
+        self.steps, self.labels = steps or STEPS, labels or LABELS
+        self.listeners: list = []  # janela de progresso do executável
         self.log_path = path.with_name("update.log")
-        self.state = {**base, "state": "running", "percent": 0, "step": "manifest", "label": LABELS["manifest"],
+        self.state = {**base, "state": "running", "percent": 0, "step": "manifest", "label": self.labels["manifest"],
                       "component": "", "detail": "", "error": None, "cause": None, "hint": None,
                       "failed_step": None, "log_file": str(self.log_path), "started": time.time(), "log": []}
         self.last_poll = 0.0
@@ -636,18 +694,20 @@ class Progress:
     def save(self):
         self.state["updated"] = time.time()
         write_json(self.path, self.state)
+        for fn in self.listeners:
+            fn(dict(self.state))
 
     def step(self, name: str, frac: float = 0.0, detail: str = "", component: str | None = None):
-        a, b = STEPS.get(name, (self.state["percent"], self.state["percent"]))
+        a, b = self.steps.get(name, (self.state["percent"], self.state["percent"]))
         pct = round(a + (b - a) * max(0.0, min(1.0, frac)), 1)
         if name != self.state["step"] or not self.state["log"]:
-            self.state["log"].append(f"{time.strftime('%H:%M:%S')} {LABELS.get(name, name)}")
-            self.write_log(f"[{name}] {LABELS.get(name, name)}")
+            self.state["log"].append(f"{time.strftime('%H:%M:%S')} {self.labels.get(name, name)}")
+            self.write_log(f"[{name}] {self.labels.get(name, name)}")
         if component is not None:
             self.state["component"] = component
         if detail and detail != self.state.get("detail") and (frac in (0.0, 1.0) or component is not None):
             self.write_log(f"[{name}] {self.state['component'] + ': ' if self.state['component'] else ''}{detail}")
-        self.state.update(step=name, label=LABELS.get(name, name), detail=detail,
+        self.state.update(step=name, label=self.labels.get(name, name), detail=detail,
                           percent=max(pct, self.state["percent"]) if name != "rollback" else self.state["percent"])
         self.save()
 
@@ -1008,34 +1068,12 @@ class Updater:
         self.prog.step("models", 0.05, f"Tradução: {len(pairs) - len(missing)}/{len(pairs)} presentes", "modelos")
         for i, pair in enumerate(missing):
             comp = f"modelo de tradução {pair}"
-            zp = self.work / "downloads" / f"translate-{pair}.zip"
-            zp.parent.mkdir(parents=True, exist_ok=True)
-            url = ARGOS_URL.format(pair=pair)
             self.prog.step("models", 0.1 + 0.6 * i / len(missing), "Baixando (índice oficial Argos)", comp)
             try:
-                with _open(url, False, timeout=60) as r, open(zp, "wb") as f:
-                    total = 0
-                    while chunk := r.read(1 << 20):
-                        total += len(chunk)
-                        if total > 600 * 2**20:
-                            raise ValueError("modelo maior que o esperado")
-                        f.write(chunk)
-                tmp = models / "argos" / f".tmp-{pair}"
-                rmtree(tmp)
-                with zipfile.ZipFile(zp) as z:
-                    for name in z.namelist():
-                        safe_relpath(name)
-                    z.extractall(tmp)
-                if not (tmp / f"translate-{pair}" / "model" / "model.bin").is_file():
-                    raise ValueError("pacote do modelo em formato inesperado")
-                dest = models / "argos" / pair
-                rmtree(dest)
-                os.replace(tmp, dest)
+                install_argos(models, pair, self.work / "downloads")
             except Exception as e:
                 cause, hint = explain_error(e)
                 raise StepError("models", comp, cause, hint) from e
-            finally:
-                zp.unlink(missing_ok=True)
         if not any((models / "fastembed").rglob("*.onnx")):
             py = venv_python(new_venv or self.backend / ".venv")
             self.prog.step("models", 0.8, "Baixando o modelo de classificação (~240 MB)", "modelo de classificação")

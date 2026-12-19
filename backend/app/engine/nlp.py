@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..config import BASE_DIR, get_config
+from ..config import HOME, config_path, get_config
 from ..store import get_store
 
 _lock = threading.Lock()
@@ -24,7 +24,7 @@ class Embedder:
         from fastembed import TextEmbedding
         m = get_config().settings["models"]
         self.name = m["embedding"]
-        self.model = TextEmbedding(self.name, cache_dir=str(BASE_DIR / m["embedding_cache_dir"]),
+        self.model = TextEmbedding(self.name, cache_dir=str(HOME / m["embedding_cache_dir"]),
                                    threads=min(8, os.cpu_count() or 4))
 
     @classmethod
@@ -58,7 +58,7 @@ class Translator:
         import ctranslate2
         import sentencepiece as spm
         m = get_config().settings["models"]
-        root = BASE_DIR / m["translation_dir"]
+        root = HOME / m["translation_dir"]
         self.models = {}
         for lang, name in m["translation_pairs"].items():
             d = root / name / f"translate-{name}"
@@ -70,7 +70,7 @@ class Translator:
                 )
         self._tlock = threading.Lock()
         import yaml
-        gpath = BASE_DIR / "config" / "glossary.yaml"
+        gpath = config_path("glossary.yaml")
         g = yaml.safe_load(open(gpath, encoding="utf-8")) if gpath.exists() else {}
         self.glossary = {lang: sorted(((str(k), str(v)) for k, v in (terms or {}).items()), key=lambda kv: -len(kv[0]))
                          for lang, terms in (g or {}).items()}
@@ -271,7 +271,19 @@ def warmup():
         print("warmup falhou:", e)
 
 
+def release() -> bool:
+    """Tira os modelos da memória (aplicativo desktop ocioso). Voltam a carregar sozinhos na próxima pesquisa."""
+    import gc
+    with _lock:
+        had = Embedder._inst is not None or Translator._inst is not None
+        Embedder._inst = None
+        Translator._inst = None
+    if had:
+        gc.collect()
+    return had
+
+
 def model_paths_ok() -> dict:
     m = get_config().settings["models"]
-    root = Path(BASE_DIR / m["translation_dir"])
+    root = Path(HOME / m["translation_dir"])
     return {lang: (root / n).exists() for lang, n in m["translation_pairs"].items()}

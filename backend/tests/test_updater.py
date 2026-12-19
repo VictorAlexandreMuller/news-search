@@ -63,6 +63,50 @@ class T(unittest.TestCase):
         self.assertFalse(U.allowed_download("https://evil.com/githubusercontent.com"))
         self.assertFalse(U.allowed_download("http://127.0.0.1:9/x"))
 
+    def test_download_resumes_after_dropped_connection(self):
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        data = bytes(range(256)) * 4096  # 1 MiB
+        seen = []
+
+        class H(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def do_GET(self):
+                rng = self.headers.get("Range", "")
+                start = int(rng[6:].split("-")[0]) if rng.startswith("bytes=") else 0
+                seen.append(start)
+                body = data[start:]
+                self.send_response(206 if start else 200)
+                self.send_header("Content-Length", str(len(body)))
+                if start:
+                    self.send_header("Content-Range", f"bytes {start}-{len(data) - 1}/{len(data)}")
+                self.end_headers()
+                if len(seen) == 1:  # 1ª conexão cai no meio, sem erro HTTP
+                    self.wfile.write(body[:300_000])
+                    self.close_connection = True
+                    return
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        old = U.time.sleep
+        U.time.sleep = lambda s: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                dest = Path(d) / "p.zip"
+                U.download(f"http://127.0.0.1:{srv.server_address[1]}/p.zip", dest, len(data),
+                           hashlib.sha256(data).hexdigest(), True)
+                self.assertEqual(dest.read_bytes(), data)
+        finally:
+            U.time.sleep = old
+            srv.shutdown()
+        self.assertEqual(seen[0], 0)
+        self.assertGreater(seen[1], 0, "a 2ª tentativa deve retomar com Range, sem baixar de novo")
+
     def test_manifest_signature_and_tamper(self):
         _, raw, sig = make_release({"VERSION": b"9.9.9\n"})
         self.assertEqual(U.verify_manifest(raw, sig, PUB)["version"], "9.9.9")

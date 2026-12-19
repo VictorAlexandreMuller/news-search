@@ -1,5 +1,6 @@
 # Publicação de versão estável: só por liberação explícita (Actions → Release → Run workflow), nunca em push.
-# Fluxo: validação → auditoria → testes → build → pacote → checksums/assinatura → changelog → GitHub Release.
+# Fluxo: validação → auditoria → testes → build → pacote → executável Windows (build + teste real de instalação e
+# atualização, que bloqueia a publicação) → checksums/assinatura → changelog → GitHub Release.
 name: Release
 
 on:
@@ -70,8 +71,118 @@ jobs:
           path: ${{ runner.temp }}/release
           retention-days: 3
 
-  publish:
+  desktop:
+    # Aplicativo executável: instalador, pacote do aplicativo e reparo. O teste real de instalação + atualização do
+    # executável instalado (tools.desktop_e2e) bloqueia a publicação se falhar.
     needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build da interface
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Ambiente Python (motor + empacotamento)
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python -m pip install --disable-pip-version-check -q -r requirements.txt -r desktop/packaging/requirements-desktop.txt
+          if ($LASTEXITCODE) { exit 1 }
+
+      - uses: actions/cache@v4
+        with:
+          path: backend/models
+          key: models-${{ hashFiles('backend/config/settings.yaml') }}
+
+      - name: Modelos de IA (índice oficial Argos + fastembed) e verificação real
+        working-directory: backend
+        env:
+          PYTHONPATH: .
+        run: |
+          .\.venv\Scripts\python -m desktop --selftest --ensure-models --json
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Testes essenciais (Windows)
+        working-directory: backend
+        env:
+          PYTHONPATH: .
+        run: |
+          .\.venv\Scripts\python -m unittest discover -s tests -v
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Bootstrapper oficial do WebView2 (Microsoft)
+        run: |
+          $f = Join-Path $env:RUNNER_TEMP "MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $f
+          "WEBVIEW2=$f" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build do executável e do instalador
+        run: |
+          .\backend\desktop\packaging\build.ps1 -SkipDeps -WebView2Bootstrapper $env:WEBVIEW2
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Teste real do executável instalado (instalação, atualização, assinatura inválida, desinstalação)
+        working-directory: backend
+        run: |
+          .\.venv\Scripts\python -m tools.desktop_e2e --setup ..\build\desktop\NewsSearch-Setup.exe `
+            --app-dir "..\build\desktop\stage\app\$env:VERSION" --report "$env:RUNNER_TEMP\e2e.json"
+          if ($LASTEXITCODE) { exit 1 }
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+
+      - name: Pacote do aplicativo no manifesto, instalador e reparo
+        working-directory: backend
+        run: |
+          .\.venv\Scripts\python -m tools.release desktop --out "$env:RUNNER_TEMP\release" --app-dir "..\build\desktop\stage\app\$env:VERSION"
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item ..\build\desktop\NewsSearch-Setup.exe, ..\build\desktop\stage\NewsSearch-Repair.exe "$env:RUNNER_TEMP\release"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-full
+          path: ${{ runner.temp }}/release
+          retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            ${{ runner.temp }}/e2e.json
+            ~/AppData/Local/NewsSearch/data/update/update.log
+            ~/AppData/Local/NewsSearch/data/logs/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, desktop]
     runs-on: ubuntu-latest
     # Ambiente "release": guarda o segredo de assinatura e pode exigir aprovação manual.
     environment: release
@@ -86,7 +197,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: release
+          name: release-full
           path: ${{ runner.temp }}/release
 
       - name: Assinatura do manifesto e checksums
@@ -104,5 +215,6 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/release"
           gh release create "v$VERSION" \
-            "news-search-$VERSION.zip" manifest.json manifest.json.sig SHA256SUMS.txt \
+            "news-search-$VERSION.zip" "news-search-desktop-$VERSION.zip" NewsSearch-Setup.exe NewsSearch-Repair.exe \
+            manifest.json manifest.json.sig SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "News Search $VERSION" --notes-file CHANGELOG.txt --latest

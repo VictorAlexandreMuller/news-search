@@ -44,6 +44,31 @@ export function useUpdate() {
     tick();
   }, []);
 
+  // Verificação silenciosa: ao abrir, a cada 6 h e quando o aplicativo pede (bandeja, notificação, retorno da rede).
+  const refresh = useCallback(async (openModal) => {
+    try {
+      const c = await getJSON("/api/update/check");
+      setInfo(c);
+      if (c.updating) return poll();
+      if (c.available && (openModal || sessionStorage.getItem(LATER_KEY) !== c.latest)) setModal(true);
+    } catch {
+      /* falha de conexão não impede o uso */
+    }
+  }, [poll]);
+
+  useEffect(() => {
+    const onUpdate = () => refresh(true); // "Atualizar para…" na bandeja ou no widget
+    const onOnline = () => refresh(false);
+    window.addEventListener("ns-update", onUpdate);
+    window.addEventListener("online", onOnline);
+    const every = setInterval(() => refresh(false), 6 * 3600 * 1000);
+    return () => {
+      window.removeEventListener("ns-update", onUpdate);
+      window.removeEventListener("online", onOnline);
+      clearInterval(every);
+    };
+  }, [refresh]);
+
   useEffect(() => {
     (async () => {
       try {
@@ -53,17 +78,10 @@ export function useUpdate() {
       } catch {
         /* sem estado */
       }
-      try {
-        const c = await getJSON("/api/update/check");
-        setInfo(c);
-        if (c.updating) return poll();
-        if (c.available && sessionStorage.getItem(LATER_KEY) !== c.latest) setModal(true);
-      } catch {
-        /* falha de conexão não impede o uso */
-      }
+      refresh(new URLSearchParams(location.search).has("update") || location.hash.includes("update=1"));
     })();
     return () => clearTimeout(timer.current);
-  }, [poll]);
+  }, [poll, refresh]);
 
   const checkNow = async () => {
     setChecking(true);
@@ -72,9 +90,9 @@ export function useUpdate() {
       const c = await getJSON("/api/update/check?force=true");
       setInfo(c);
       if (c.available) setModal(true);
-      else setNote(c.error || `Você já usa a versão mais recente (${c.current}).`);
+      else setNote(statusText(c));
     } catch {
-      setNote("Não foi possível verificar agora. O sistema continua funcionando normalmente.");
+      setNote("Não foi possível verificar atualizações agora. O sistema continua funcionando normalmente.");
     }
     setChecking(false);
   };
@@ -106,7 +124,23 @@ export function useUpdate() {
     }
   };
 
-  return { info, modal, prog, done, checking, note, checkNow, later, apply, dismiss };
+  return { info, modal, prog, done, checking, note, checkNow, later, apply, dismiss, refresh };
+}
+
+export function fmtWhen(ts) {
+  if (!ts) return "nunca";
+  return new Date(ts * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// Nunca diz "atualizado" quando a consulta falhou (o servidor só marca "updated" após consulta bem-sucedida).
+export function statusText(c) {
+  if (!c) return "Verificando…";
+  if (c.updating) return "Atualização em andamento.";
+  if (c.status === "available") return `Nova versão disponível: ${c.latest}.`;
+  if (c.status === "error") return `Não foi possível verificar atualizações. ${c.error || ""}`.trim();
+  if (c.status === "pending") return `A versão ${c.unpackaged} foi anunciada, mas o pacote ainda não está disponível.`;
+  if (c.status === "updated") return `Sistema atualizado (versão ${c.current}).`;
+  return "Ainda não foi possível verificar atualizações.";
 }
 
 function Frame({ children, label }) {
@@ -209,7 +243,7 @@ export function UpdateLayer({ u }) {
   return null;
 }
 
-export function VersionLine({ u, version }) {
+export function VersionLine({ u, version, onSettings }) {
   return (
     <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 normal-case tracking-normal">
       <span className="uppercase tracking-[0.16em]">Versão {u.info?.current || version || "—"}</span>
@@ -221,6 +255,14 @@ export function VersionLine({ u, version }) {
         <button className="font-semibold text-ink underline underline-offset-2" onClick={u.checkNow}>
           Versão {u.info.latest} disponível
         </button>
+      )}
+      {onSettings && (
+        <>
+          <span aria-hidden>·</span>
+          <button className="underline underline-offset-2 hover:text-ink" onClick={onSettings}>
+            Configurações
+          </button>
+        </>
       )}
       {u.note && <span className="w-full text-center text-ink/60">{u.note}</span>}
     </div>

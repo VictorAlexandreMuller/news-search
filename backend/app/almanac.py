@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from .config import CONFIG_DIR
+from .config import config_path
 from .net import Fetcher
 
 TZ = ZoneInfo("America/Sao_Paulo")
@@ -37,7 +37,7 @@ _cfg: dict | None = None
 def cfg() -> dict:
     global _cfg
     if _cfg is None:
-        with open(CONFIG_DIR / "almanac.yaml", encoding="utf-8") as f:
+        with open(config_path("almanac.yaml"), encoding="utf-8") as f:
             _cfg = yaml.safe_load(f) or {}
     return _cfg
 

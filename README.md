@@ -11,7 +11,51 @@ Acesso**.
 - Interface em estilo editorial (React + Vite + Tailwind), filtros locais pós-pesquisa, câmbio oficial (BCRA/BNA/BCB), relógios internacionais, previsão do tempo
   (Open-Meteo), agenda de datas comemorativas (ONU/UNRIC e leis nacionais) e Google Doodles oficiais recentes.
 
-## Instalar em outro computador (Windows 10/11)
+## Aplicativo para Windows 10/11 (`NewsSearch-Setup.exe`)
+
+Aplicativo com janela própria (sem terminal e sem endereço local à vista), ícone, entrada no Menu Iniciar,
+desinstalador em **Configurações → Aplicativos** e widget de área de trabalho. Tudo vem no instalador: Python,
+bibliotecas e os modelos de IA (~390 MB, validados ao instalar). Não precisa de Python, Node.js, Git nem de
+administrador: instala só para o usuário, em `%LOCALAPPDATA%\Programs\News Search`.
+
+1. Em **Releases** no GitHub, baixe `NewsSearch-Setup.exe` (≈ 415 MB) e execute. O Windows pode avisar que o arquivo
+   veio da internet (o instalador não tem certificado de assinatura de código pago): **Mais informações → Executar
+   assim mesmo**. A autenticidade das atualizações é garantida pela assinatura digital própria do projeto.
+2. Escolha se quer o atalho na área de trabalho. Ao final, o instalador confere dependências, banco e modelos reais
+   (`selftest.log`); se o WebView2 (motor de janela do Windows) faltar, o instalador oficial da Microsoft é executado.
+3. Abra pelo Menu Iniciar ou pelo atalho. Uma segunda abertura só traz a janela para a frente (instância única).
+
+**Configurações** (botão "Configurações" no rodapé da barra de status e no menu da bandeja; tudo desligado por padrão e guardado entre aberturas): iniciar
+com o Windows, iniciar minimizado, fechar para a bandeja, ativar o widget, iniciar somente o widget com o Windows e
+"Restaurar padrão". Na bandeja: abrir, widget, verificar/instalar atualização e **Sair** (encerra tudo).
+
+**Widget**: janela leve sem moldura com módulos ligáveis (tempo, horários, câmbio, manchetes da última pesquisa,
+agenda/Doodles), posição, tamanho, transparência, monitor, trava, "sempre visível" e frequência de atualização. Clicar
+numa manchete abre o aplicativo nos resultados. O widget sozinho não carrega os modelos de IA (≈ 110 MB de memória por
+janela); o motor de pesquisa carrega os modelos só quando a janela principal abre e os libera quando fica ocioso.
+
+**Dados separados do programa**: banco, histórico, preferências, logs e modelos ficam em `%LOCALAPPDATA%\NewsSearch`
+(o programa, em `%LOCALAPPDATA%\Programs\News Search\app\<versão>`). Na primeira abertura, o histórico de uma
+instalação anterior por `instalar.cmd` é copiado com segurança (cópia consistente do SQLite; a original fica intacta)
+e o atalho antigo passa a se chamar "News Search (versão anterior)" quando o novo atalho é criado. Desinstalar remove
+o programa e pergunta se os dados devem ser apagados (por padrão, ficam).
+
+**Atualizações do aplicativo**: verificação ao abrir (inclusive pela bandeja, pelo widget e com o Windows), a cada
+6 h, quando a internet volta e após a suspensão, com cache e respeito ao limite da API do GitHub. Em Configurações:
+versão instalada, última verificação bem-sucedida, estado ("Sistema atualizado" ≠ "Não foi possível verificar
+atualizações") e **Verificar atualizações**. O aviso mostra versão atual e nova, novidades, **Atualizar agora** e
+**Mais tarde**. A atualização roda num atualizador independente (`NewsSearchUpdate.exe`, que também é atualizado), com
+progresso real em 10 etapas: 1 assinatura do manifesto · 2 download retomável + SHA-256 · 3 preparação numa pasta
+temporária (hash de cada arquivo) · 4 validação da nova versão (dependências, banco numa cópia, modelos) · 5 backup do
+banco e das preferências · 6 encerramento seguro de janela, widget e motor · 7 instalação lado a lado (a versão
+anterior é mantida) · 8 migração do banco · 9 reinício · 10 validação e confirmação. Falhou depois da etapa 6? A versão
+anterior volta sozinha (rollback); se o computador desligar no meio, o lançador volta à última versão confirmada.
+Downgrade e atualizações simultâneas são recusados. Registro: `%LOCALAPPDATA%\NewsSearch\data\update\update.log`.
+
+**`NewsSearch-Repair.exe`** (Menu Iniciar → "Reparar o News Search", ou baixado em Releases): reinstala a versão
+oficial mais recente sobre uma instalação danificada, com as mesmas verificações, sem tocar nos dados.
+
+## Instalar pelo script (método anterior, continua disponível)
 
 Não é preciso instalar nada antes: nem Python, nem Node.js, nem ferramentas de desenvolvimento. Só é preciso internet.
 
@@ -88,6 +132,12 @@ na pasta da instalação para uso futuro (pode ser repetido: retoma downloads e 
 2. No GitHub: **Actions → Release → Run workflow** e informe a mesma versão.
    O fluxo valida, audita arquivos e histórico contra credenciais, roda os testes, compila a interface, gera pacote,
    manifesto, checksums e changelog, assina e publica o release. Pushes comuns nunca publicam.
+   Num runner Windows, monta o aplicativo executável (PyInstaller + Inno Setup, modelos oficiais), roda a
+   verificação real e o teste de ponta a ponta do executável instalado (`tools.desktop_e2e`: instalação, assinatura
+   inválida recusada, atualização com download interrompido e retomado, dados preservados, desinstalação). Se esse
+   teste falhar, nada é publicado. O release leva `NewsSearch-Setup.exe`, `NewsSearch-Repair.exe` e
+   `news-search-desktop-X.Y.Z.zip` (pacote da atualização automática, no mesmo manifesto assinado).
+   Build local: `backend\desktop\packaging\build.ps1` (Inno Setup 6 instalado por usuário ou em Program Files).
 
 Configuração única no GitHub (**Settings**):
 - **Environments → New environment → `release`**: em *Deployment branches*, só `main`. Opcional: *Required reviewers*

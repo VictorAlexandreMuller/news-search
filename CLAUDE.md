@@ -58,6 +58,35 @@ Release: `.github/workflows/release.yml` (workflow_dispatch, só dono + main) us
 
 Desenvolvimento da interface: `npm run dev` em `frontend/` (http://localhost:5173, proxy `/api` → :8000).
 
+**Aplicativo executável (Windows)** — `backend/desktop/` (o método por script continua valendo; não remover):
+- Build: `backend\desktop\packaging\build.ps1 [-SkipDeps] [-WebView2Bootstrapper exe]` → `build\desktop\`
+  (`stage\`, `NewsSearch-Setup.exe`). Etapas: deps de `packaging/requirements-desktop.txt` no `.venv` → lançador C#
+  (`launcher/Launcher.cs`, `csc.exe` do .NET 4 do Windows) → PyInstaller (`newssearch.spec`: NewsSearchApp em pasta +
+  NewsSearchUpdate.exe arquivo único, que é também o `NewsSearch-Repair.exe`) → montagem → selftest congelado com os
+  modelos reais → Inno Setup 6 (`installer.iss`: por usuário, `lzma2/max` + processo separado; `ultra64` estoura memória).
+- Instalação: `%LOCALAPPDATA%\Programs\News Search\{NewsSearch.exe (lançador), NewsSearch-Repair.exe, current.json,
+  pending.txt, app\<versão>\{NewsSearchApp.exe, _internal\, NewsSearchUpdate.exe}}`. Dados (HOME do app congelado):
+  `%LOCALAPPDATA%\NewsSearch\{data, models}`. Lançador lê `current.json` (versão ativa + anterior); `pending.txt` conta
+  aberturas sem confirmação: no 2º início sem confirmar volta à anterior (queda de energia no meio da troca);
+  `current.json` inválido ⇒ maior versão válida em `app\`. Desinstalação: `--quit`, remove Run e pergunta pelos dados.
+- `host.py`: instância única (mutex + IPC por HTTP com token em `data/desktop-runtime.json`), uvicorn em porta livre
+  (47800–47809), janela principal e widget em processos pywebview separados (`window.py`; WebView2 via pythonnet),
+  bandeja (pystray), preferências `data/desktop.json` (`prefs.py`, tudo desligado por padrão), autostart em
+  HKCU\…\Run (`--autostart`), agendador (verificação a cada 6 h, volta da internet/suspensão, backoff; libera modelos
+  ociosos). Modelos só carregam com a janela principal aberta. `migrate.py`: cópia consistente do SQLite da instalação
+  por script e renomeia o atalho antigo. `selftest.py` (`--selftest [--ensure-models] [--json] [--log]`), `--migrate`
+  (etapa 8 do atualizador). API própria em `app/desktop_api.py` (`/api/desktop*`).
+- Atualizador do executável (`updater_app.py`, só biblioteca padrão + `updater.py`; janela Win32 em `progress_win.py`,
+  sem tkinter: o Python embarcado não tem Tcl/Tk). `app/updates.py` copia o NewsSearchUpdate.exe da versão atual para
+  `data/update/run/NewsSearchUpdate-<id>.exe` e o inicia destacado. 10 etapas (manifesto assinado → download retomável →
+  extração verificada → selftest da nova versão com cópia do banco → backup → drain/shutdown → instala lado a lado →
+  `--migrate` no banco real → reinício → validação e remoção de `pending.txt`); falha após parar ⇒ rollback. Trava
+  liberada assim que o trabalho termina (a janela de resultado pode ficar aberta). Pacote no release:
+  `news-search-desktop-<v>.zip` (seção `desktop` do manifesto, `tools.release desktop`; `min_from` opcional).
+- Teste real: `python -m tools.desktop_e2e --setup … --app-dir …` (instala, recusa assinatura inválida, atualiza com
+  queda de conexão + Range, confere dados, desinstala; versões de teste com chave efêmera e API imitada em 127.0.0.1).
+  Roda no workflow de release e bloqueia a publicação. Recusa rodar sobre uma instalação existente.
+
 Modelos locais (não versionados, ~400 MB):
 - `backend/models/argos/en_pb-1_9`, `es_pt-1_0`: baixados do índice oficial Argos
   (`https://argos-net.com/v1/translate-{par}.argosmodel`, extrair o zip na pasta do par).
@@ -169,6 +198,9 @@ backend/
                           calculados de regras legais (fixas, Páscoa ± n, n-ésimo/último dia da semana; ponte de Angola,
                           folga federal observada dos EUA)
   app/main.py             FastAPI; serve frontend/dist em / (assets com cache imutável)
+  app/desktop_api.py      endpoints do aplicativo executável (configurações, widget, IPC, diagnóstico, migração)
+desktop/ (backend/desktop)  aplicativo Windows: host, janelas, bandeja, widget, atualizador e empacotamento (ver acima)
+frontend/src/Settings.jsx  Configurações do aplicativo (só no executável) · Widget.jsx widget · desktop.js ponte
 ```
 
 Pipeline por fonte: coletores próprios + arquivo local em paralelo → fusão por URL canônica (gravação no arquivo local)
@@ -287,3 +319,14 @@ Detalhes e números em `docs/RELATORIO_VALIDACAO.md`.
   recentes (sem imagens, sem futuros, páginas em inglês); dias da ONU recém-criados podem aparecer em inglês até a UNRIC
   publicar o nome em português; pontos facultativos federais do Brasil mudam por portaria anual (conferir `almanac.yaml`).
 - País do acontecimento: só por título/URL/seção; notícias sem citação geográfica ficam "Não identificado".
+- Aplicativo executável: sem certificado de assinatura de código (pago) ⇒ o SmartScreen avisa na 1ª execução ("Mais
+  informações → Executar assim mesmo"); a integridade das atualizações vem da assinatura Ed25519 própria. WebView2 Runtime
+  é exigido (já vem no Windows 11; o instalador leva o bootstrapper oficial, que precisa de internet). Instalador ~414 MB,
+  instalado ~241 MB + modelos ~390 MB; RAM: motor com modelos ~845 MB, cada janela/widget ~110 MB + WebView2.
+- Estado do aplicativo executável (1.0.5, dez/2026): validado em instalação real nesta máquina (instalar/desinstalar,
+  atualização entre versões, pulo de versões, retomada de download, assinatura inválida, pacote corrompido, GitHub
+  fora/lento/limite, sem internet, rollback, queda de energia, Repair, autostart, escala 125%; `desktop_e2e` 20/20).
+  **Pendências** (não testadas): VM/Windows limpo, vários monitores, suspensão/retomada e volta da internet de forma
+  física, clique no X com "minimizar para a bandeja" e na pergunta de dados da desinstalação, atualização do executável
+  baixada do GitHub real (só possível a partir da 1ª release com o pacote desktop: testar ao publicar a seguinte).
+  Otimização de memória (WebView2 por janela) ficou para depois.

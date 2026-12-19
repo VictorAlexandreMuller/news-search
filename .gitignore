@@ -21,3 +21,6 @@ Thumbs.db
 
 # atualizador: manifesto da versão instalada
 release-manifest.json
+
+# aplicativo desktop: saída do build (desktop/packaging/build.ps1)
+/build/

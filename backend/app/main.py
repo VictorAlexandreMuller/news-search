@@ -15,18 +15,26 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .config import BASE_DIR, get_config
+import time
+
+from .config import ROOT_DIR, get_config
 from .engine.nlp import warmup
 from .engine.search import SearchJob
 from .fx import get_fx
 from . import almanac
-from . import updates
+from . import desktop_api, updates
 from .store import get_store
 
 app = FastAPI(title="News Search", version=updates.current_version())
+app.include_router(desktop_api.router)  # antes de /api/search/{job_id}: /api/search/last é rota própria
 JOBS: "OrderedDict[str, SearchJob | dict]" = OrderedDict()
 MAX_RANGE_DAYS = 92
 DRAINING = {"on": False}  # atualização: não aceita novas pesquisas
+ACTIVITY = {"at": time.time()}  # última pesquisa (o aplicativo desktop libera modelos ociosos)
+
+
+def busy() -> bool:
+    return any(not isinstance(j, dict) and j.status == "running" for j in JOBS.values())
 
 
 class SearchReq(BaseModel):
@@ -43,7 +51,8 @@ class SearchReq(BaseModel):
 @app.on_event("startup")
 async def _startup():
     get_store().archive_reassign(get_config().source_for_url)  # origem determinística também no histórico
-    threading.Thread(target=warmup, daemon=True).start()
+    if not updates.DESKTOP:  # no aplicativo desktop os modelos só carregam quando a janela principal abre
+        threading.Thread(target=warmup, daemon=True).start()
     asyncio.create_task(_bg_check())
 
 
@@ -101,6 +110,7 @@ async def search(req: SearchReq):
     if DRAINING["on"]:
         raise HTTPException(503, "Atualização em andamento: o sistema reinicia em instantes.")
     n = _normalize(req)
+    ACTIVITY["at"] = time.time()
     cfg = get_config()
     key = _key(n)
     today = datetime.now(cfg.tz).date()
@@ -119,7 +129,10 @@ async def search(req: SearchReq):
             try:
                 await job.run()
                 snap = job.snapshot()
-                get_store().search_put(key, {**job.result, "_sources": snap["sources"]})
+                query = {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in n.items() if k != "sources"}
+                get_store().search_put(key, {**job.result, "_sources": snap["sources"],
+                                             "_query": {**query, "sources": len(n["sources"]), "countries": len(
+                                                 {cfg.sources[s].country for s in n["sources"] if s in cfg.sources})}})
             except Exception:  # noqa: BLE001  erro já registrado no job
                 pass
 
@@ -180,7 +193,7 @@ async def agenda():
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "version": updates.current_version()}
+    return {"ok": True, "version": updates.current_version(), "desktop": updates.DESKTOP}
 
 
 # ── atualização (GitHub Releases) ──
@@ -216,8 +229,9 @@ def update_progress():
 def update_apply(request: Request):
     _local_ui(request)
     try:
-        return updates.start(request.url.port or 8000)
-    except (ValueError, RuntimeError) as e:
+        win = desktop_api.HOST.windows_state() if desktop_api.HOST else None
+        return updates.start(request.url.port or 8000, win)
+    except (ValueError, RuntimeError, OSError) as e:
         raise HTTPException(409, str(e)) from e
 
 
@@ -250,13 +264,15 @@ def update_shutdown(request: Request):
     DRAINING["on"] = True
 
     def stop():
+        if desktop_api.HOST:  # aplicativo desktop: fecha janelas e bandeja antes de sair
+            desktop_api.HOST.shutdown_for_update()
         get_store().close()
         os._exit(0)
     threading.Timer(0.5, stop).start()
     return {"ok": True}
 
 
-DIST = BASE_DIR.parent / "frontend" / "dist"
+DIST = ROOT_DIR / "frontend" / "dist"
 
 
 @app.middleware("http")
@@ -277,4 +293,5 @@ if DIST.exists():
 
     @app.get("/")
     def index():
-        return FileResponse(DIST / "index.html")
+        # sempre revalidada: após uma atualização a página aponta para os novos /assets (o WebView2 guarda cache)
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})

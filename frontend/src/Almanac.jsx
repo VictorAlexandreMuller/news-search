@@ -296,7 +296,7 @@ const deg = (v) => (v != null ? Math.round(v) + "°" : "—");
 
 /** Tempo: paisagem da condição atual de fundo; os três dias da previsão podem ser escolhidos para ver a condição e a
  * paisagem de cada um. A cidade escolhida fica salva no navegador. */
-export function Weather() {
+export function Weather({ compact = false }) {
   const { data, failed, city, pick } = useWeather();
   const [sel, setSel] = useState(null); // null = agora; 0..2 = dia da previsão
   const [, setTick] = useState(0);
@@ -316,7 +316,7 @@ export function Weather() {
   const label = (i) => (i === 0 ? "Hoje" : i === 1 ? "Amanhã" : weekdayLong(days[i].date));
 
   return (
-    <div data-panel="weather" data-art={key || "neutro"} className="relative isolate flex min-h-[21rem] flex-1 flex-col overflow-hidden text-white">
+    <div data-panel="weather" data-art={key || "neutro"} className={"relative isolate flex flex-1 flex-col overflow-hidden text-white " + (compact ? "min-h-[15rem]" : "min-h-[21rem]")}>
       <Backdrop src={key ? `/clima/${key}.webp` : null} />
       <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
         <div className="min-w-0">
@@ -707,7 +707,7 @@ export function Doodles() {
 /* ------------------------------------------------- resumo de uma linha */
 
 /** Tela de resultados: tempo de hoje, a primeira data oficial do dia e o Doodle mais recente, numa linha. */
-export function AlmanacTicker() {
+export function AlmanacTicker({ weather = true }) {
   const { data: w } = useWeather();
   const { data: a } = usePanel("/api/agenda", 60 * 60 * 1000);
   const { data: g } = usePanel("/api/doodles", 3 * 60 * 60 * 1000);
@@ -718,7 +718,7 @@ export function AlmanacTicker() {
   const doodle = (g?.items || []).find((d) => d.status !== "anunciado");
   return (
     <>
-      {d0 && (
+      {weather && d0 && (
         <Tick label="Tempo" title={`${w.city?.name}: ${cur ? `agora ${desc}, ${deg(cur.temp)}; ` : `${desc}; `}hoje máxima ${deg(d0.tmax)}, mínima ${deg(d0.tmin)}`}>
           <span>
             {w.city?.name} {cur && <span className="font-semibold tabular-nums">{deg(cur.temp)} </span>}

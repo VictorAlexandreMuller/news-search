@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import BASE_DIR, get_config
+from .config import HOME, get_config
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS http_cache (url TEXT PRIMARY KEY, status INTEGER, ctype TEXT, body BLOB, fetched_at REAL);
@@ -200,6 +200,11 @@ class Store:
             return json.loads(row[0])
         return None
 
+    def search_last(self):
+        """Pesquisa concluída mais recente (manchetes do widget e "Notícias da última pesquisa")."""
+        row = self._q("SELECT payload, created_at FROM search ORDER BY created_at DESC LIMIT 1")
+        return (json.loads(row[0]), row[1]) if row else (None, None)
+
     def search_put(self, key: str, payload: dict):
         self._x("INSERT OR REPLACE INTO search VALUES (?,?,?)", (key, json.dumps(payload, ensure_ascii=False), time.time()))
 
@@ -210,5 +215,16 @@ _store: Store | None = None
 def get_store() -> Store:
     global _store
     if _store is None:
-        _store = Store(BASE_DIR / get_config().settings["cache"]["path"])
+        _store = Store(HOME / get_config().settings["cache"]["path"])
     return _store
+
+
+def reset_store() -> None:
+    """Fecha o banco; a próxima chamada a get_store() reabre (importação de histórico no aplicativo desktop)."""
+    global _store
+    if _store is not None:
+        try:
+            _store.close()
+        except Exception:  # noqa: BLE001
+            pass
+        _store = None

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
+import { Settings } from "./Settings.jsx";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
 import { PanelExtras, PanelStrip, PanelTop } from "./Panel.jsx";
@@ -194,14 +195,34 @@ export default function App() {
   const loadRef = useRef(null);
   const resultsRef = useRef(null);
   const upd = useUpdate();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const wantLast = useRef(false); // #/noticias (aplicativo desktop): abrir a última pesquisa quando o catálogo chegar
 
   // Duas telas com o histórico do navegador: Buscar abre #/resultados; Voltar retorna ao painel.
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual"; // a rolagem entre telas é nossa
     if (location.hash === RESULTS) history.replaceState(null, "", location.pathname + location.search);
     const onPop = () => setView(location.hash === RESULTS ? "results" : "home");
+    // rotas do aplicativo desktop (bandeja, widget, segunda instância): ações, não telas
+    const onRoute = () => {
+      const h = location.hash;
+      if (h !== "#/configuracoes" && h !== "#/noticias" && h !== "#/atualizacao") return;
+      history.replaceState(history.state, "", location.pathname + location.search + (view === "results" ? RESULTS : ""));
+      if (h === "#/configuracoes") setSettingsOpen(true);
+      else if (h === "#/atualizacao") upd.refresh(true);
+      else {
+        wantLast.current = true;
+        setLastTick((n) => n + 1);
+      }
+    };
+    onRoute();
     addEventListener("popstate", onPop);
-    return () => removeEventListener("popstate", onPop);
+    addEventListener("hashchange", onRoute);
+    return () => {
+      removeEventListener("popstate", onPop);
+      removeEventListener("hashchange", onRoute);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // troca de tela: vai ao topo e, se pedido, rola suavemente até o início dos resultados ou até a pauta
   useEffect(() => {
@@ -216,6 +237,32 @@ export default function App() {
     if (location.hash !== RESULTS) history.pushState({ ns: "results" }, "", RESULTS);
     setView("results");
   };
+  const [lastTick, setLastTick] = useState(0);
+  useEffect(() => {
+    if (!wantLast.current || !catalog) return;
+    wantLast.current = false;
+    fetch("/api/search/last")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.status !== "done" || !j.result) {
+          setError("Ainda não há pesquisa concluída para mostrar. Monte a pauta e clique em Pesquisar.");
+          return;
+        }
+        const q = j.query || {};
+        clearTimeout(timer.current);
+        jobId.current = null;
+        setError("");
+        setFilters(EMPTY_FILTERS);
+        setJob({ ...j, status: "done", cached: true, done: (j.sources || []).length, total: (j.sources || []).length });
+        setQuery({ from: q.date_from, to: q.date_to, countries: q.countries || 0, cats: (q.categories || []).length, sources: q.sources || 0, freeOnly: !!q.free_only });
+        setUpdatedAt(new Date(j.created_at * 1000));
+        pending.current = "results";
+        goResults();
+      })
+      .catch(() => setError("Não foi possível abrir a última pesquisa."));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog, lastTick]);
+
   const goHome = () => {
     if (history.state?.ns === "results") history.back();
     else {
@@ -617,6 +664,9 @@ export default function App() {
               />
               {engine}
             </span>
+            <button type="button" onClick={() => setSettingsOpen(true)} className="uppercase tracking-[0.14em] underline-offset-2 hover:text-ink hover:underline">
+              Configurações
+            </button>
           </span>
         </div>
       </div>
@@ -665,7 +715,7 @@ export default function App() {
               {query && (
                 <p className="min-w-0 flex-1 pb-1 text-[12px] leading-snug text-ink/60" data-testid="query-summary">
                   <span className="mr-1 text-[9.5px] font-semibold uppercase tracking-[0.2em] text-ink/40">Busca</span>
-                  <span className="font-semibold text-ink">{fmtRange(query.from, query.to)}</span> · {plural(query.countries, "país", "países")} ·{" "}
+                  <span className="font-semibold text-ink">{query.from && query.to ? fmtRange(query.from, query.to) : "período não registrado"}</span> · {plural(query.countries, "país", "países")} ·{" "}
                   {plural(query.cats, "editoria", "editorias")} · {plural(query.sources, "fonte", "fontes")}
                   {query.freeOnly && " · somente gratuitas"}
                 </p>
@@ -760,8 +810,9 @@ export default function App() {
 
         <footer className="mt-16 border-t-[3px] border-double border-ink py-4 text-center text-[10.5px] uppercase tracking-[0.16em] text-ink/45">
           News Search · títulos e links dos próprios veículos · sem resumos nem conteúdo gerado
-          <VersionLine u={upd} version={catalog?.version} />
+          <VersionLine u={upd} version={catalog?.version} onSettings={() => setSettingsOpen(true)} />
         </footer>
+        {settingsOpen && <Settings u={upd} onClose={() => setSettingsOpen(false)} />}
         <UpdateLayer u={upd} />
       </div>
     </div>

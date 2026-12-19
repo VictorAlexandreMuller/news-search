@@ -3,6 +3,7 @@
   python -m tools.release validate --version 1.2.3   # semver estável, igual a VERSION, tag ainda inexistente
   python -m tools.release audit                       # arquivos + histórico Git: credenciais/dados sensíveis
   python -m tools.release package --version 1.2.3 --out DIR [--dist ../frontend/dist]
+  python -m tools.release desktop --out DIR --app-dir APP   # + pacote do aplicativo executável (app\\<versão>)
   python -m tools.release sign DIR                    # chave em RELEASE_SIGNING_KEY (base64 de 32 bytes)
   python -m tools.release verify DIR                  # confere com a chave pública embutida no atualizador
 (executar a partir de backend/)
@@ -140,6 +141,36 @@ def cmd_package(a):
     print(f"ok: {pkg_name} ({pkg.stat().st_size / 2**20:.1f} MB, {len(entries)} arquivos)")
 
 
+def cmd_desktop(a):
+    """Acrescenta ao manifesto (antes de assinar) o pacote do aplicativo executável: conteúdo de app\\<versão>."""
+    out = Path(a.out)
+    app = Path(a.app_dir)
+    m = json.loads((out / "manifest.json").read_text("utf-8"))
+    v = m["version"]
+    if not (app / "NewsSearchApp.exe").is_file() or not (app / "NewsSearchUpdate.exe").is_file():
+        fail(f"aplicativo montado não encontrado em {app}")
+    files = sorted(p for p in app.rglob("*") if p.is_file())
+    names = {p.relative_to(app).as_posix(): p for p in files}
+    for n in names:
+        U.safe_relpath(n)
+    pkg_name = f"{U.DESKTOP_PACKAGE}-{v}.zip"
+    pkg = out / pkg_name
+    with zipfile.ZipFile(pkg, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name in sorted(names):
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with names[name].open("rb") as src, z.open(info, "w", force_zip64=True) as dst:
+                while chunk := src.read(1 << 20):
+                    dst.write(chunk)
+    m["desktop"] = {"package": {"name": pkg_name, "size": pkg.stat().st_size, "sha256": U.sha256_file(pkg)},
+                    "files": {n: U.sha256_file(p) for n, p in sorted(names.items())},
+                    "min_from": a.min_from}
+    U.verify_desktop(m)
+    (out / "manifest.json").write_bytes(json.dumps(m, indent=1, sort_keys=True).encode())
+    print(f"ok: {pkg_name} ({pkg.stat().st_size / 2**20:.1f} MB, {len(names)} arquivos)")
+
+
 def changelog(v: str) -> str:
     """Seção da versão em CHANGELOG.md; senão, commits desde a tag anterior."""
     md = ROOT / "CHANGELOG.md"
@@ -183,6 +214,14 @@ def cmd_verify(a):
     import shutil
     shutil.rmtree(out / "_verify")
     print(f"ok: {m['package']['name']} íntegro e assinado ({len(m['files'])} arquivos)")
+    if "desktop" in m:
+        d = U.verify_desktop(m)
+        dp = out / d["package"]["name"]
+        if U.sha256_file(dp) != d["package"]["sha256"] or dp.stat().st_size != d["package"]["size"]:
+            fail("pacote do aplicativo não confere com o manifesto")
+        U.extract_verified(dp, out / "_verify", d)
+        shutil.rmtree(out / "_verify")
+        print(f"ok: {d['package']['name']} íntegro e assinado ({len(d['files'])} arquivos)")
 
 
 def main():
@@ -195,11 +234,15 @@ def main():
     p.add_argument("--version", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--dist")
+    p = sp.add_parser("desktop")
+    p.add_argument("--out", required=True)
+    p.add_argument("--app-dir", required=True)
+    p.add_argument("--min-from", default="0.0.0")
     for name in ("sign", "verify"):
         sp.add_parser(name).add_argument("dir")
     a = ap.parse_args()
     {"validate": cmd_validate, "audit": cmd_audit, "package": cmd_package, "sign": cmd_sign,
-     "verify": cmd_verify}[a.cmd](a)
+     "verify": cmd_verify, "desktop": cmd_desktop}[a.cmd](a)
 
 
 if __name__ == "__main__":

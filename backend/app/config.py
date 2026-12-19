@@ -1,7 +1,9 @@
 """Carrega e valida a configuração (settings, países, categorias, fontes)."""
 from __future__ import annotations
 
+import os
 import re
+import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -10,8 +12,32 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+# Recursos do aplicativo (somente leitura) × dados do usuário. Código-fonte: tudo em backend/ (como sempre).
+# Executável (PyInstaller): recursos na pasta da versão (`_internal`), dados em %LOCALAPPDATA%\NewsSearch (ou
+# NEWS_SEARCH_HOME), que sobrevivem a atualizações, reparos e desinstalação.
+FROZEN = bool(getattr(sys, "frozen", False))
+BASE_DIR = Path(__file__).resolve().parent.parent          # backend/ (executável: _internal/)
+ROOT_DIR = BASE_DIR if FROZEN else BASE_DIR.parent         # VERSION e frontend/dist
 CONFIG_DIR = BASE_DIR / "config"
+
+
+def _home() -> Path:
+    env = os.environ.get("NEWS_SEARCH_HOME")
+    if env:
+        return Path(env)
+    if FROZEN:
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "NewsSearch"
+    return BASE_DIR
+
+
+HOME = _home()  # data/ (SQLite, atualização, logs) e models/ (IA local)
+
+
+def config_path(name: str) -> Path:
+    """Arquivo de configuração: cópia editada pelo usuário em HOME/config (executável) prevalece sobre a embutida."""
+    if HOME != BASE_DIR and (HOME / "config" / name).is_file():
+        return HOME / "config" / name
+    return CONFIG_DIR / name
 
 COLLECTOR_TYPES = {"rss", "wp_api", "news_sitemap", "sitemap_archive", "google_news", "gdelt", "html_links"}
 
@@ -117,7 +143,7 @@ class Config:
 
 
 def _load(name: str) -> dict:
-    with open(CONFIG_DIR / name, encoding="utf-8") as f:
+    with open(config_path(name), encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
