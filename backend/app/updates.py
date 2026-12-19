@@ -165,6 +165,16 @@ def _detached(cmd: list, cwd: Path | None = None) -> subprocess.Popen:
                             stderr=subprocess.DEVNULL, cwd=cwd)
 
 
+def _prune_jobs(run: Path, max_age: float = 86400) -> None:
+    """Pedidos de atualização antigos (job-*.json): o atualizador só lê o seu ao iniciar."""
+    for old in run.glob("job-*.json"):
+        try:
+            if time.time() - old.stat().st_mtime > max_age:
+                old.unlink()
+        except OSError:
+            pass
+
+
 def _start_desktop(port: int, rel: dict, windows: dict) -> dict:
     """Executável: o atualizador independente é copiado para fora da pasta da versão e roda destacado (a pasta antiga
     só é apagada depois de a nova versão ser validada)."""
@@ -173,6 +183,7 @@ def _start_desktop(port: int, rel: dict, windows: dict) -> dict:
         raise RuntimeError("Pasta da instalação desconhecida.")
     run = WORK / "run"
     run.mkdir(parents=True, exist_ok=True)
+    _prune_jobs(run)
     tag = secrets.token_hex(6)
     job = run / f"job-{tag}.json"
     job.write_text(json.dumps({"mode": "desktop", "install": str(inst), "home": str(HOME), "port": port,
@@ -210,6 +221,7 @@ def start(port: int, windows: dict | None = None) -> dict:
             return {"started": True, "to": rel["version"]}
         run = WORK / "run"
         run.mkdir(parents=True, exist_ok=True)
+        _prune_jobs(run)
         script = run / "updater.py"  # cópia: a atualização substitui o original
         script.write_bytes((BASE_DIR / "updater.py").read_bytes())
         _vendor_tls(run / "vendor")

@@ -174,6 +174,11 @@ backend/
   app/robots.py    RFC 9309 completo (ver Decisões)
   app/store.py     SQLite (data/cache.sqlite3): HTTP, robots, metadados de página, traduções, embeddings, pesquisas e
                    **article** (arquivo local de notícias = histórico próprio)
+                   Faxina (`Store.housekeeping`, 2 min após abrir e a cada 24 h; prazos em `store.RETENTION`): apaga
+                   http_cache > 31 d, page_meta/article_access/robots > 30 d, pesquisas > 30 d (a mais recente fica) e
+                   embeddings sem uso há 60 d (`used_at`, migração 3); VACUUM se o livre passar de 25% e 8 MB.
+                   Nunca apaga `article`, `fx` nem traduções. Backups do atualizador: 2 (script e executável); job-*.json
+                   de `data/update/run` > 1 dia apagados; `desktop-stderr.log` gira em 1 MB
   app/collectors/  coletores GENÉRICOS (nenhum código por veículo)
     feeds.py rss · wordpress.py wp_api · sitemaps.py news_sitemap/sitemap_archive · pages.py html_links (listagem
     pública do veículo → links → JSON-LD de cada artigo) · indexes.py gdelt/google_news · metadata.py JSON-LD/OG

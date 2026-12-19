@@ -2,6 +2,10 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.7
+- Limpeza automática do banco local (ao abrir e uma vez por dia): páginas, metadados e cálculos guardados que já passaram da validade são apagados e o arquivo é compactado quando sobra muito espaço livre. O histórico de notícias, as cotações e as traduções são preservados.
+- O aplicativo para Windows guarda agora os 2 backups mais recentes de cada atualização (antes eram 3) e não acumula mais arquivos temporários de atualizações nem registros de erro sem limite.
+
 ## 1.0.6
 - Novo layout "Tempo em destaque": previsão do tempo ocupando dois terços da tela, horários internacionais à direita e as cotações das moedas correndo na tarja do topo. O layout atual continua disponível como "Clássico"; a escolha fica na barra do topo e é lembrada.
 - A barra do topo (data, status, layout e Configurações) fica fixa ao rolar a página.

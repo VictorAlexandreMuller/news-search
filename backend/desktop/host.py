@@ -72,7 +72,13 @@ def _setup_logging() -> None:
     for noisy in ("httpx", "httpcore", "fastembed", "urllib3"):  # uma linha por requisição HTTP: só avisos
         logging.getLogger(noisy).setLevel(logging.WARNING)
     if getattr(sys, "frozen", False) and sys.stderr is None:  # executável sem console
-        f = open(logs / "desktop-stderr.log", "a", encoding="utf-8", buffering=1)  # noqa: SIM115
+        err = logs / "desktop-stderr.log"
+        try:  # sem rotação automática: acima de 1 MB, o anterior vira .1 (substituindo o mais antigo)
+            if err.stat().st_size > 1_000_000:
+                os.replace(err, err.with_name("desktop-stderr.log.1"))
+        except OSError:
+            pass
+        f = open(err, "a", encoding="utf-8", buffering=1)  # noqa: SIM115
         sys.stdout = sys.stderr = f
 
 

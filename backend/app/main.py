@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import threading
 import uuid
@@ -24,6 +25,8 @@ from .fx import get_fx
 from . import almanac
 from . import desktop_api, updates
 from .store import get_store
+
+log = logging.getLogger("news_search")
 
 app = FastAPI(title="News Search", version=updates.current_version())
 app.include_router(desktop_api.router)  # antes de /api/search/{job_id}: /api/search/last é rota própria
@@ -54,6 +57,19 @@ async def _startup():
     if not updates.DESKTOP:  # no aplicativo desktop os modelos só carregam quando a janela principal abre
         threading.Thread(target=warmup, daemon=True).start()
     asyncio.create_task(_bg_check())
+    asyncio.create_task(_housekeeping_loop())
+
+
+async def _housekeeping_loop():
+    """Faxina do banco de cache 2 minutos depois de abrir e a cada 24 h (fora do caminho da interface)."""
+    await asyncio.sleep(120)
+    while True:
+        try:
+            r = await asyncio.to_thread(get_store().housekeeping)
+            log.info("faxina do cache: %s", r)
+        except Exception as e:  # noqa: BLE001 — faxina nunca derruba o servidor
+            log.warning("faxina do cache falhou: %s", e)
+        await asyncio.sleep(24 * 3600)
 
 
 async def _bg_check():

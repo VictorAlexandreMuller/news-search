@@ -35,7 +35,21 @@ _MIGRATIONS: list[str] = [
     # 2: indicador de acesso (gratuita/cadastro/limitado/assinatura/indeterminado) em cada notícia; resultados em
     #    cache anteriores não o têm
     "DELETE FROM search",
+    # 3: data do último uso de cada embedding (a faxina descarta os que ficaram sem uso; recalcular custa ~3 ms)
+    "ALTER TABLE embedding ADD COLUMN used_at REAL; UPDATE embedding SET used_at = CAST(strftime('%s','now') AS REAL)",
 ]
+
+DAY = 86400.0
+# Faxina (`Store.housekeeping`): o que passou destes prazos nunca mais é servido. O histórico `article` e as cotações
+# `fx` (variação diária) não expiram; traduções são pequenas e reaproveitadas pelo histórico.
+RETENTION = {
+    "http_cache": 31 * DAY,      # maior validade usada na leitura: 30 dias (arquivo diário do BCB)
+    "page_meta": 30 * DAY,       # meta_get: 30 dias
+    "article_access": 30 * DAY,  # access_get_many: 30 dias (falha de leitura: 3)
+    "robots": 30 * DAY,          # cópia anterior aceita por até 30 dias quando o robots.txt fica inacessível
+    "search": 30 * DAY,          # validade de 30 min; a mais recente fica sempre (manchetes do widget)
+    "embedding": 60 * DAY,       # sem uso há 60 dias
+}
 
 
 class Store:
@@ -182,16 +196,23 @@ class Store:
 
     # Embeddings
     def emb_get_many(self, model: str, texts: list[str]) -> dict[str, np.ndarray]:
-        out = {}
+        out, used = {}, []
+        now = time.time()
         for t in texts:
-            row = self._q("SELECT vec FROM embedding WHERE key=?", (self._k(model, t),))
+            k = self._k(model, t)
+            row = self._q("SELECT vec, used_at FROM embedding WHERE key=?", (k,))
             if row:
                 out[t] = np.frombuffer(row[0], dtype=np.float32)
+                if (row[1] or 0) < now - DAY:  # marca o uso no máximo uma vez por dia (poucas gravações)
+                    used.append((now, k))
+        if used:
+            self._xm("UPDATE embedding SET used_at=? WHERE key=?", used)
         return out
 
     def emb_put_many(self, model: str, pairs: dict[str, np.ndarray]):
-        self._xm("INSERT OR REPLACE INTO embedding VALUES (?,?)",
-                 [(self._k(model, t), v.astype(np.float32).tobytes()) for t, v in pairs.items()])
+        now = time.time()
+        self._xm("INSERT OR REPLACE INTO embedding (key, vec, used_at) VALUES (?,?,?)",
+                 [(self._k(model, t), v.astype(np.float32).tobytes(), now) for t, v in pairs.items()])
 
     # Pesquisas
     def search_get(self, key: str, ttl: float):
@@ -207,6 +228,39 @@ class Store:
 
     def search_put(self, key: str, payload: dict):
         self._x("INSERT OR REPLACE INTO search VALUES (?,?,?)", (key, json.dumps(payload, ensure_ascii=False), time.time()))
+
+
+    # Faxina
+    def housekeeping(self, now: float | None = None, vacuum_min_bytes: int = 8 * 2**20) -> dict:
+        """Apaga o que passou do prazo de `RETENTION` e, se o espaço livre no arquivo passar de 25% (e de
+        `vacuum_min_bytes`), compacta o banco (VACUUM). Nunca toca no histórico `article` nem em `fx`."""
+        now = time.time() if now is None else now
+        cut = {t: now - d for t, d in RETENTION.items()}
+        stmts = [
+            ("http_cache", "DELETE FROM http_cache WHERE fetched_at < ?"),
+            ("page_meta", "DELETE FROM page_meta WHERE fetched_at < ?"),
+            ("article_access", "DELETE FROM article_access WHERE checked_at < ?"),
+            ("robots", "DELETE FROM robots WHERE fetched_at < ?"),
+            ("search", "DELETE FROM search WHERE created_at < ? AND key <> "
+                       "(SELECT key FROM search ORDER BY created_at DESC LIMIT 1)"),
+            ("embedding", "DELETE FROM embedding WHERE used_at < ?"),
+        ]
+        removed = {}
+        with self._lock:
+            for table, sql in stmts:
+                removed[table] = self._db.execute(sql, (cut[table],)).rowcount
+            pages = self._db.execute("PRAGMA page_count").fetchone()[0]
+            free = self._db.execute("PRAGMA freelist_count").fetchone()[0]
+            size = self._db.execute("PRAGMA page_size").fetchone()[0]
+            vacuumed = False
+            if free * size >= vacuum_min_bytes and free >= pages * 0.25:
+                try:
+                    self._db.execute("VACUUM")
+                    self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                    vacuumed = True
+                except sqlite3.OperationalError:  # outro leitor (ex.: backup do atualizador): fica para a próxima
+                    pass
+        return {"removed": removed, "vacuumed": vacuumed, "free_bytes": free * size}
 
 
 _store: Store | None = None

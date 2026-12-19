@@ -308,7 +308,7 @@ class DesktopUpdater:
             shutil.copy2(self.install / "current.json", dest / "current.json")
         self.backup_dir = dest
         olds = sorted((p for p in (self.work / "backup").iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime)
-        for p in olds[:-3]:  # mantém os 3 backups mais recentes
+        for p in olds[:-2]:  # mantém os 2 backups mais recentes (cada um com uma cópia do banco)
             U.rmtree(p)
         self.prog.step("backup", 1.0, f"Backup em {dest}")
 
