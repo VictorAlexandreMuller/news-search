@@ -194,3 +194,31 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArgosZipTest(unittest.TestCase):
+    """Pacotes Argos reais trazem entradas de diretório ("translate-x/"); Zip Slip continua recusado."""
+
+    def _install(self, entries):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            for name, data in entries:
+                z.writestr(name, data)
+        orig = U._open
+        U._open = lambda *a, **k: io.BytesIO(buf.getvalue())
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                U.install_argos(Path(d) / "models", "en_pb-1_9", Path(d) / "dl")
+                return U.argos_marker(Path(d) / "models", "en_pb-1_9").is_file()
+        finally:
+            U._open = orig
+
+    def test_directory_entries_accepted(self):
+        ok = self._install([("translate-en_pb-1_9/", b""), ("translate-en_pb-1_9/model/", b""),
+                            ("translate-en_pb-1_9/model/model.bin", b"x")])
+        self.assertTrue(ok)
+
+    def test_zip_slip_still_refused(self):
+        for bad in ("../evil/", "translate-en_pb-1_9/../../x", "/abs/", "a/./b/", "c:/x"):
+            with self.assertRaises(ValueError, msg=bad):
+                self._install([(bad, b""), ("translate-en_pb-1_9/model/model.bin", b"x")])

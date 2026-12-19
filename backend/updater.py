@@ -559,8 +559,9 @@ def install_argos(models: Path, pair: str, downloads: Path) -> None:
         tmp = models / "argos" / f".tmp-{pair}"
         rmtree(tmp)
         with zipfile.ZipFile(zp) as z:
-            for name in z.namelist():
-                safe_relpath(name)
+            for info in z.infolist():
+                # entradas de diretório ("pasta/") são legítimas: valida o caminho sem a barra final
+                safe_relpath(info.filename[:-1] if info.is_dir() else info.filename)
             z.extractall(tmp)
         if not (tmp / f"translate-{pair}" / "model" / "model.bin").is_file():
             raise ValueError("pacote do modelo em formato inesperado")
