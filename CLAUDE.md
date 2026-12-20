@@ -1,7 +1,7 @@
 # News Search — Projeto Piloto (motor "Global News Intelligence")
 
 Motor local de inteligência jornalística: encontra notícias reais publicadas num intervalo de datas
-em 48 veículos (BR, US, AO, ES) e as apresenta por categoria (7 editorias) em quatro colunas: **Notícia** (título clicável) |
+em 48 veículos (BR, US, AO, ES) e as apresenta por categoria (8 editorias) em quatro colunas: **Notícia** (título clicável) |
 **Origem** (país cadastrado do veículo) | **Fonte** | **Acesso** (gratuita, cadastro, limitado, assinatura, indeterminado). Sem resumos, sem IA generativa, sem serviços pagos. Fuso: `America/Sao_Paulo`.
 
 ## Executar
@@ -242,6 +242,9 @@ Global: deduplicação por URL e por acontecimento → ranking → tradução (p
   `rh_tech` exclui ciberataques, chips, bolsa (dados de funcionários vazados = Tecnologia); `rh` exclui "treinamento de
   IA" (treinar modelos ≠ capacitação). Ofertas de loja ("% off", "em promoção na", "chollo"…) são anúncio
   (`filters.ad_title_patterns`). Consequência: só "RH" selecionado não traz mais as notícias de IA no RH.
+  **Neurogestão** (`neurogestao`, 1.0.8; `gate_all`: termo de neurociência/cognição/emoção/estresse/decisão E termo de
+  gestão/trabalho; `negative_terms` excluem doenças, tratamentos, implantes e pseudociência como PNL e "cérebro
+  direito"; "comportamento" genérico não basta, só expressões como "comportamento organizacional").
   Avaliação (dez/2026): 232/247 = 93,9% (base anterior 176/187 = 94,1% sem as editorias novas).
 - **Deduplicação**: URL canônica; mesmo acontecimento (cosseno ≥ 0,80, entre idiomas): mesma fonte = duplicata; entre
   fontes até 3 perspectivas, exceto cópias quase idênticas (≥ 0,93). `cluster` na resposta identifica o acontecimento.

@@ -48,5 +48,22 @@ class TechCategoriesTest(unittest.TestCase):
         self.assertLess(r["scores"]["rh_tech"], r["scores"]["rh"])
 
 
+    def test_neurogestao(self):
+        self.assertEqual(self.cfg.categories["neurogestao"].name, "Neurogestão")
+        for t in ("Neurociência ajuda líderes a tomar decisões melhores nas empresas",
+                  "Psychological safety boosts team performance at work, study finds",
+                  "Sesgos cognitivos en la toma de decisiones de los directivos de empresa",
+                  "Inteligência emocional se torna competência essencial para gestores"):
+            self.assertEqual(self.cat(t)["category"], "neurogestao", t)
+
+    def test_neurogestao_excludes_medical_and_pseudoscience(self):
+        for t in ("Neurocientistas testam novo medicamento contra Alzheimer em pacientes",
+                  "Curso de PNL promete reprogramar o cérebro de líderes"):
+            self.assertNotEqual(self.cat(t)["category"], "neurogestao", t)
+        # sem termo de trabalho/gestão: neurociência pura não entra
+        r = self.cat("Estudo de neurociência mapeia conexões do cérebro de ratos")
+        self.assertNotEqual(r["category"], "neurogestao")
+
+
 if __name__ == "__main__":
     unittest.main()

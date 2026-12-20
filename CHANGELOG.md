@@ -2,6 +2,9 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.8
+- Nova editoria **Neurogestão**: neuroliderança, neurociência aplicada à gestão de pessoas e aos negócios, tomada de decisão e vieses cognitivos, inteligência emocional, segurança psicológica, estresse, motivação, desempenho e aprendizagem corporativa, em português, inglês e espanhol. Notícias médicas sem aplicação nas empresas e pseudociência ficam de fora.
+
 ## 1.0.7
 - Limpeza automática do banco local (ao abrir e uma vez por dia): páginas, metadados e cálculos guardados que já passaram da validade são apagados e o arquivo é compactado quando sobra muito espaço livre. O histórico de notícias, as cotações e as traduções são preservados.
 - O aplicativo para Windows guarda agora os 2 backups mais recentes de cada atualização (antes eram 3) e não acumula mais arquivos temporários de atualizações nem registros de erro sem limite.

@@ -922,6 +922,133 @@ categories:
 
 # Conteúdo fora do escopo: se a similaridade semântica com estes protótipos superar a da
 # melhor categoria, o item é descartado.
+
+  - id: neurogestao
+    name: Neurogestão
+    # Interseção (gate_all): termo de neurociência/comportamento E termo de gestão/trabalho no título. Notícia
+    # médica sem aplicação organizacional (doenças, tratamentos) e pseudociência (PNL, "cérebro direito") caem
+    # por negative_terms.
+    gate_all:
+      factor: 0.5
+      bonus: 0.06
+      groups:
+        - [neuro*, cerebr*, brain*, cognitiv*, cognicao, cognition, vies, vieses, sesgo*, bias, biases,
+           "inteligencia emocional", "emotional intelligence", emoc*, emotion*, "seguranca psicologica",
+           "psychological safety", "seguridad psicologica", estresse, stress, estres, burnout, "saude mental",
+           "mental health", "salud mental", motivac*, motivation*, "comportamento organizacional", "organizational behavior",
+           "organisational behaviour", "comportamiento organizacional", "behavioral science", "behavioural science",
+           "ciencia comportamental", "ciencia del comportamiento",
+           "tomada de decisao", "tomada de decisoes", "decision-making", "decision making", "toma de decisiones",
+           decisio*, decisao, decisoes, psicolog*, psycholog*, neuroplastic*, plasticidade, aprendizagem,
+           aprendizaje, learning, habito*, habit*, atencao, attention, foco, focus, resiliencia, resilience,
+           empatia, empathy, mindset, "economia comportamental", "behavioral economics", "economia conductual"]
+        - [lider*, leader*, gestao, gestion, management, manager*, gestor*, gerente*, chefe*, boss*, empresa*,
+           company, companies, corporat*, corporativ*, organizac*, organization*, organisation*, organizacional,
+           trabalho, work, workplace, workforce, trabajo, equipe*, team*, equipo*, funcionari*, employee*,
+           colaborador*, empleado*, trabalhador*, trabajador*, worker*, negocio*, business, executiv*, ceo, ceos,
+           rh, hr, rrhh, talento*, talent*, recrut*, recruit*, reclut*, contratac*, hiring, carreira*, career*,
+           carrera*, desempenho, performance, rendimiento, produtividade, productivity, productividad,
+           "aprendizagem corporativa", "corporate learning", "aprendizaje corporativo", treinamento*, training,
+           capacitac*, formacion, upskilling, reskilling, profissiona*, professional*, escritorio, oficina,
+           office, vendas, sales, ventas, marketing, consumidor*, consumer*, cliente*, customer*]
+    prototypes:
+      - "Neurociência ajuda líderes a tomar decisões melhores nas empresas"
+      - "Neuroliderança: como o cérebro reage ao estresse e à pressão no trabalho"
+      - "Segurança psicológica aumenta o desempenho das equipes, aponta pesquisa"
+      - "Vieses cognitivos afetam decisões de executivos e processos de recrutamento"
+      - "Inteligência emocional se torna competência essencial para gestores"
+      - "Neuroplasticidade e aprendizagem corporativa: como desenvolver novos hábitos profissionais"
+      - "Neuroscience research shows how leaders can reduce workplace stress and burnout"
+      - "Cognitive biases in business decision-making, according to behavioral science"
+      - "La neurociencia aplicada al liderazgo mejora la motivación y el rendimiento de los equipos"
+      - "Neuromarketing y neurociencia del consumidor en las decisiones de las empresas"
+    keywords:
+      neurogestao: 3
+      neuromanagement: 3
+      "neuro management": 3
+      neurolideranca: 3
+      neuroliderazgo: 3
+      neuroleadership: 3
+      "neurociencia organizacional": 3
+      "organizational neuroscience": 3
+      "neurociencia aplicada": 2.5
+      "applied neuroscience": 2.5
+      neuromarketing: 2
+      "neuroeconomia": 2
+      neuroeconomics: 2
+      "neurociencia del consumidor": 2
+      "consumer neuroscience": 2
+      neurocienc*: 2
+      neuroscien*: 2
+      neurocientista*: 2
+      neurocientifico*: 2
+      neuroscientist*: 2
+      neuroplastic*: 2
+      cerebro: 1.2
+      brain: 1.2
+      "seguranca psicologica": 2.5
+      "psychological safety": 2.5
+      "seguridad psicologica": 2.5
+      "inteligencia emocional": 2.5
+      "emotional intelligence": 2.5
+      "vies cognitivo": 2.5
+      "vieses cognitivos": 2.5
+      "vieses inconscientes": 2.5
+      "cognitive bias": 2.5
+      "cognitive biases": 2.5
+      "unconscious bias": 2.5
+      "sesgo cognitivo": 2.5
+      "sesgos cognitivos": 2.5
+      "sesgos inconscientes": 2.5
+      "economia comportamental": 2
+      "behavioral economics": 2
+      "behavioural economics": 2
+      "economia conductual": 2
+      "ciencia comportamental": 2
+      "behavioral science": 2
+      "ciencia del comportamiento": 2
+      "tomada de decisao": 1.5
+      "tomada de decisoes": 1.5
+      "decision-making": 1.5
+      "decision making": 1.5
+      "toma de decisiones": 1.5
+      cognitiv*: 1.2
+      "carga cognitiva": 1.5
+      "cognitive load": 1.5
+      estresse: 1
+      stress: 1
+      estres: 1
+      burnout: 1
+      motivacao: 1
+      motivation: 1
+      motivacion: 1
+      "aprendizagem corporativa": 1.5
+      "corporate learning": 1.5
+      "aprendizaje corporativo": 1.5
+      "comportamento organizacional": 2
+      "organizational behavior": 2
+      "organisational behaviour": 2
+      "comportamiento organizacional": 2
+      "psicologia organizacional": 2
+      "organizational psychology": 2
+      "psicologia positiva": 1.2
+      "desempenho humano": 1.5
+      "human performance": 1.5
+      mindfulness: 1
+    negative_terms: [alzheimer*, parkinson*, "esclerose", sclerosis, esclerosis, epilep*, avc, derrame, stroke, ictus,
+                     tumor*, cancer*, cirurgi*, surgery, cirugia, quimioterapia, chemotherapy, autismo, autism, tdah, adhd,
+                     demencia, dementia, enxaqueca, migraine, migrana, concuss*, concussao, "lesao cerebral",
+                     "brain injury", "lesion cerebral", "morte cerebral", "brain death", medicamento*, remedio*, drug*,
+                     farmac*, ensaio*, "clinical trial*", paciente*, patient*, hospital*, implante*, implant*,
+                     neuralink, "brain chip", "chip cerebral", nootropic*, nootropico*, "programacao neurolinguistica",
+                     "neuro-linguistic programming", "programacion neurolinguistica", pnl, nlp, "hemisferio direito",
+                     "right brain", "left brain", "cerebro direito", "cerebro esquerdo", horoscopo, signo*, astrolog*,
+                     "lei da atracao", "law of attraction", "ley de la atraccion", "coaching quantico", quantico, quantum]
+    google_news_terms:
+      pt: ["neurociência liderança", "neurogestão", "segurança psicológica", "vieses cognitivos empresas"]
+      en: ["neuroscience leadership", "psychological safety", "cognitive bias business", "emotional intelligence leadership"]
+      es: ["neurociencia liderazgo", "seguridad psicológica", "sesgos cognitivos empresas", "inteligencia emocional liderazgo"]
+
 noise:
   prototypes:
     - "Time vence jogo do campeonato com gol no fim da partida"
