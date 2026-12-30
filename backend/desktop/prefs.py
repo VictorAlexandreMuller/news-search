@@ -9,6 +9,7 @@ from pathlib import Path
 
 MODULES = ("weather", "clocks", "fx", "headlines", "almanac")
 DEFAULTS: dict = {
+    "theme": "light",                # Modo claro/escuro (a janela principal grava; o widget acompanha)
     "autostart": False,              # Iniciar com o Windows
     "start_minimized": False,        # Iniciar minimizado (só na bandeja)
     "close_to_tray": False,          # Fechar a janela mantém o sistema na bandeja
@@ -36,11 +37,13 @@ def clean(d: dict | None) -> dict:
     for k in ("autostart", "start_minimized", "close_to_tray", "widget_enabled", "widget_only_autostart"):
         if k in d:
             out[k] = bool(d[k])
+    if d.get("theme") in ("light", "dark"):
+        out["theme"] = d["theme"]
     w, dw = out["widget"], d.get("widget") if isinstance(d.get("widget"), dict) else {}
     for k in ("x", "y"):
         if dw.get(k) is not None:
             w[k] = _num(dw[k], -32000, 32000, None)
-    w["width"] = _num(dw.get("width", w["width"]), 260, 900, 380)
+    w["width"] = _num(dw.get("width", w["width"]), 260, 2000, 380)
     w["height"] = _num(dw.get("height", w["height"]), 220, 1400, 620)
     try:
         w["opacity"] = max(0.0, min(1.0, float(dw.get("opacity", w["opacity"]))))

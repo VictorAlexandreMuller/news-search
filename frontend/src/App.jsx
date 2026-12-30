@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UpdateLayer, VersionLine, useUpdate } from "./Update.jsx";
 import { Settings } from "./Settings.jsx";
+import { Switch } from "./Switch.jsx";
+import { useTheme } from "./theme.js";
 import { ACCESS, AccessBadge, AccessIcon, AccessLegend } from "./Access.jsx";
 import { Flag, Globe } from "./flags.jsx";
 import { LAYOUTS, PanelExtras, PanelStrip, PanelTop } from "./Panel.jsx";
@@ -170,11 +172,12 @@ export default function App() {
   const upd = useUpdate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const navRef = useRef(null);
+  const [theme, pickTheme] = useTheme();
   // layout da tela inicial: "classico" (três colunas) | "tempo" (tempo em destaque, moedas na tarja)
   const [layout, setLayout] = useState(() => {
     try {
       const v = localStorage.getItem(LAYOUT_KEY);
-      return LAYOUTS.some(([id]) => id === v) ? v : "classico";
+      return LAYOUTS.includes(v) ? v : "classico";
     } catch {
       return "classico";
     }
@@ -666,21 +669,14 @@ export default function App() {
               {engine}
             </span>
             {view === "home" && (
-              <span className="inline-flex items-center gap-1.5" role="group" aria-label="Layout do painel">
-                <span className="text-ink/40">Layout</span>
-                {LAYOUTS.map(([id, name]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={layout === id}
-                    onClick={() => pickLayout(id)}
-                    className={"px-1.5 uppercase tracking-[0.14em] " + (layout === id ? "bg-ink text-paper" : "hover:text-ink hover:underline")}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </span>
+              <Switch
+                on={layout === "tempo"}
+                onChange={(v) => pickLayout(v ? "tempo" : "classico")}
+                label="Tempo em destaque"
+                title="Layout do painel: ligado, a previsão do tempo ocupa dois terços e as moedas passam na tarja"
+              />
             )}
+            <Switch on={theme === "dark"} onChange={(v) => pickTheme(v ? "dark" : "light")} label="Modo escuro" />
             <button type="button" onClick={() => setSettingsOpen(true)} className="uppercase tracking-[0.14em] underline-offset-2 hover:text-ink hover:underline">
               Configurações
             </button>

@@ -153,7 +153,7 @@ function FxSources({ fx, items }) {
         <div
           role="dialog"
           aria-label="Fontes das cotações"
-          className={"absolute top-full z-40 mt-2 w-[21rem] " + (right ? "right-0" : "left-0") + " max-w-[calc(100vw-2rem)] border border-ink bg-paper p-3 text-left font-sans normal-case tracking-normal shadow-[4px_4px_0_rgb(20_20_20/0.12)]"}
+          className={"absolute top-full z-40 mt-2 w-[21rem] " + (right ? "right-0" : "left-0") + " max-w-[calc(100vw-2rem)] border border-ink bg-paper p-3 text-left font-sans normal-case tracking-normal shadow-[4px_4px_0_var(--ns-shade-soft)]"}
         >
           <div className="mb-2 border-b border-ink pb-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-ink">
             Fontes das cotações
@@ -427,7 +427,7 @@ const CurrencyList = memo(function CurrencyList({ list, fx, pinSet, highlight, o
         return (
           <li key={it.code} className="flex items-center gap-2 border-b border-ink/10 py-1">
             <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-[12.5px] leading-snug" title={fxTitle(it, fx)}>
-              <input type="checkbox" checked={on} onChange={() => onPin(it.code)} className="shrink-0 accent-[#141414]" />
+              <input type="checkbox" checked={on} onChange={() => onPin(it.code)} className="shrink-0 accent-ink" />
               <Flag cc={it.flag} />
               <span className="min-w-0 flex-1">
                 <span className={on ? "font-semibold" : ""}>{it.name}</span>

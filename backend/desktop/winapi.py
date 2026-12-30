@@ -195,6 +195,7 @@ def widget_geometry(w: dict) -> dict:
     x, y = w.get("x"), w.get("y")
     if x is None or y is None or not (wl <= x <= wr - 80 and wt <= y <= wb - 60):
         x, y = wr - pw - round(24 * scale), wt + round(24 * scale)
+    x = max(wl, min(x, wr - pw))  # alargado perto da borda direita: recua em vez de sair da tela
     return {"x": int(x), "y": int(y), "width": int(pw), "height": int(ph), "scale": scale,
             "monitor": mon["index"] if mon else 0}
 

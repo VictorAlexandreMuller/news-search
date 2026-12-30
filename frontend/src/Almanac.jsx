@@ -268,7 +268,7 @@ function WeatherSource({ data }) {
         <div
           role="dialog"
           aria-label="Fonte da previsão do tempo"
-          className="absolute left-0 top-full z-40 mt-2 w-[17rem] max-w-[calc(100vw-2rem)] border border-ink bg-paper p-2.5 text-left font-sans text-[11.5px] font-normal normal-case leading-snug tracking-normal text-ink/75 shadow-[4px_4px_0_rgb(20_20_20/0.12)]"
+          className="absolute left-0 top-full z-40 mt-2 w-[17rem] max-w-[calc(100vw-2rem)] border border-ink bg-paper p-2.5 text-left font-sans text-[11.5px] font-normal normal-case leading-snug tracking-normal text-ink/75 shadow-[4px_4px_0_var(--ns-shade-soft)]"
         >
           Fonte:{" "}
           <a href={data.source_url} {...LINK} className="font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink">
@@ -337,7 +337,7 @@ export function Weather({ compact = false }) {
           <button
             type="button"
             onClick={() => setSel(null)}
-            className="mt-1 shrink-0 border border-white/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-ink"
+            className="mt-1 shrink-0 border border-white/50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-black"
           >
             Ver agora
           </button>

@@ -42,7 +42,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/55 p-3 sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-(--ns-scrim) p-3 sm:items-center sm:p-6"
       onMouseDown={(ev) => ev.target === ev.currentTarget && onClose()}
     >
       <div
@@ -50,7 +50,7 @@ export function Dialog({ id, kicker, title, onClose, query, onQuery, placeholder
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
-        className={"flex max-h-[92vh] w-full flex-col " + size + " border border-ink bg-paper shadow-[6px_6px_0_0_rgba(20,20,20,0.85)]"}
+        className={"flex max-h-[92vh] w-full flex-col " + size + " border border-ink bg-paper shadow-[6px_6px_0_0_var(--ns-shade-hard)]"}
       >
         <div className="flex items-start justify-between gap-4 border-b-[3px] border-double border-ink px-5 pb-3 pt-4 sm:px-6">
           <div>

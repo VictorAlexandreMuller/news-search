@@ -395,7 +395,7 @@ const CountryGrid = memo(function CountryGrid({ entries, pins, onPin }) {
         return (
           <li key={e.cc} className={e.regions.length > 3 ? "sm:col-span-2" : ""}>
             <label className="flex cursor-pointer items-start gap-2 py-0.5 text-[12.5px] leading-snug" title={tip}>
-              <input type="checkbox" checked={on} onChange={() => onPin(e)} className="mt-[3px] shrink-0 accent-[#141414]" />
+              <input type="checkbox" checked={on} onChange={() => onPin(e)} className="mt-[3px] shrink-0 accent-ink" />
               <span className="mt-[3px] shrink-0">{e.cc === UTC ? <Globe className="h-3 w-3" /> : <Flag cc={e.cc} />}</span>
               <span className="min-w-0">
                 <span className={on ? "font-semibold" : ""}>{e.cc === UTC ? "UTC — Tempo Universal Coordenado" : e.name}</span>

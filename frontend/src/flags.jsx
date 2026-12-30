@@ -9,7 +9,7 @@ export const flagUrl = (cc) => FLAG_URLS[`../node_modules/flag-icons/flags/4x3/$
 export function Flag({ cc, title }) {
   const u = flagUrl(cc);
   return u ? (
-    <img src={u} alt="" title={title} className="inline-block h-[11px] w-[15px] shrink-0 outline outline-1 outline-black/15" />
+    <img src={u} alt="" title={title} className="inline-block h-[11px] w-[15px] shrink-0 outline outline-1 outline-black/15 dark:outline-white/25" />
   ) : null;
 }
 

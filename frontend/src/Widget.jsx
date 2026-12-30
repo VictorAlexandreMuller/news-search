@@ -7,6 +7,7 @@ import { ClockTicker } from "./Clocks.jsx";
 import { FxTicker } from "./Currencies.jsx";
 import { Flag } from "./flags.jsx";
 import { command, desktopInfo, saveSettings } from "./desktop.js";
+import { applyTheme } from "./theme.js";
 
 const LINK = { target: "_blank", rel: "noopener noreferrer nofollow" };
 const DEFAULT = { opacity: 0.82, locked: false, refresh_min: 15, modules: { weather: true, clocks: true, fx: true, headlines: true, almanac: false } };
@@ -30,9 +31,9 @@ function Headlines() {
       {data.items.length === 0 ? (
         <p className="mt-1 text-[11.5px] text-ink/60">{data.failed ? "Manchetes indisponíveis agora." : "Faça uma pesquisa no News Search para ver as manchetes aqui."}</p>
       ) : (
-        <ol className="mt-1 divide-y divide-ink/10">
+        <ol className="mt-1 divide-y divide-ink/10 @7xl:columns-2 @7xl:gap-6">
           {data.items.map((it) => (
-            <li key={it.url} className="py-1.5">
+            <li key={it.url} className="break-inside-avoid py-1.5">
               <a href={it.url} {...LINK} title={`${it.title}\n${it.source} · ${it.category}`} className="line-clamp-2 font-display text-[13.5px] font-semibold leading-snug hover:underline">
                 {it.title}
               </a>
@@ -57,7 +58,10 @@ export default function Widget() {
 
   const load = useCallback(() => {
     desktopInfo()
-      .then((i) => setW(i.settings?.widget || DEFAULT), () => setW((x) => x || DEFAULT));
+      .then((i) => {
+        if (i.settings?.theme) applyTheme(i.settings.theme);
+        setW(i.settings?.widget || DEFAULT);
+      }, () => setW((x) => x || DEFAULT));
     fetch("/api/update/check")
       .then((r) => r.json())
       .then(setUpd, () => {});
@@ -65,6 +69,7 @@ export default function Widget() {
 
   useEffect(() => {
     for (const el of [document.documentElement, document.body]) el.style.background = "transparent";
+    document.documentElement.style.colorScheme = "light"; // "dark" na raiz pintaria um fundo opaco atrás da transparência
     document.title = "News Search — Widget";
     load();
     const onRefresh = () => {
@@ -90,12 +95,13 @@ export default function Widget() {
 
   if (!w) return null;
   const m = w.modules;
-  const bg = `rgb(248 245 238 / ${w.opacity})`;
+  const bg = `color-mix(in srgb, var(--color-paper) ${Math.round(w.opacity * 100)}%, transparent)`;
+  const both = m.weather && m.headlines; // widget largo: tempo e manchetes lado a lado
   const btn = "flex h-6 items-center border border-ink/30 px-1.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-ink/75 hover:border-ink hover:bg-ink hover:text-paper";
   const none = !Object.values(m).some(Boolean);
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden border border-ink/70 text-ink" style={{ background: bg }} data-widget>
+    <div className="flex h-screen flex-col overflow-hidden border border-ink/70 text-ink dark:scheme-dark" style={{ background: bg }} data-widget>
       <header
         className={"flex shrink-0 items-center justify-between gap-2 border-b-[3px] border-double border-ink px-3 py-1.5 " + (w.locked ? "" : "pywebview-drag-region cursor-move")}
         title={w.locked ? "Posição travada (Configurações → Widget)" : "Arraste para mover"}
@@ -123,9 +129,10 @@ export default function Widget() {
         </span>
       </header>
 
-      <div className="side-scroll min-h-0 flex-1 overflow-y-auto" key={gen}>
+      <div className="@container side-scroll min-h-0 flex-1 overflow-y-auto" key={gen}>
+        <div className={"grid grid-cols-1 " + (both ? "@3xl:grid-cols-2" : "")}>
         {m.clocks && (
-          <div className="border-b border-ink/15 px-3 py-2 text-[11.5px]">
+          <div className="-order-2 col-span-full border-b border-ink/15 px-3 py-2 text-[11.5px]">
             <ClockTicker />
           </div>
         )}
@@ -135,7 +142,7 @@ export default function Widget() {
           </div>
         )}
         {m.fx && (
-          <div className="border-b border-ink/15 px-3 py-2 text-[11.5px]">
+          <div className={"col-span-full border-b border-ink/15 px-3 py-2 text-[11.5px] " + (both ? "@3xl:-order-1" : "")}>
             <FxTicker />
           </div>
         )}
@@ -145,11 +152,12 @@ export default function Widget() {
           </div>
         )}
         {m.almanac && (
-          <div className="flex flex-col gap-1 border-b border-ink/15 px-3 py-2 text-[11.5px]">
+          <div className="col-span-full flex flex-col gap-1 border-b border-ink/15 px-3 py-2 text-[11.5px]">
             <AlmanacTicker weather={!m.weather} />
           </div>
         )}
         {none && <p className="px-3 py-4 text-[12px] text-ink/60">Nenhuma informação escolhida. Abra Configurações → Widget.</p>}
+        </div>
       </div>
 
       {upd?.available && (

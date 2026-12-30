@@ -122,8 +122,8 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      da tabela; cabeçalho e corpo são tabelas separadas com o mesmo <colgroup> ⇒ colunas alinhadas; no
                      celular, linhas empilhadas e a legenda fica no título). Filtro "Acesso" e opção "Somente notícias
                      gratuitas" (`free_only`, filtrada no servidor). Cantos sempre retos (regra global em index.css);
-                     prefers-reduced-motion desliga tarja, fades e rolagem suave. Barra do topo (data, status, Layout,
-                     Configurações) fixa: altura medida vira `--nav-h` (tops dos sticky e `scroll-padding-top`). Largura
+                     prefers-reduced-motion desliga tarja, fades e rolagem suave. Barra do topo (data, status, interruptores
+                     `Switch.jsx` "Tempo em destaque" e "Modo escuro", Configurações) fixa: altura medida vira `--nav-h` (tops dos sticky e `scroll-padding-top`). Largura
                      máxima 2000 px. Pesquisar rola até o título "Pauta da busca". Layout em `ns.layout.v1`
   src/Panel.jsx      PanelTop por layout: "classico" = três colunas (≥ 1280 px; 768–1279: tempo na linha de cima)
                      Horários | Tempo (mais largo) | Câmbio; "tempo" = Tempo (2/3) | Horários (1/3) e moedas na tarja
@@ -161,6 +161,10 @@ frontend/ (React 19 + Vite 7 + Tailwind 4; bandeiras: flag-icons; fontes Playfai
                      (CC BY 4.0) e hora da atualização no balão do "i" ao lado de "Tempo agora"
   src/flags.jsx      Flag/Globe compartilhados (flag-icons local)
   src/Access.jsx     ícones de acesso (traço reto), tooltip por linha e legenda em popover (hover, clique/toque, Esc)
+  src/theme.js       claro/escuro: `data-theme` no <html>; `ns.theme.v1` (aplicado em index.html antes da 1ª pintura) e, no
+                     executável, `theme` em desktop.json (o widget acompanha). Cores só pelas variáveis de index.css
+                     (paper, ink, gold, up, down, warn, `--ns-shade-*`, `--ns-scrim`); nunca cor fixa no componente,
+                     exceto sobre as paisagens do tempo. Fundo da janela: `PAPER` em desktop/window.py
   src/index.css      tema: --font-display (Playfair: masthead, seções, manchetes) · --font-sans (Montserrat: interface)
   src/filters.js     filtros pós-pesquisa (funções puras: facetas, união/interseção, ordenação)
   API: GET /api/catalog · POST /api/search → job_id · GET /api/search/{id}?rev=N (resultado só quando muda) ·
@@ -207,7 +211,8 @@ backend/
   app/main.py             FastAPI; serve frontend/dist em / (assets com cache imutável)
   app/desktop_api.py      endpoints do aplicativo executável (configurações, widget, IPC, diagnóstico, migração)
 desktop/ (backend/desktop)  aplicativo Windows: host, janelas, bandeja, widget, atualizador e empacotamento (ver acima)
-frontend/src/Settings.jsx  Configurações do aplicativo (só no executável) · Widget.jsx widget · desktop.js ponte
+frontend/src/Settings.jsx  Configurações do aplicativo (só no executável) · Widget.jsx widget (260–2000 px; ≥ 768 px: tempo e
+                          manchetes lado a lado) · desktop.js ponte
 ```
 
 Pipeline por fonte: coletores próprios + arquivo local em paralelo → fusão por URL canônica (gravação no arquivo local)

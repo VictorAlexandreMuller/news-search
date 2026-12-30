@@ -17,10 +17,7 @@ function Column({ kicker, title, children, className = "" }) {
   );
 }
 
-export const LAYOUTS = [
-  ["classico", "Clássico"],
-  ["tempo", "Tempo em destaque"],
-];
+export const LAYOUTS = ["classico", "tempo"];
 
 /** Clássico: Horários (esquerda) · Tempo (centro, maior) · Câmbio (direita); entre 768 e 1279 px o tempo ocupa a linha
  * de cima. Tempo em destaque: Tempo (2/3) · Horários (1/3); abaixo de 1280 px, um embaixo do outro. */

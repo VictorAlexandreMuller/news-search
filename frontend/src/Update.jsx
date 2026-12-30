@@ -145,8 +145,8 @@ export function statusText(c) {
 
 function Frame({ children, label }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4" role="dialog" aria-modal="true" aria-label={label}>
-      <div className="w-full max-w-lg border border-ink bg-paper shadow-[6px_6px_0_0_rgba(20,20,20,0.85)]">{children}</div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--ns-scrim) p-4" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="w-full max-w-lg border border-ink bg-paper shadow-[6px_6px_0_0_var(--ns-shade-hard)]">{children}</div>
     </div>
   );
 }

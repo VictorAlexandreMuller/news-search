@@ -391,6 +391,8 @@ class Host:
             keys = ("on_top", "width", "height", "monitor", "x", "y")  # aplicados na hora, sem reabrir o widget
             moved = any(new["widget"].get(k) != old["widget"].get(k) for k in keys)
             self.queues["widget"].put({"cmd": "place" if moved else "settings"})
+        elif new["widget_enabled"] and new["theme"] != old["theme"]:
+            self.queues["widget"].put({"cmd": "settings"})
         if self.tray:
             self.tray.update_menu()
 

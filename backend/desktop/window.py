@@ -17,7 +17,7 @@ from pathlib import Path
 from desktop import winapi
 
 TOKEN = os.environ.get("NEWS_SEARCH_DESKTOP_TOKEN", "")
-PAPER = "#F8F5EE"  # --color-paper da interface
+PAPER = {"light": "#F8F5EE", "dark": "#171512"}  # --color-paper da interface em cada tema
 
 
 def _req(port: int, method: str, path: str, body: dict | None = None, timeout: float = 5):
@@ -75,12 +75,13 @@ def run_window(role: str, port: int, hash_: str = "") -> int:
             time.sleep(0.2)
     prefs = info.get("settings") or {}
     api = Api(port, role)
+    paper = PAPER.get(prefs.get("theme"), PAPER["light"])
     base = f"http://127.0.0.1:{port}/"
     m = prefs.get("main") or {}
     if role == "main":
         win = webview.create_window("News Search", base + (hash_ or ""), js_api=api, width=m.get("width", 1380),
                                     height=m.get("height", 900), min_size=(960, 640), maximized=m.get("maximized", False),
-                                    background_color=PAPER, text_select=True)
+                                    background_color=paper, text_select=True)
     else:
         w = prefs.get("widget") or {}
         g = winapi.widget_geometry(w)  # o pywebview mistura pixels reais e lógicos: posição exata via Win32 ao abrir
@@ -88,7 +89,7 @@ def run_window(role: str, port: int, hash_: str = "") -> int:
                                     width=round(g["width"] / g["scale"]), height=round(g["height"] / g["scale"]),
                                     x=round(g["x"] / g["scale"]), y=round(g["y"] / g["scale"]), frameless=True, easy_drag=False,
                                     on_top=bool(w.get("on_top")), transparent=True, resizable=False, shadow=False,
-                                    background_color=PAPER, text_select=False)
+                                    background_color=paper, text_select=False)
     api._window = win
     state = {"max": bool(prefs.get("main", {}).get("maximized")) if role == "main" else False, "moved": 0.0, "xy": None}
 

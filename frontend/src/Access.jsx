@@ -137,7 +137,7 @@ export function AccessLegend({ align = "right" }) {
           aria-label="Indicadores de acesso"
           data-testid="access-legend"
           className={
-            "absolute top-full z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] border border-ink bg-paper p-3 text-left font-sans normal-case tracking-normal shadow-[4px_4px_0_rgb(20_20_20/0.12)] " +
+            "absolute top-full z-40 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] border border-ink bg-paper p-3 text-left font-sans normal-case tracking-normal shadow-[4px_4px_0_var(--ns-shade-soft)] " +
             (align === "right" ? "right-0" : "left-0")
           }
         >

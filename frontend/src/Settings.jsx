@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Dialog } from "./Dialog.jsx";
 import { command, desktopInfo, postJSON, resetSettings, saveSettings } from "./desktop.js";
+import { applyTheme } from "./theme.js";
 import { fmtWhen, statusText } from "./Update.jsx";
 
 const MODULES = [
@@ -107,6 +108,7 @@ export function Settings({ u, onClose }) {
     try {
       const r = await resetSettings();
       setInfo((i) => ({ ...i, settings: r.settings }));
+      applyTheme(r.settings.theme);
     } catch (e) {
       setErr(`Não foi possível restaurar: ${e.message}`);
     }
@@ -183,7 +185,7 @@ export function Settings({ u, onClose }) {
           {u.note && <p className="mt-2 text-[12px] text-ink/70">{u.note}</p>}
           {diag && (
             <div className="mt-3">
-              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all border border-ink/25 bg-white/60 p-2 text-[10.5px] leading-snug">
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all border border-ink/25 bg-white/60 dark:bg-white/5 p-2 text-[10.5px] leading-snug">
                 {diag.error || diagText}
               </pre>
               <button
@@ -255,7 +257,7 @@ export function Settings({ u, onClose }) {
                   ))}
                 </div>
                 <div className="space-y-3">
-                  <Range name="Largura" value={s.widget.width} min={300} max={640} step={10} fmt={(v) => `${v} px`} onChange={(v) => setW({ width: v })} />
+                  <Range name="Largura" value={s.widget.width} min={300} max={2000} step={10} fmt={(v) => `${v} px`} onChange={(v) => setW({ width: v })} />
                   <Range name="Altura" value={s.widget.height} min={220} max={1000} step={10} fmt={(v) => `${v} px`} onChange={(v) => setW({ height: v })} />
                   <Range
                     name="Opacidade do fundo"
@@ -293,7 +295,7 @@ export function Settings({ u, onClose }) {
                 <Toggle on={s.widget.on_top} onChange={(v) => setW({ on_top: v })} label="Sempre visível" hint="Fica acima das outras janelas." />
               </div>
               <p className="mt-1 text-[11px] text-ink/55">
-                Arraste o widget pela barra superior para posicioná-lo. Posição, tamanho e preferências ficam salvos.{" "}
+                Arraste o widget pela barra superior para posicioná-lo. Posição, tamanho e preferências ficam salvos. A largura vai até 2000 px, limitada à do monitor.{" "}
                 <button type="button" className="underline underline-offset-2" onClick={() => setW({ x: null, y: null })}>
                   Voltar à posição padrão
                 </button>

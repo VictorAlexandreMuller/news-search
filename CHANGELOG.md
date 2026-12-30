@@ -2,6 +2,11 @@
 
 Cada versão publicada usa a seção correspondente abaixo como texto de "Novidades" na janela de atualização.
 
+## 1.0.9
+- **Modo escuro**: um interruptor na barra do topo alterna entre claro e escuro. A escolha fica salva e, no aplicativo para Windows, vale também para o widget.
+- O layout da tela inicial agora é escolhido por um único interruptor ("Tempo em destaque").
+- A largura do widget, em Configurações, vai agora até 2000 px (limitada à do monitor). Quando largo, o widget mostra o tempo e as manchetes lado a lado.
+
 ## 1.0.8
 - Nova editoria **Neurogestão**: neuroliderança, neurociência aplicada à gestão de pessoas e aos negócios, tomada de decisão e vieses cognitivos, inteligência emocional, segurança psicológica, estresse, motivação, desempenho e aprendizagem corporativa, em português, inglês e espanhol. Notícias médicas sem aplicação nas empresas e pseudociência ficam de fora.
 
